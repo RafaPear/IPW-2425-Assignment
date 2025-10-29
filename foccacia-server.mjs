@@ -11,7 +11,7 @@ const app = express();
 
 const swaggerDocument = yaml.load(fs.readFileSync('./docs/foccacia-api-spec.yaml', 'utf8'));
 const options = {
-  explorer: false,
+  explorer: true,
 };
 
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument, options));
