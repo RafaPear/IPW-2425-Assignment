@@ -1,0 +1,191 @@
+openapi: 3.0.1
+info:
+  title: FOCCACIA
+  description: The FOCCACIA (FOotball Complete Clubs API and Chelas Internet Application) service is a web-based application that aims to deliver football-related data, such as competitions, teams, and players while also allowing users to create and manage their personalized "Best XI" groups — collections of their favorite players from specific competitions and seasons.
+  version: 1.0.0
+servers:
+  - url: http://localhost:3000
+tags:
+  - name: Competition
+  - name: Teams
+  - name: Groups
+  - name: User
+paths:
+  /aaaaa:
+    get:
+      tags:
+        - Competition
+      summary: Get available competitions.
+      description: Get the available competitions.
+      operationId: getTasks
+      responses:
+        '200':
+          description: For each competition, returns the code and name.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Task'
+        '400':
+          description: bad input parameter
+          content: {}
+  /teams:
+    get:
+      tags:
+        - Teams
+      summary: Get teams for a specific competition and season.
+      description: For each team, it contains the team name, country and the name and position for all its players.
+      operationId: getTaskById
+      parameters:
+        - name: competition
+          in: path
+          description: Name of the competition.
+          required: true
+          schema:
+            type: string
+        - name: year
+          in: path
+          description: Year of the competition.
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '400':
+          description: Invalid ID supplied
+          content: {}
+        '404':
+          description: Task not found
+          content: {}
+  /groups:
+    get:
+      tags:
+        - Groups
+      summary: Creates group.
+      description: Create group providing its name, description, competition and year.
+      operationId: getTaskById
+      parameters:
+        - name: competition
+          in: path
+          description: Name of the competition.
+          required: true
+          schema:
+            type: string
+        - name: year
+          in: path
+          description: Year of the competition.
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '400':
+          description: Invalid ID supplied
+          content: {}
+        '404':
+          description: Task not found
+          content: {}
+    post:
+      tags:
+        - Groups
+      summary: Edit group.
+      description: Edit group by changing its name and description.
+      operationId: addTask
+      requestBody:
+        description: Task to add
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewTask'
+        required: false
+      responses:
+        '201':
+          description: Task created
+          content: {}
+        '400':
+          description: Invalid input, object invalid
+          content: {}
+      x-codegen-request-body-name: task
+  /user:  
+    put:
+      tags:
+        - User
+      summary: Creates a new user.
+      description: Creates a new user, given its username.
+      operationId: updateTask
+      parameters:
+        - name: username
+          in: path
+          description: Username of the new user.
+          required: true
+          schema:
+            type: string
+      requestBody:
+        description: Task to update
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Task'
+        required: false
+      responses:
+        '200':
+          description: task updated
+          content: {}
+        '404':
+          description: Task not found
+          content: {}
+      x-codegen-request-body-name: task
+    delete:
+      tags:
+        - Groups
+      summary: Delete a task by ID
+      description: Delete a task by ID
+      operationId: deleteTask
+      parameters:
+        - name: taskId
+          in: path
+          description: ID of the task to be deleted
+          required: true
+          schema:
+            type: integer
+      responses:
+        '400':
+          description: Invalid ID supplied
+          content: {}
+        '404':
+          description: Task not found
+          content: {}
+components:
+  schemas:
+    Task:
+      required:
+        - id
+        - text
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        text:
+          type: string
+          example: study PI
+    NewTask:
+      required:
+        - text
+      type: object
+      properties:
+        text:
+          type: string
+          example: study PI
+x-original-swagger-version: '2.0'
