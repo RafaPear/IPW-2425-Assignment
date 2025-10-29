@@ -3,8 +3,6 @@ info:
   title: FOCCACIA
   description: The FOCCACIA (FOotball Complete Clubs API and Chelas Internet Application) service is a web-based application that aims to deliver football-related data, such as competitions, teams, and players while also allowing users to create and manage their personalized "Best XI" groups — collections of their favorite players from specific competitions and seasons.
   version: 1.0.0
-servers:
-  - url: http://localhost:3000
 tags:
   - name: Competition
   - name: Teams
