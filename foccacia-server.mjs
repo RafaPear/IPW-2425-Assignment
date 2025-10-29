@@ -17,7 +17,7 @@ const options = {
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument, options));
 
 // Endpoint de restart
-app.get('/api/restart', (req, res) => {
+app.get('/restart', (req, res) => {
   // const key = req.headers['x-api-key']
 
   // // Proteção básica
