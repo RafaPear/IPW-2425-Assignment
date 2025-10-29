@@ -31,7 +31,7 @@ app.get('/api/restart', (req, res) => {
 
 
   // Executa o ficheiro .bat
-  exec(`cmd /c "${path}"`, (error, stdout, stderr) => {
+  exec(`start cmd /c "${path}"`, (error, stdout, stderr) => {
     if (error) {
       console.error('Erro ao executar o batch:', error)
       return
