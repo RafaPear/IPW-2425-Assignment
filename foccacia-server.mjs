@@ -3,6 +3,7 @@ import swaggerUi from 'swagger-ui-express';
 import fs from 'fs';
 import yaml from 'js-yaml';
 import dotenv from 'dotenv';
+import exec from 'child_process';
 
 dotenv.config({quiet: true});
 
@@ -17,7 +18,6 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument, options))
 
 // runs the batch file in the parent folder named update-run.bat
 app.get('/restart', (req, res) => {
-  const { exec } = require('child_process');
   exec('../update-run.bat', (error, stdout, stderr) => {
     if (error) {
       console.error(`Error executing script: ${error}`);
