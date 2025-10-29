@@ -4,6 +4,7 @@ import fs from 'fs';
 import yaml from 'js-yaml';
 import dotenv from 'dotenv';
 import { exec } from 'child_process';
+import webApi from './foccacia-web-api.mjs'
 
 dotenv.config({quiet: true});
 
@@ -42,6 +43,7 @@ app.get('/restart', (req, res) => {
   })
 })
 
+app.get("/competitions", webApi.getCompetitions())
 
 // start server
 const PORT = process.env.PORT;

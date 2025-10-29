@@ -9,7 +9,7 @@ tags:
   - name: Groups
   - name: User
 paths:
-  /aaaaa:
+  /competitions:
     get:
       tags:
         - Competition
