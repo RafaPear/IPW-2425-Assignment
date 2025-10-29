@@ -15,6 +15,20 @@ const options = {
 
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument, options));
 
+// runs the batch file in the parent folder named update-run.bat
+app.get('/restart', (req, res) => {
+  const { exec } = require('child_process');
+  exec('../update-run.bat', (error, stdout, stderr) => {
+    if (error) {
+      console.error(`Error executing script: ${error}`);
+      return res.status(500).send('Error restarting the server');
+    }
+    console.log(`Script output: ${stdout}`);
+    console.error(`Script errors: ${stderr}`);
+    res.send('Server is restarting...');
+  });
+});
+
 // start server
 const PORT = process.env.PORT;
 app.listen(PORT, () => {
