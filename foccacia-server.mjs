@@ -29,6 +29,7 @@ app.get('/api/restart', (req, res) => {
   const path = process.env.BATCH_PATH;
   if (!path) return
 
+  res.send('Restarting');
 
   // Executa o ficheiro .bat
   exec(`start cmd /c "${path}"`, (error, stdout, stderr) => {
