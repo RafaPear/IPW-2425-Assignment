@@ -1,6 +1,12 @@
 async function getCompetitions() 
 {
-    return await fetch(`http://api.football-data.org/v4/competitions`)
+    try {
+        return await fetch(`http://api.football-data.org/v4/competitions`)
+    } catch {
+        console.error(error);
+        return 
+    }
+
 }
 
 export const fapi = {

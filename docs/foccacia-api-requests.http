@@ -1,0 +1,5 @@
+// Get all available competitions
+GET http://api.football-data.org/v4/competitions
+###
+// Get the details of a competition for a specific season: http://api.football-data.org/v4/competitions/<CompetitionCode>/teams?season=<year>
+// Get the details of a team for a specific season: http://api.football-data.org/v4/competitions/teams/<teamId>?season=<year>
