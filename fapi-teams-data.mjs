@@ -8,7 +8,6 @@ async function getCompetitions()
         console.error(error);
         return 
     }
-
 }
 
 export const fapi = {
