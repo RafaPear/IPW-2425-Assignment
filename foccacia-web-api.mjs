@@ -21,14 +21,14 @@ async function getTeams ()
 export const webApi = {
     getCompetitions,
     getTeams,
-    createUser,
-    createGroup,
-    editGroup,
-    listAllGroups,
-    deleteGroup,
-    getGroupDetails,
-    addPlayer,
-    removePlayer
+    // createUser,
+    // createGroup,
+    // editGroup,
+    // listAllGroups,
+    // deleteGroup,
+    // getGroupDetails,
+    // addPlayer,
+    // removePlayer
 }
 
 export default webApi
