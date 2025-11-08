@@ -1,7 +1,9 @@
+import { apiConfig } from "./apiConfig";
+
 async function getCompetitions() 
 {
     try {
-        return await fetch(`http://api.football-data.org/v4/competitions`)
+        return await fetch(apiConfig.buildURL('competitions'))
     } catch {
         console.error(error);
         return 
@@ -10,7 +12,6 @@ async function getCompetitions()
 }
 
 export const fapi = {
-    getCompetitions
+    getCompetitions,
 }
-
 export default fapi
