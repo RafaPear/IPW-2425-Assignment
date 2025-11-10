@@ -7,7 +7,7 @@ async function getCompetitions ()
     try {
         return await fapi.getCompetitions()
     } catch (e) {
-        return e
+        next(e)
     }
     
 }

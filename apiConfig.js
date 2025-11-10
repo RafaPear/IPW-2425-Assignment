@@ -41,6 +41,9 @@ export const apiConfig = {
         
         return this.baseUrl + path(params)
     }
+
+    //Fazer um buildError?
+
 }
 
 export function getCompetition(code) {
