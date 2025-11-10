@@ -4,12 +4,7 @@ import fapi from "./fapi-teams-data.mjs"
 
 async function getCompetitions ()
 {
-    try {
-        return await fapi.getCompetitions()
-    } catch (e) {
-        next(e)
-    }
-    
+    return await fapi.getCompetitions()
 }
 
 export const services = {

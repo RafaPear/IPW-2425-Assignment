@@ -43,7 +43,7 @@ app.get('/restart', (req, res) => {
   })
 })
 
-app.get("/competitions", webApi.getCompetitions())
+app.get("/competitions", webApi.getCompetitions)
 
 // start server
 const PORT = process.env.PORT;

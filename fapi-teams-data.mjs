@@ -6,7 +6,7 @@ async function getCompetitions()
     try {
         return await fetch(apiConfig.buildURL('competitions'))
     } catch (e) {
-        errorSheet.NotFound("Error: Content Not Found", { cause: e })
+        errorSheet.NotFound({ cause: e })
     }
 }
 

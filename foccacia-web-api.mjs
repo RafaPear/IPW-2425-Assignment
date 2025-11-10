@@ -1,15 +1,12 @@
-// Handlers do express e disseca o pedido do rest client e retorna uma resposta em json
-
 import services from "./foccacia-services.mjs";
 
-async function getCompetitions (req, resp)
+async function getCompetitions ()
 {
     try {
-        return await resp.status(200)
+        return await services.getCompetitions()
     } catch (e) {
         // Chamar Error-Map
-        //  if (e == "e1") return resp.status(404).json(e.message)
-        //  else resp.status(500).json("Internal Server Error")
+
     }
 }
 
