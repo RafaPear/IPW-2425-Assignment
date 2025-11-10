@@ -1,3 +1,3 @@
-//Usar override do Fetch pra memória
+import { errorSheet } from "./foccacia-error-sheet.mjs";
 
-//Usar .throw() em vez de .rejected()
+//Usar override do Fetch pra memória

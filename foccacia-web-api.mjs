@@ -2,14 +2,14 @@
 
 import services from "./foccacia-services.mjs";
 
-// Arranjar
 async function getCompetitions (req, resp)
 {
     try {
         return await resp.status(200)
     } catch (e) {
-        if (e == "e1") return resp.status(404).json(e.message)
-        else resp.status(500).json("Internal Server Error")
+        // Chamar Error-Map
+        //  if (e == "e1") return resp.status(404).json(e.message)
+        //  else resp.status(500).json("Internal Server Error")
     }
 }
 

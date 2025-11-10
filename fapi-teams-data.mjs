@@ -1,16 +1,17 @@
 import { apiConfig } from "./apiConfig";
+import { errorSheet } from "./foccacia-error-sheet.mjs";
 
 async function getCompetitions() 
 {
     try {
         return await fetch(apiConfig.buildURL('competitions'))
-    } catch {
-        console.error(error);
-        return 
+    } catch (e) {
+        errorSheet.NotFound("Error: Content Not Found", { cause: e })
     }
 }
 
 export const fapi = {
     getCompetitions,
 }
+
 export default fapi
