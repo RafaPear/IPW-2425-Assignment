@@ -6,7 +6,7 @@
 export const apiConfig = {
     baseUrl: "http://api.football-data.org/v4/",
 
-    endPointers: {
+    endPoints: {
         competitions: ({ competitionCode }) => {
             return competitionCode ? `competitions/${competitionCode}/`
                 : `competitions/`
@@ -19,7 +19,7 @@ export const apiConfig = {
             if (teamId) {
                 path = `teams/${teamId}?`;
             } else if (competitionCode) {
-                path = apiConfig.endPointers.competitions({ competitionCode }) + "teams?";
+                path = apiConfig.endPoints.competitions({ competitionCode }) + "teams?";
             } else {
                 throw new Error("Competition code parameter is required");
             }
@@ -29,15 +29,15 @@ export const apiConfig = {
 
     /**
      * Builds the full API URL for a given endpoint and parameters.
-     * @param {string} endPointer - The endpoint identifier (e.g., 'competitions', 'teams').
+     * @param {string} endPoint - The endpoint identifier (e.g., 'competitions', 'teams').
      * @param {Object} params - Parameters required to build the URL.
      * @returns {string} - The full API URL.
      * @throws Will throw an error if the endpoint is not found or required parameters are missing.
      */
-    buildURL(endPointer, params = {}) {
-        const path = this.endPointers[endPointer]
+    buildURL(endPoint, params = {}) {
+        const path = this.endPoints[endPoint]
 
-        if (!path) throw new Error(`Endpoint ${endPointer} not found`)
+        if (!path) throw new Error(`Endpoint ${endPoint} not found`)
         
         return this.baseUrl + path(params)
     }
@@ -45,3 +45,14 @@ export const apiConfig = {
     //Fazer um buildError?
 
 }
+
+export function getCompetition(code) {
+    apiConfig.endPoints.competitions({ competitionCode: code})
+}
+
+export function getTeams(competitionCode, teamId, year) {
+    apiConfig.endPoints.teams({ competitionCode, teamId, year })
+}
+
+apiConfig.buildURL('competitions', { competitionCode: '2166' })
+apiConfig.buildURL('teams', { competitionCode: '2166',teamId: '1234', year: 2021 })

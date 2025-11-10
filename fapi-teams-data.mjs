@@ -1,7 +1,7 @@
-import { apiConfig } from "./apiConfig";
+import { apiConfig } from "./apiConfig.js";
 import { errorSheet } from "./foccacia-error-sheet.mjs";
 
-async function getCompetitions() 
+async function getCompetitions()
 {
     try {
         return await fetch(apiConfig.buildURL('competitions'))
