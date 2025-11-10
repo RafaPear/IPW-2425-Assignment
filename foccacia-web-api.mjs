@@ -1,12 +1,13 @@
+import { ErrorMap } from "./foccacia-error-map.mjs";
 import services from "./foccacia-services.mjs";
 
-async function getCompetitions ()
+async function getCompetitions (res)
 {
     try {
-        return await services.getCompetitions()
+        const data = await services.getCompetitions()
+        return await data.json(res)
     } catch (e) {
-        // Chamar Error-Map
-
+        return ErrorMap(e, res)
     }
 }
 
