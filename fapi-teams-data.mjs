@@ -1,4 +1,4 @@
-import { apiConfig } from "./apiConfig";
+import { apiConfig } from "./apiConfig.js";
 
 async function getCompetitions() 
 {
@@ -13,4 +13,5 @@ async function getCompetitions()
 export const fapi = {
     getCompetitions,
 }
+
 export default fapi

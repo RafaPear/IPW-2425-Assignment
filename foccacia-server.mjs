@@ -19,13 +19,6 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument, options))
 
 // Endpoint de restart
 app.get('/restart', (req, res) => {
-  // const key = req.headers['x-api-key']
-
-  // // Proteção básica
-  // if (key !== API_KEY) {
-  //   console.warn('Tentativa de restart não autorizada!')
-  //   return res.status(403).send('Acesso negado ❌')
-  // }
 
   const path = process.env.BATCH_PATH;
   if (!path) return
@@ -43,7 +36,7 @@ app.get('/restart', (req, res) => {
   })
 })
 
-app.get("/competitions", webApi.getCompetitions())
+app.get("/competitions", webApi.getCompetitions)
 
 // start server
 const PORT = process.env.PORT;
