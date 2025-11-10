@@ -17,25 +17,6 @@ const options = {
 
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument, options));
 
-// Endpoint de restart
-app.get('/restart', (req, res) => {
-
-  const path = process.env.BATCH_PATH;
-  if (!path) return
-
-  res.send('Restarting');
-
-  // Executa o ficheiro .bat
-  exec(`start cmd /c "${path}"`, (error, stdout, stderr) => {
-    if (error) {
-      console.error('Erro ao executar o batch:', error)
-      return
-    }
-    console.log('Saída do batch:\n', stdout)
-    if (stderr) console.error('Erros do batch:\n', stderr)
-  })
-})
-
 app.get("/competitions", webApi.getCompetitions)
 
 // start server
