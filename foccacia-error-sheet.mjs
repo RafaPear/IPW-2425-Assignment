@@ -16,20 +16,51 @@
  * Use it when the external api doesn't find the content searched.
  */
 function NotFound (cause) {
-    throw new Error({ code: 404, message: 'Error: Content Not Found'}, cause)
+    throw {
+        code: 404,
+        message: 'Error: Content Not Found',
+        cause: cause
+    }
 }
 
-/**
- * 500
- * Use it when the external api has bugged or an unhandled exception.
- */
-function ServerError (cause) {
-    throw new Error({ code: 500, message: 'Error: External API Error'}, cause)
+function BadRequest (cause) {
+    throw {
+        code: 400,
+        message: 'Error: Bad Request',
+        cause: cause
+    }
+}
+
+function Unauthorized (cause) {
+    throw {
+        code: 401,
+        message: 'Error: Unauthorized',
+        cause: cause
+    }
+}
+
+function Forbidden (cause) {
+    throw {
+        code: 403,
+        message: 'Error: Forbidden',
+        cause: cause
+    }
+}
+
+function InternalServerError (cause) {
+    throw {
+        code: 500,
+        message: 'Error: Internal Server Error',
+        cause: cause
+    }
 }
 
 export const errorSheet = {
     NotFound,
-    ServerError
+    BadRequest,
+    Unauthorized,
+    Forbidden,
+    InternalServerError
 }
 
 export default errorSheet

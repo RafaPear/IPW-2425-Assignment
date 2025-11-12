@@ -1,13 +1,13 @@
 import { ErrorMap } from "./foccacia-error-map.mjs";
 import services from "./foccacia-services.mjs";
 
-async function getCompetitions (res)
+async function getCompetitions (req, resp)
 {
     try {
         const data = await services.getCompetitions()
-        return await data.json(res)
+        return await data.json(resp)
     } catch (e) {
-        return ErrorMap(e, res)
+        return ErrorMap(e, resp)
     }
 }
 

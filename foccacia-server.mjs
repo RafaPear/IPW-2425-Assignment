@@ -3,12 +3,12 @@ import swaggerUi from 'swagger-ui-express';
 import fs from 'fs';
 import yaml from 'js-yaml';
 import dotenv from 'dotenv';
-import { exec } from 'child_process';
 import webApi from './foccacia-web-api.mjs'
 
 dotenv.config({quiet: true});
 
 const app = express();
+app.use(express.json());
 
 const swaggerDocument = yaml.load(fs.readFileSync('./docs/foccacia-api-spec.yaml', 'utf8'));
 const options = {
@@ -18,7 +18,19 @@ const options = {
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument, options));
 
 app.get("/competitions", webApi.getCompetitions)
-app.get("/competitions", webApi.getCompetitions)
+
+app.get("/teams", webApi.getTeams)
+app.get("/teams/:teamId", webApi.getTeamDetails)
+// Additional routes for user and group management would go here
+app.post("/users", webApi.createUser)
+app.post("/groups", webApi.createGroup)
+app.put("/groups/:groupId", webApi.editGroup)
+
+app.get("/groups", webApi.listAllGroups)
+app.delete("/groups/:groupId", webApi.deleteGroup)
+app.get("/groups/:groupId", webApi.getGroupDetails)
+app.post("/groups/:groupId/players", webApi.addPlayer)
+app.delete("/groups/:groupId/players/:playerId", webApi.removePlayer)
 
 // Server Start
 const PORT = process.env.PORT;

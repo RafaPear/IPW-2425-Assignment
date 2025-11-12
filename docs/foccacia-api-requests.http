@@ -1,6 +1,6 @@
 // Get all available competitions
 GET http://api.football-data.org/v4/competitions/
-//X-Auth-Token:62a042ac113f4187a0250dde0b72b237
+X-Auth-Token: 3d5efdfacab443faac5fa34109067862
 ###
 // Get the details of a competition for a specific season: http://api.football-data.org/v4/competitions/<CompetitionCode>/teams?season=<year>
 GET http://api.football-data.org/v4/teams/
