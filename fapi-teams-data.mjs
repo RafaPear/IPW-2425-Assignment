@@ -6,7 +6,11 @@ async function getCompetitions()
     try {
         return await fetch(apiConfig.buildURL('competitions'))
     } catch (e) {
-        errorSheet.NotFound({ cause: e })
+        if (e.errorCode == 404) {
+            errorSheet.NotFound({ cause: e })
+        } else {
+            errorSheet.ServerError({ cause: e})
+        }
     }
 }
 

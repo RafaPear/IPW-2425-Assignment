@@ -14,19 +14,22 @@ paths:
       tags:
         - Competition
       summary: Get available competitions.
-      description: Get the available competitions.
-      operationId: getTasks
+      description: For each available competition, returns the code and name.
+      operationId: getCompetitions
       responses:
         '200':
-          description: For each competition, returns the code and name.
+          description: Successful Operation
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/Task'
-        '400':
-          description: bad input parameter
+                  $ref: '#/components/schemas/Competition'
+        '404':
+          description: 'Content Not Found'
+          content: {}
+        '500':
+          description: 'External API Error'
           content: {}
   /teams:
     get:
@@ -184,6 +187,15 @@ components:
       type: object
       properties:
         text:
+          type: string
+          example: study PI
+    Competition:
+      type: object
+      properties:
+        code:
+          type: integer
+          example: 1
+        name:
           type: string
           example: study PI
 x-original-swagger-version: '2.0'

@@ -18,8 +18,9 @@ const options = {
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument, options));
 
 app.get("/competitions", webApi.getCompetitions)
+app.get("/competitions", webApi.getCompetitions)
 
-// start server
+// Server Start
 const PORT = process.env.PORT;
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
