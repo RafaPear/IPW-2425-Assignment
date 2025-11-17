@@ -1,5 +1,5 @@
 import { expect } from 'chai'
-import { apiConfig } from '../apiConfig.js'
+import { apiConfig } from '../../../apiConfig.js'
 
 describe('apiConfig', () => {
     it('should have the correct baseUrl', () => {

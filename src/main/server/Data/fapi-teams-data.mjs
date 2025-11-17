@@ -14,8 +14,14 @@ async function getCompetitions()
     }
 }
 
+async function getTeams()
+{
+    
+}
+
 export const fapi = {
     getCompetitions,
+    getTeams
 }
 
 export default fapi

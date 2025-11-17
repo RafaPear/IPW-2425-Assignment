@@ -1,7 +1,7 @@
 // Get all available competitions
-GET http://api.football-data.org/v4/competitions/
-X-Auth-Token: 3d5efdfacab443faac5fa34109067862
+GET http://api.football-data.org/v4/competitions
 ###
-// Get the details of a competition for a specific season: http://api.football-data.org/v4/competitions/<CompetitionCode>/teams?season=<year>
-GET http://api.football-data.org/v4/teams/
+// Get the teams of a specific competition for a specific season: http://api.football-data.org/v4/competitions/<CompetitionCode>/teams?season=<year>
+GET http://api.football-data.org/v4/competitions/PL/teams?season=2025
+X-Auth-Token: 3d5efdfacab443faac5fa34109067862
 // Get the details of a team for a specific season: http://api.football-data.org/v4/competitions/teams/<teamId>?season=<year>

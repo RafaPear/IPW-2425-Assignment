@@ -1,15 +1,44 @@
 /**
- * Ficheiro que guarda todos os erros da aplicação.
- *
- * Falta Fazer:
- * Client - 400, 401, 403
- * Server - 500
- */
-
-/**
  * File that contains error functions, with each throwing an error 
  * with an internal message and code, and an optional cause.
  */
+
+
+/**
+ * 400
+ * Use it when the external api doesn't find the content searched.
+*/
+function BadRequest (cause) {
+    throw {
+        code: 400,
+        message: 'Error: Bad Request',
+        cause: cause
+    }
+}
+
+/**
+ * 401
+ * Use it when the external api doesn't find the content searched.
+ */
+function Unauthorized (cause) {
+    throw {
+        code: 401,
+        message: 'Error: Unauthorized',
+        cause: cause
+    }
+}
+
+/**
+ * 403
+ * Use it when the external api doesn't find the content searched.
+*/
+function Forbidden (cause) {
+    throw {
+        code: 403,
+        message: 'Error: Forbidden',
+        cause: cause
+    }
+}
 
 /**
  * 404
@@ -23,30 +52,10 @@ function NotFound (cause) {
     }
 }
 
-function BadRequest (cause) {
-    throw {
-        code: 400,
-        message: 'Error: Bad Request',
-        cause: cause
-    }
-}
-
-function Unauthorized (cause) {
-    throw {
-        code: 401,
-        message: 'Error: Unauthorized',
-        cause: cause
-    }
-}
-
-function Forbidden (cause) {
-    throw {
-        code: 403,
-        message: 'Error: Forbidden',
-        cause: cause
-    }
-}
-
+/**
+ * 500
+ * Use it when the external api doesn't find the content searched.
+*/
 function InternalServerError (cause) {
     throw {
         code: 500,
