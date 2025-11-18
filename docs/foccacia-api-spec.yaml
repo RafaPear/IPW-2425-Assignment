@@ -71,7 +71,7 @@ paths:
     post:
       tags:
         - Groups
-      summary: Creates group.
+      summary: Creates a group.
       description: Create group providing its name, description, competition and year.
       operationId: getTaskById
       parameters:
@@ -100,10 +100,27 @@ paths:
         '404':
           description: Task not found
           content: {}
+  /groups/list:
+    get:
+      tags:
+        - Groups
+      summary: List all groups.
+      description: List all groups of the user.
+      operationId: getTasks
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Competition'
+  /groups/:groupId:
     put:
       tags:
         - Groups
-      summary: Edit group.
+      summary: Edit a group by Id.
       description: Edit group by changing its name and description.
       operationId: addTask
       requestBody:
@@ -121,26 +138,11 @@ paths:
           description: Invalid input, object invalid
           content: {}
       x-codegen-request-body-name: task
-    get:
-      tags:
-        - Groups
-      summary: List all groups. (FAZER GET GROUP DETAILS)
-      description: List all groups of the user.
-      operationId: getTasks
-      responses:
-        '200':
-          description: successful operation
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Competition'
     delete:
       tags:
         - Groups
-      summary: Delete a group by ID (FAZER DELETE PLAYER)
-      description: Delete a group by ID
+      summary: Delete a group by ID.
+      description: Delete a group by Id.
       operationId: deleteTask
       parameters:
         - name: groupId
@@ -156,6 +158,22 @@ paths:
         '404':
           description: Group not found
           content: {}
+  /groups/:groupId/details:
+    get:
+      tags: 
+        - Groups
+      summary: Gets a group's details.
+      description: For a certain group, returns the name, description, competition, season and the Id, name, teamId, teamName, position, nationality and age of the players of the group.
+  /groups/:groupId/:playerId/add:
+    post:
+      tags:
+        - Groups
+      summary: Adds a player to a certain group by Id.
+  /groups/:groupId/:playerId/remove:
+    delete:
+      tags:
+        - Groups
+      summary: Removes a player of a certain group by Id.
   /user:  
     put:
       tags:
@@ -188,8 +206,8 @@ paths:
     delete:
       tags:
         - User
-      summary: Deletes a user by ID.
-      description: Delete a task by ID
+      summary: Deletes a user by Id.
+      description: Delete a task by Id.
       operationId: deleteTask
       parameters:
         - name: taskId

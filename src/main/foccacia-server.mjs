@@ -26,9 +26,9 @@ app.get("/competitions/:competitionCode/teams", wrap(webApi.getTeams))
 
 //app.post("/groups", webApi.createGroup)
 //app.put("/groups/:groupId", webApi.editGroup) GARANTIR INDEPOTÊNCIA
+//app.get("/groups/:groupId", webApi.getGroupDetails)
 //app.get("/groups", webApi.listAllGroups)
 //app.delete("/groups/:groupId", webApi.deleteGroup)
-//app.get("/groups/:groupId", webApi.getGroupDetails)
 
 //app.post("/groups/:groupId/players", webApi.addPlayer)
 //app.delete("/groups/:groupId/players/:playerId", webApi.removePlayer)
