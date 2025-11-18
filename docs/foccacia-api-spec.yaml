@@ -68,7 +68,7 @@ paths:
           description: Internal Server Error
           content: {}
   /groups:
-    get:
+    post:
       tags:
         - Groups
       summary: Creates group.
@@ -100,7 +100,7 @@ paths:
         '404':
           description: Task not found
           content: {}
-    post:
+    put:
       tags:
         - Groups
       summary: Edit group.
@@ -121,6 +121,41 @@ paths:
           description: Invalid input, object invalid
           content: {}
       x-codegen-request-body-name: task
+    get:
+      tags:
+        - Groups
+      summary: List all groups. (FAZER GET GROUP DETAILS)
+      description: List all groups of the user.
+      operationId: getTasks
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Competition'
+    delete:
+      tags:
+        - Groups
+      summary: Delete a group by ID (FAZER DELETE PLAYER)
+      description: Delete a group by ID
+      operationId: deleteTask
+      parameters:
+        - name: groupId
+          in: path
+          description: ID of the group to be deleted
+          required: true
+          schema:
+            type: integer
+      responses:
+        '400':
+          description: Invalid ID supplied
+          content: {}
+        '404':
+          description: Group not found
+          content: {}
   /user:  
     put:
       tags:
@@ -152,8 +187,8 @@ paths:
       x-codegen-request-body-name: task
     delete:
       tags:
-        - Groups
-      summary: Delete a task by ID
+        - User
+      summary: Deletes a user by ID.
       description: Delete a task by ID
       operationId: deleteTask
       parameters:
