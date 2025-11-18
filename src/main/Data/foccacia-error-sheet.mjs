@@ -64,12 +64,25 @@ function InternalServerError (cause) {
     }
 }
 
+/**
+ * 500
+ * Use it when the external api doesn't find the content searched.
+*/
+function InternalServerError (cause) {
+    throw {
+        code: 500,
+        message: 'Error: Internal Server Error',
+        cause: cause
+    }
+}
+
 export const errorSheet = {
     NotFound,
     BadRequest,
     Unauthorized,
     Forbidden,
-    InternalServerError
+    InternalServerError,
+    EndpointNotFound
 }
 
 export default errorSheet

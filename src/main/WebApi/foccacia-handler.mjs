@@ -10,7 +10,7 @@ import { ErrorMap } from './foccacia-error-map.mjs';
  * @param {object} res - The HTTP response object (Express.js 'res').
  * @returns {function} The wrapped handler function that handles errors.
  */
-export function wrap(handler) {
+export function wrap (handler) {
     return function (req, res) {
         handler(req, res).catch((err) => ErrorMap(err, res))
     }

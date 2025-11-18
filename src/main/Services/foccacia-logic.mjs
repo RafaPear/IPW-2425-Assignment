@@ -1,13 +1,13 @@
-import fapi from "../Data/fapi-teams-data.mjs"
+import fapi from "../Data/foccacia-fapi-data.mjs"
 
 async function getCompetitions ()
 {
     return await fapi.getCompetitions()
 }
 
-async function getTeams ()
+async function getTeams (competitionCode, year)
 {
-    return await fapi.getTeams()
+    return await fapi.getTeams(competitionCode, year)
 }
 
 async function createUser ()

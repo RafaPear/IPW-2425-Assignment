@@ -3,7 +3,7 @@ import swaggerUi from 'swagger-ui-express';
 import fs from 'fs';
 import yaml from 'js-yaml';
 import dotenv from 'dotenv';
-import webApi from './WebApi/foccacia-web-api.mjs'
+import webApi from './WebApi/foccacia-routes.mjs'
 import { wrap } from './WebApi/foccacia-handler.mjs'
 
 dotenv.config({quiet: true});
@@ -20,7 +20,7 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument, options))
 
 app.get("/competitions", wrap(webApi.getCompetitions))
 
-//app.get("/teams", webApi.getTeams)
+app.get("/competitions/:competitionCode/teams", wrap(webApi.getTeams))
 
 //app.post("/users", webApi.createUser)
 

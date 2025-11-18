@@ -1,4 +1,4 @@
-import services from "../Services/foccacia-services.mjs";
+import services from "../Services/foccacia-logic.mjs";
 
 async function getCompetitions (req, res)
 {
@@ -9,7 +9,9 @@ async function getCompetitions (req, res)
 
 async function getTeams (req, res)
 {
-    const data = await services.getTeams()
+    const competitionCode = req.params.competitionCode
+    const year = req.query.season
+    const data = await services.getTeams(competitionCode, year)
     const json = await data.json()
     return res.json(json)
 }

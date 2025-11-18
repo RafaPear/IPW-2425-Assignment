@@ -6,6 +6,6 @@
  * @returns {object} The HTTP response with the correct status and JSON error message.
  *
  */
-export function ErrorMap(error, res) {
+export function ErrorMap (error, res) {
     return res.status(error.code).json({ error: error.message })
 }
