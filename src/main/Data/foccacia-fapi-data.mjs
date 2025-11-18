@@ -33,13 +33,12 @@ async function getTeams (competitionCode, year)
         const teamsData = data.teams.map( team => ({
             name: team.name,
             country: team.area.name,
+            players: team.squad.map( player => ({
+                name: player.name,
+                position: player.position
+            }))
         }))
-        const allData = teamsData.squad.map( player => ({
-            name: player.name,
-            position: player.position
-        }))
-        return allData
-        
+        return teamsData
     } catch (err) {
         if (err.errorCode == 400) {
             errorSheet.BadRequest({ cause: err })

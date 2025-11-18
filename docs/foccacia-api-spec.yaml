@@ -26,17 +26,17 @@ paths:
                 items:
                   $ref: '#/components/schemas/Competition'
         '404':
-          description: 'Content Not Found'
+          description: Content Not Found
           content: {}
         '500':
-          description: 'External API Error'
+          description: Internal Server Error
           content: {}
   /teams:
     get:
       tags:
         - Teams
       summary: Get teams for a specific competition and season.
-      description: For each team, it contains the team name, country and the name and position for all its players.
+      description: For each team, returns the team name, country and the name and position for all its players.
       operationId: getTaskById
       parameters:
         - name: competition
@@ -53,16 +53,19 @@ paths:
             type: integer
       responses:
         '200':
-          description: successful operation
+          description: Successful operation
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Task'
+                $ref: '#/components/schemas/Team'
         '400':
-          description: Invalid ID supplied
+          description: Bad Request
           content: {}
         '404':
-          description: Task not found
+          description: Content Not Found
+          content: {}
+        '500':
+          description: Internal Server Error
           content: {}
   /groups:
     get:
@@ -90,7 +93,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Task'
+                $ref: '#/components/schemas/Competition'
         '400':
           description: Invalid ID supplied
           content: {}
@@ -108,7 +111,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/NewTask'
+              $ref: '#/components/schemas/Competition'
         required: false
       responses:
         '201':
@@ -137,7 +140,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Task'
+              $ref: '#/components/schemas/Competition'
         required: false
       responses:
         '200':
@@ -169,33 +172,35 @@ paths:
           content: {}
 components:
   schemas:
-    Task:
-      required:
-        - id
-        - text
-      type: object
-      properties:
-        id:
-          type: integer
-          example: 1
-        text:
-          type: string
-          example: study PI
-    NewTask:
-      required:
-        - text
-      type: object
-      properties:
-        text:
-          type: string
-          example: study PI
     Competition:
       type: object
       properties:
         code:
-          type: integer
-          example: 1
+          type: string
+          example: PL
         name:
           type: string
-          example: study PI
+          example: Premier League
+    Team:
+      type: object
+      properties:
+        name: 
+          type: string
+          example: Manchester City FC
+        country:
+          type: string
+          example: England
+        players:
+          type: array
+          items:
+            $ref: '#/components/schemas/Player'
+    Player:
+      type: object
+      properties:
+        name:
+          type: string
+          example: Rúben Dias
+        position:
+          type: string
+          example: Centre-Back
 x-original-swagger-version: '2.0'
