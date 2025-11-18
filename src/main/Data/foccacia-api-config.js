@@ -29,18 +29,14 @@ export const apiConfig = {
 
         teams: function ({ competitionCode, year }) 
         {
-            let path = ""
-            if (competitionCode) {
-                path = apiConfig.endPoints.competitions({ competitionCode }) + "teams?"
-            } else if (!competitionCode) {
-                throw new Error("<competitionCode> parameter is required.")
-            } 
-            if (year) {
-                path += `season=${year}`
-            } else {
+            if (!competitionCode) {
+                throw new Error("<competitionCode> parameter is required.");
+            }
+            if (!year) {
                 throw new Error("<year> parameter is required.");
             }
-            return `${path}`
+            const base = apiConfig.endPoints.competitions({ competitionCode })
+            return `${base}teams?season=${year}`
         },
     },
 }

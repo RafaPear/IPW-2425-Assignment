@@ -1,12 +1,17 @@
 import { apiConfig } from "./foccacia-api-config.js";
 import { errorSheet } from "./foccacia-error-sheet.mjs";
 
+const API_KEY = process.env.FOOTBALL_API_KEY;
+
 async function getCompetitions ()
 {
     try {
         const data = await fetch(apiConfig.buildURL('competitions'))
-        // TODO: For each competition it must return the code and name.
-
+        const simplifiedData = data.competitions.map( competition => ({
+            code: competition.code,
+            name: competition.name
+        }))
+        return simplifiedData
     } catch (err) {
         if (err.errorCode == 404) {
             errorSheet.NotFound({ cause: err })
@@ -19,8 +24,21 @@ async function getCompetitions ()
 async function getTeams (competitionCode, year)
 {
     try {
-        const data = await fetch(apiConfig.buildURL('teams', { competitionCode, year }))
-        // TODO: For each team, it must contain the team name, country and the name and position for all its players.
+        const url = apiConfig.buildURL('teams', { competitionCode, year })
+        const data = await fetch(url, {
+            headers: {
+                'X-Auth-Token': API_KEY
+            }
+        })
+        const teamsData = data.teams.map( team => ({
+            name: team.name,
+            country: team.area.name,
+        }))
+        const allData = teamsData.squad.map( player => ({
+            name: player.name,
+            position: player.position
+        }))
+        return allData
         
     } catch (err) {
         if (err.errorCode == 400) {
