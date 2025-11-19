@@ -11,7 +11,11 @@ import { ErrorMap } from './foccacia-error-map.mjs';
  * @returns {function} The wrapped handler function that handles errors.
  */
 export function wrap (handler) {
-    return function (req, res) {
-        handler(req, res).catch((err) => ErrorMap(err, res))
-    }
+    return async function (req, res) {
+        try {
+            await handler(req, res);
+        } catch (err) {
+            return ErrorMap(err, res);
+        }
+    };
 }

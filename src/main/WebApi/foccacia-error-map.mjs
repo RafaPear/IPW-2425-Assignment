@@ -7,5 +7,12 @@
  *
  */
 export function ErrorMap (error, res) {
+    if (!isValidError(error)) {
+        return res.status(500).json({ error: 'Internal Server Error' })
+    }
     return res.status(error.code).json({ error: error.message })
+}
+
+function isValidError(error) {
+    return error && error.code && error.message;
 }

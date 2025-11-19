@@ -3,8 +3,7 @@ import services from "../Services/foccacia-logic.mjs";
 async function getCompetitions (req, res)
 {
     const data = await services.getCompetitions()
-    const json = await data.json()
-    return res.json(json)
+    return res.status(200).json(data)
 }
 
 async function getTeams (req, res)
@@ -12,8 +11,7 @@ async function getTeams (req, res)
     const competitionCode = req.params.competitionCode
     const year = req.query.season
     const data = await services.getTeams(competitionCode, year)
-    const json = await data.json()
-    return res.json(json)
+    return res.status(200).json(data)
 }
 
 async function createUser (req, res)

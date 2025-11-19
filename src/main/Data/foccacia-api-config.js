@@ -1,3 +1,5 @@
+import { errorSheet } from "./foccacia-error-sheet.mjs";
+
 /**
  * Provides base URL and endpoint builders for accessing football data.
  * buildURL function constructs full API URLs based on endpoint and parameters.
@@ -15,7 +17,7 @@ export const apiConfig = {
     buildURL(endPoint, params = {}) {
         const path = this.endPoints[endPoint]
 
-        if (!path) throw new Error(`Endpoint ${endPoint} not found`)
+        if (!path) errorSheet.NotFound(`Endpoint ${endPoint} not found`)
         
         return this.baseUrl + path(params)
     },
@@ -30,10 +32,10 @@ export const apiConfig = {
         teams: function ({ competitionCode, year }) 
         {
             if (!competitionCode) {
-                throw new Error("<competitionCode> parameter is required.");
+                errorSheet.BadRequest("<competitionCode> parameter is required.");
             }
             if (!year) {
-                throw new Error("<year> parameter is required.");
+                errorSheet.BadRequest("<year> parameter is required.");
             }
             const base = apiConfig.endPoints.competitions({ competitionCode })
             return `${base}teams?season=${year}`
