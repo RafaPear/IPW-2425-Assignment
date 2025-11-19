@@ -4,7 +4,7 @@ import fapi from "./fapi-teams-data.mjs"
 
 async function getCompetitions ()
 {
-    throw {code: 500, message: "Not implemented"}
+    //throw {code: 500, message: "Not implemented"}
     return await fapi.getCompetitions()
 }
 

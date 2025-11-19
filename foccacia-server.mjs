@@ -20,17 +20,17 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument, options))
 app.get("/competitions", webApi.getCompetitions)
 
 app.get("/teams", webApi.getTeams)
-app.get("/teams/:teamId", webApi.getTeamDetails)
-// Additional routes for user and group management would go here
-app.post("/users", webApi.createUser)
-app.post("/groups", webApi.createGroup)
-app.put("/groups/:groupId", webApi.editGroup)
 
-app.get("/groups", webApi.listAllGroups)
-app.delete("/groups/:groupId", webApi.deleteGroup)
-app.get("/groups/:groupId", webApi.getGroupDetails)
-app.post("/groups/:groupId/players", webApi.addPlayer)
-app.delete("/groups/:groupId/players/:playerId", webApi.removePlayer)
+// Additional routes for user and group management would go here
+// app.post("/users", webApi.createUser)
+// app.post("/groups", webApi.createGroup)
+// app.put("/groups/:groupId", webApi.editGroup)
+
+// app.get("/groups", webApi.listAllGroups)
+// app.delete("/groups/:groupId", webApi.deleteGroup)
+// app.get("/groups/:groupId", webApi.getGroupDetails)
+// app.post("/groups/:groupId/players", webApi.addPlayer)
+// app.delete("/groups/:groupId/players/:playerId", webApi.removePlayer)
 
 // Server Start
 const PORT = process.env.PORT;
