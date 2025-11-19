@@ -4,15 +4,14 @@ info:
   description: The FOCCACIA (FOotball Complete Clubs API and Chelas Internet Application) service is a web-based application that aims to deliver football-related data, such as competitions, teams, and players while also allowing users to create and manage their personalized "Best XI" groups — collections of their favorite players from specific competitions and seasons.
   version: 1.0.0
 tags:
-  - name: Competition
-  - name: Teams
-  - name: Groups
+  - name: Competitions
   - name: User
+  - name: Groups
 paths:
   /competitions:
     get:
       tags:
-        - Competition
+        - Competitions
       summary: Get available competitions.
       description: For each available competition, returns the code and name.
       operationId: getCompetitions
@@ -31,17 +30,23 @@ paths:
         '500':
           description: Internal Server Error
           content: {}
-  /teams:
+        'default':
+          description: Error Format
+          content: 
+            application/json:
+                schema:
+                  $ref: '#/components/schemas/Error'
+  /competitions/<competitionCode>/team?season=<year>:
     get:
       tags:
-        - Teams
+        - Competitions
       summary: Get teams for a specific competition and season.
       description: For each team, returns the team name, country and the name and position for all its players.
       operationId: getTaskById
       parameters:
-        - name: competition
+        - name: competitionCode
           in: path
-          description: Name of the competition.
+          description: Code of the competition.
           required: true
           schema:
             type: string
@@ -53,7 +58,7 @@ paths:
             type: integer
       responses:
         '200':
-          description: Successful operation
+          description: Successful Operation
           content:
             application/json:
               schema:
@@ -67,6 +72,13 @@ paths:
         '500':
           description: Internal Server Error
           content: {}
+        'default':
+          description: Error Format
+          content: 
+            application/json:
+                schema:
+                  $ref: '#/components/schemas/Error'
+
   /groups:
     post:
       tags:
@@ -109,6 +121,12 @@ paths:
         '400':
           description: Invalid ID supplied
           content: {}
+        'default':
+          description: Error Format
+          content: 
+            application/json:
+                schema:
+                  $ref: '#/components/schemas/Error'
   /groups/list:
     get:
       tags:
@@ -125,6 +143,12 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Competition'
+        'default':
+          description: Error Format
+          content: 
+            application/json:
+                schema:
+                  $ref: '#/components/schemas/Error'
   /groups/<groupId>:
     put:
       tags:
@@ -153,7 +177,12 @@ paths:
         '400':
           description: Invalid input, object invalid
           content: {}
-      x-codegen-request-body-name: task
+        'default':
+          description: Error Format
+          content: 
+            application/json:
+                schema:
+                  $ref: '#/components/schemas/Error'
     delete:
       tags:
         - Groups
@@ -174,12 +203,39 @@ paths:
         '404':
           description: Group not found
           content: {}
+        'default':
+          description: Error Format
+          content: 
+            application/json:
+                schema:
+                  $ref: '#/components/schemas/Error'
   /groups/<groupId>/details:
     get:
       tags: 
         - Groups
       summary: Gets a group's details.
       description: For a certain group, returns the name, description, competition, season and the Id, name, teamId, teamName, position, nationality and age of the players of the group.
+      operationId: deleteTask
+      parameters:
+        - name: groupId
+          in: path
+          description: ID of the group to be deleted
+          required: true
+          schema:
+            type: integer
+      responses:
+        '400':
+          description: Invalid ID supplied
+          content: {}
+        '404':
+          description: Group not found
+          content: {}
+        'default':
+          description: Error Format
+          content: 
+            application/json:
+                schema:
+                  $ref: '#/components/schemas/Error'
   /groups/<groupId>/add/<playerId>:
     post:
       tags:
@@ -211,6 +267,12 @@ paths:
         '200':
           description: task updated
           content: {}
+        'default':
+          description: Error Format
+          content: 
+            application/json:
+                schema:
+                  $ref: '#/components/schemas/Error'
   /groups/<groupId>/remove/<playerId>:
     delete:
       tags:
@@ -242,7 +304,13 @@ paths:
         '200':
           description: task updated
           content: {}
-  /user: 
+        'default':
+          description: Error Format
+          content: 
+            application/json:
+                schema:
+                  $ref: '#/components/schemas/Error'
+  /user/details: 
     get:
       tags:
         - User
@@ -270,7 +338,12 @@ paths:
         '404':
           description: Task not found
           content: {}
-      x-codegen-request-body-name: task
+        'default':
+          description: Error Format
+          content: 
+            application/json:
+                schema:
+                  $ref: '#/components/schemas/Error'
   /user/create:   
     post:
       tags:
@@ -299,7 +372,12 @@ paths:
         '404':
           description: Task not found
           content: {}
-      x-codegen-request-body-name: task
+        'default':
+          description: Error Format
+          content: 
+            application/json:
+                schema:
+                  $ref: '#/components/schemas/Error'
   /user/delete/<userId>:  
     delete:
       tags:
@@ -321,6 +399,12 @@ paths:
         '404':
           description: Task not found
           content: {}
+        'default':
+          description: Error Format
+          content: 
+            application/json:
+                schema:
+                  $ref: '#/components/schemas/Error'
 components:
   schemas:
     Competition:
@@ -354,4 +438,13 @@ components:
         position:
           type: string
           example: Centre-Back
+    Error:
+      type: object
+      properties:
+        code:
+          type: integer
+        message:
+          type: string
+        cause:
+          type: string
 x-original-swagger-version: '2.0'
