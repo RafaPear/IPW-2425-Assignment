@@ -26,17 +26,17 @@ paths:
                 items:
                   $ref: '#/components/schemas/Competition'
         '404':
-          description: 'Content Not Found'
+          description: Content Not Found
           content: {}
         '500':
-          description: 'External API Error'
+          description: Internal Server Error
           content: {}
   /teams:
     get:
       tags:
         - Teams
       summary: Get teams for a specific competition and season.
-      description: For each team, it contains the team name, country and the name and position for all its players.
+      description: For each team, returns the team name, country and the name and position for all its players.
       operationId: getTaskById
       parameters:
         - name: competition
@@ -53,54 +53,83 @@ paths:
             type: integer
       responses:
         '200':
-          description: successful operation
+          description: Successful operation
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Task'
+                $ref: '#/components/schemas/Team'
         '400':
-          description: Invalid ID supplied
+          description: Bad Request
           content: {}
         '404':
-          description: Task not found
+          description: Content Not Found
+          content: {}
+        '500':
+          description: Internal Server Error
           content: {}
   /groups:
-    get:
-      tags:
-        - Groups
-      summary: Creates group.
-      description: Create group providing its name, description, competition and year.
-      operationId: getTaskById
-      parameters:
-        - name: competition
-          in: path
-          description: Name of the competition.
-          required: true
-          schema:
-            type: string
-        - name: year
-          in: path
-          description: Year of the competition.
-          required: true
-          schema:
-            type: integer
-      responses:
-        '200':
-          description: successful operation
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Task'
-        '400':
-          description: Invalid ID supplied
-          content: {}
-        '404':
-          description: Task not found
-          content: {}
     post:
       tags:
         - Groups
-      summary: Edit group.
+      summary: Creates a group.
+      description: Create group providing its name, description, competition and year.
+      operationId: createGroup
+      parameters:
+        - name: name
+          in: path
+          description: Name of the group.
+          required: true
+          schema:
+            type: string
+        - name: description
+          in: path
+          description: Description of the group.
+          required: true
+          schema:
+            type: string
+        - name: competition
+          in: path
+          description: Which competition they are part of.
+          required: true
+          schema:
+            type: string
+        - name: year
+          in: path
+          description: Year of the competition they are in.
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Competition'
+        '400':
+          description: Invalid ID supplied
+          content: {}
+  /groups/list:
+    get:
+      tags:
+        - Groups
+      summary: List all groups.
+      description: List all groups of the user.
+      operationId: getTasks
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Competition'
+  /groups/<groupId>:
+    put:
+      tags:
+        - Groups
+      summary: Edit a group by ID.
       description: Edit group by changing its name and description.
       operationId: addTask
       requestBody:
@@ -108,18 +137,142 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/NewTask'
+              $ref: '#/components/schemas/Competition'
         required: false
+      parameters:
+        - name: groupId
+          in: path
+          description: ID of the group.
+          required: true
+          schema:
+            type: integer
       responses:
-        '201':
+        '200':
           description: Task created
           content: {}
         '400':
           description: Invalid input, object invalid
           content: {}
       x-codegen-request-body-name: task
-  /user:  
-    put:
+    delete:
+      tags:
+        - Groups
+      summary: Delete a group by ID.
+      description: Delete a group by Id.
+      operationId: deleteTask
+      parameters:
+        - name: groupId
+          in: path
+          description: ID of the group to be deleted
+          required: true
+          schema:
+            type: integer
+      responses:
+        '400':
+          description: Invalid ID supplied
+          content: {}
+        '404':
+          description: Group not found
+          content: {}
+  /groups/<groupId>/details:
+    get:
+      tags: 
+        - Groups
+      summary: Gets a group's details.
+      description: For a certain group, returns the name, description, competition, season and the Id, name, teamId, teamName, position, nationality and age of the players of the group.
+  /groups/<groupId>/add/<playerId>:
+    post:
+      tags:
+        - Groups
+      summary: Adds a player to a certain group by ID.
+      description: 
+      operationId: removePlayer
+      parameters:
+        - name: groupId
+          in: path
+          description: ID of the group.
+          required: true
+          schema:
+            type: integer
+        - name: playerId
+          in: path
+          description: ID of the player.
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        description: Task to update
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Competition'
+        required: false
+      responses:
+        '200':
+          description: task updated
+          content: {}
+  /groups/<groupId>/remove/<playerId>:
+    delete:
+      tags:
+        - Groups
+      summary: Removes a player of a certain group by ID.
+      description: 
+      operationId: removePlayer
+      parameters:
+        - name: groupId
+          in: path
+          description: ID of the group.
+          required: true
+          schema:
+            type: integer
+        - name: playerId
+          in: path
+          description: ID of the player.
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        description: Task to update
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Competition'
+        required: false
+      responses:
+        '200':
+          description: task updated
+          content: {}
+  /user: 
+    get:
+      tags:
+        - User
+      summary: Checks current user information.
+      description: Shows current user profile and token.
+      operationId: updateTask
+      parameters:
+        - name: username
+          in: path
+          description: Username of the new user.
+          required: true
+          schema:
+            type: string
+      requestBody:
+        description: Task to update
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Competition'
+        required: false
+      responses:
+        '201':
+          description: task created
+          content: {}
+        '404':
+          description: Task not found
+          content: {}
+      x-codegen-request-body-name: task
+  /user/create:   
+    post:
       tags:
         - User
       summary: Creates a new user.
@@ -137,21 +290,22 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Task'
+              $ref: '#/components/schemas/Competition'
         required: false
       responses:
-        '200':
-          description: task updated
+        '201':
+          description: task created
           content: {}
         '404':
           description: Task not found
           content: {}
       x-codegen-request-body-name: task
+  /user/delete/<userId>:  
     delete:
       tags:
-        - Groups
-      summary: Delete a task by ID
-      description: Delete a task by ID
+        - User
+      summary: Deletes a user by Id.
+      description: Delete a task by Id.
       operationId: deleteTask
       parameters:
         - name: taskId
@@ -169,33 +323,35 @@ paths:
           content: {}
 components:
   schemas:
-    Task:
-      required:
-        - id
-        - text
-      type: object
-      properties:
-        id:
-          type: integer
-          example: 1
-        text:
-          type: string
-          example: study PI
-    NewTask:
-      required:
-        - text
-      type: object
-      properties:
-        text:
-          type: string
-          example: study PI
     Competition:
       type: object
       properties:
         code:
-          type: integer
-          example: 1
+          type: string
+          example: PL
         name:
           type: string
-          example: study PI
+          example: Premier League
+    Team:
+      type: object
+      properties:
+        name: 
+          type: string
+          example: Manchester City FC
+        country:
+          type: string
+          example: England
+        players:
+          type: array
+          items:
+            $ref: '#/components/schemas/Player'
+    Player:
+      type: object
+      properties:
+        name:
+          type: string
+          example: Rúben Dias
+        position:
+          type: string
+          example: Centre-Back
 x-original-swagger-version: '2.0'
