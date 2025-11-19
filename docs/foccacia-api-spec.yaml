@@ -73,17 +73,29 @@ paths:
         - Groups
       summary: Creates a group.
       description: Create group providing its name, description, competition and year.
-      operationId: getTaskById
+      operationId: createGroup
       parameters:
+        - name: name
+          in: path
+          description: Name of the group.
+          required: true
+          schema:
+            type: string
+        - name: description
+          in: path
+          description: Description of the group.
+          required: true
+          schema:
+            type: string
         - name: competition
           in: path
-          description: Name of the competition.
+          description: Which competition they are part of.
           required: true
           schema:
             type: string
         - name: year
           in: path
-          description: Year of the competition.
+          description: Year of the competition they are in.
           required: true
           schema:
             type: integer
@@ -96,9 +108,6 @@ paths:
                 $ref: '#/components/schemas/Competition'
         '400':
           description: Invalid ID supplied
-          content: {}
-        '404':
-          description: Task not found
           content: {}
   /groups/list:
     get:
@@ -116,11 +125,11 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Competition'
-  /groups/:groupId:
+  /groups/<groupId>:
     put:
       tags:
         - Groups
-      summary: Edit a group by Id.
+      summary: Edit a group by ID.
       description: Edit group by changing its name and description.
       operationId: addTask
       requestBody:
@@ -130,8 +139,15 @@ paths:
             schema:
               $ref: '#/components/schemas/Competition'
         required: false
+      parameters:
+        - name: groupId
+          in: path
+          description: ID of the group.
+          required: true
+          schema:
+            type: integer
       responses:
-        '201':
+        '200':
           description: Task created
           content: {}
         '400':
@@ -158,24 +174,105 @@ paths:
         '404':
           description: Group not found
           content: {}
-  /groups/:groupId/details:
+  /groups/<groupId>/details:
     get:
       tags: 
         - Groups
       summary: Gets a group's details.
       description: For a certain group, returns the name, description, competition, season and the Id, name, teamId, teamName, position, nationality and age of the players of the group.
-  /groups/:groupId/:playerId/add:
+  /groups/<groupId>/add/<playerId>:
     post:
       tags:
         - Groups
-      summary: Adds a player to a certain group by Id.
-  /groups/:groupId/:playerId/remove:
+      summary: Adds a player to a certain group by ID.
+      description: 
+      operationId: removePlayer
+      parameters:
+        - name: groupId
+          in: path
+          description: ID of the group.
+          required: true
+          schema:
+            type: integer
+        - name: playerId
+          in: path
+          description: ID of the player.
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        description: Task to update
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Competition'
+        required: false
+      responses:
+        '200':
+          description: task updated
+          content: {}
+  /groups/<groupId>/remove/<playerId>:
     delete:
       tags:
         - Groups
-      summary: Removes a player of a certain group by Id.
-  /user:  
-    put:
+      summary: Removes a player of a certain group by ID.
+      description: 
+      operationId: removePlayer
+      parameters:
+        - name: groupId
+          in: path
+          description: ID of the group.
+          required: true
+          schema:
+            type: integer
+        - name: playerId
+          in: path
+          description: ID of the player.
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        description: Task to update
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Competition'
+        required: false
+      responses:
+        '200':
+          description: task updated
+          content: {}
+  /user: 
+    get:
+      tags:
+        - User
+      summary: Checks current user information.
+      description: Shows current user profile and token.
+      operationId: updateTask
+      parameters:
+        - name: username
+          in: path
+          description: Username of the new user.
+          required: true
+          schema:
+            type: string
+      requestBody:
+        description: Task to update
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Competition'
+        required: false
+      responses:
+        '201':
+          description: task created
+          content: {}
+        '404':
+          description: Task not found
+          content: {}
+      x-codegen-request-body-name: task
+  /user/create:   
+    post:
       tags:
         - User
       summary: Creates a new user.
@@ -196,13 +293,14 @@ paths:
               $ref: '#/components/schemas/Competition'
         required: false
       responses:
-        '200':
-          description: task updated
+        '201':
+          description: task created
           content: {}
         '404':
           description: Task not found
           content: {}
       x-codegen-request-body-name: task
+  /user/delete/<userId>:  
     delete:
       tags:
         - User
