@@ -3,3 +3,53 @@ GET http://localhost:3000/competitions
 
 ###
 GET http://localhost:3000/competitions/ELC/teams?season=2024
+
+###
+POST http://localhost:3000/users
+Content-Type: application/json
+
+{
+  "username": "rafinha"
+}
+
+###
+GET http://localhost:3000/users
+Authorization: supersecrettoken123
+
+###
+DELETE http://localhost:3000/users
+Content-Type: application/json
+Authorization: 
+
+{
+  "username": "rafinha"
+}
+
+###
+POST http://localhost:3000/groups
+Content-Type: application/json
+Authorization: d454af26-9aa3-4057-bc12-88d09bc8183c
+
+{
+  "groupName": "Group A",
+  "description": "This is Group A for the 2024 season.",
+  "competition": "PL",
+  "year": 2024
+}
+
+###
+POST http://localhost:3000/playerTest
+Content-Type: application/json
+Authorization: d454af26-9aa3-4057-bc12-88d09bc8183c
+
+{
+  "groupName": "Group A",
+  "player": {
+    "id": 6,
+    "name": "Rafinha",
+    "teamId": 59,
+    "teamName": "Leeds United"
+  }
+}
+
+// fed12279-7632-4a83-abe4-81b33772099a

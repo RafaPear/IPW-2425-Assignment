@@ -1,4 +1,4 @@
-import { errorSheet } from "./foccacia-error-sheet.mjs";
+import { errorSheet } from "../error/foccacia-error.mjs";
 
 /**
  * Provides base URL and endpoint builders for accessing football data.
@@ -39,6 +39,13 @@ export const apiConfig = {
             }
             const base = apiConfig.endPoints.competitions({ competitionCode })
             return `${base}teams?season=${year}`
+        },
+
+        person: ({ id }) => {
+            if (!id) {
+                errorSheet.BadRequest("<id> parameter is required.");
+            }
+            return `persons/${id}`
         },
     },
 }

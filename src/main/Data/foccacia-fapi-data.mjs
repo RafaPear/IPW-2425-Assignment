@@ -1,5 +1,5 @@
-import { apiConfig } from "./foccacia-api-config.js";
-import { errorSheet } from "./foccacia-error-sheet.mjs";
+import { apiConfig } from "./foccacia-api-config.mjs";
+import { errorSheet } from "../error/foccacia-error.mjs";
 import dotenv from "dotenv";
 
 dotenv.config({ quiet: true });
@@ -48,9 +48,24 @@ async function getTeams(competitionCode, year) {
     return teamsData;
 }
 
+async function getPerson(id) {
+    const url = apiConfig.buildURL("person", { id });
+    const response = await fetch(url, {
+        headers: {
+            "X-Auth-Token": API_KEY,    
+        },
+    });
+    if (!response.ok) {
+        errorSheet.InternalServerError(`Error fetching person: ${response.json}`);
+    }
+    const data = await response.json();
+    return data;
+}
+
 export const fapi = {
     getCompetitions,
     getTeams,
+    getPerson,
 };
 
 export default fapi;
