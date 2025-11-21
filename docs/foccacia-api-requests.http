@@ -15,11 +15,11 @@ Content-Type: application/json
 GET http://localhost:3000/users
 Authorization: supersecrettoken123
 ###
-// Create a group. TODO
+// Create a group.
 POST http://localhost:3000/groups
 Content-Type: application/json
+// Authorization: <insert-token>
 {
-	//token,
 	//description,
 	//competition,
 	//year
@@ -30,28 +30,22 @@ GET http://localhost:3000/groups
 Content-Type: application/json
 // Authorization: <insert-token>
 ###
-// Get a group's details. TODO
-GET http://localhost:3000/groups
+// Get a group's details.
+GET http://localhost:3000/groups/1
 Content-Type: application/json
-{
-	//token,
-	//groupdId
-}
+// Authorization: <insert-token>
 ###
-// Delete a group. TODO
-DELETE http://localhost:3000/groups
+// Delete a group.
+DELETE http://localhost:3000/groups/1
 Content-Type: application/json
-{
-	//token,
-	//groupdId
-}
+// Authorization: <insert-token>
 ###
-// Add a player to a group. TODO
+// Add a player to a group.
 POST http://localhost:3000/groups/1/1111
 Content-Type: application/json
 // Authorization: <insert-token>
 ###
-// Remove a player from a group. TODO
+// Remove a player from a group.
 DELETE http://localhost:3000/groups/1/1111
 Content-Type: application/json
 // Authorization: <insert-token>
