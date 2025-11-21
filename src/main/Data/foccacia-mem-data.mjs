@@ -111,16 +111,19 @@ function createGroup(token, groupName, description, competition, year) {
     );
 }
 
-function deleteGroup(token, id) {
-    if (!utils.isValidNumber(id)) {
-        errorSheet.BadRequest(`Invalid group id`, "data.deleteGroup");
-    }
+function listAllGroups(token) {
     if (!utils.isValidString(token)) {
-        errorSheet.BadRequest(`Invalid token ${token}`, "data.deleteGroup");
+        errorSheet.BadRequest(`Invalid token ${token}`, "data.listAllGroups");
+    }
+    return groups.filter((g) => g.token === token);
+}
+
+function getGroupDetails(token, id) {
+    if (!utils.isValidNumber(id)) {
+        errorSheet.BadRequest(`Invalid group id`, "data.getGroupDetails");
     }
     const groupIndex = validateGroupOwnership(token, id);
-    updateUserGroupAmount(token, -1);
-    groups.splice(groupIndex, 1);
+    return groups[groupIndex];
 }
 
 function editGroup(token, id, newName, newDescription) {
@@ -142,19 +145,16 @@ function editGroup(token, id, newName, newDescription) {
     }
 }
 
-function getGroupDetails(token, id) {
+function deleteGroup(token, id) {
     if (!utils.isValidNumber(id)) {
-        errorSheet.BadRequest(`Invalid group id`, "data.getGroupDetails");
+        errorSheet.BadRequest(`Invalid group id`, "data.deleteGroup");
+    }
+    if (!utils.isValidString(token)) {
+        errorSheet.BadRequest(`Invalid token ${token}`, "data.deleteGroup");
     }
     const groupIndex = validateGroupOwnership(token, id);
-    return groups[groupIndex];
-}
-
-function listAllGroups(token) {
-    if (!utils.isValidString(token)) {
-        errorSheet.BadRequest(`Invalid token ${token}`, "data.listAllGroups");
-    }
-    return groups.filter((g) => g.token === token);
+    updateUserGroupAmount(token, -1);
+    groups.splice(groupIndex, 1);
 }
 
 function getGroups() {
@@ -205,6 +205,7 @@ function removePlayerFromGroup(token, id, playerId) {
     groups[groupIndex].players.splice(playerIndex, 1);
 }
 
+// -- Player Utils --
 
 // Validates if a player can be added to a group
 function validatePlayerInGroup(player, group) {
