@@ -446,6 +446,11 @@ paths:
                 schema:
                   $ref: '#/components/schemas/Error'
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
   schemas:
     Competition:
       type: object

@@ -28,7 +28,7 @@ app.use((err, req, res, next) => {
 
 try {
     const swaggerDocument = yaml.load(
-        fs.readFileSync("./docs/foccacia-api-spec-updated.yaml", "utf8")
+        fs.readFileSync("./docs/foccacia-api-spec.yaml", "utf8")
     );
     const options = {
         explorer: true,
