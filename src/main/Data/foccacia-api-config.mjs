@@ -17,7 +17,7 @@ export const apiConfig = {
     buildURL(endPoint, params = {}) {
         const path = this.endPoints[endPoint]
 
-        if (!path) errorSheet.NotFound(`Endpoint ${endPoint} not found`)
+        if (!path) errorSheet.NotFound(`Endpoint ${endPoint} not found`, "apiConfig.buildURL");
         
         return this.baseUrl + path(params)
     },
@@ -32,20 +32,15 @@ export const apiConfig = {
         teams: function ({ competitionCode, year }) 
         {
             if (!competitionCode) {
-                errorSheet.BadRequest("<competitionCode> parameter is required.");
+                errorSheet.BadRequest("<competitionCode> parameter is required.", "apiConfig.endPoints.teams");
             }
             if (!year) {
-                errorSheet.BadRequest("<year> parameter is required.");
+                errorSheet.BadRequest("<year> parameter is required.", "apiConfig.endPoints.teams");
             }
             const base = apiConfig.endPoints.competitions({ competitionCode })
             return `${base}teams?season=${year}`
         },
-
-        person: ({ id }) => {
-            if (!id) {
-                errorSheet.BadRequest("<id> parameter is required.");
-            }
-            return `persons/${id}`
-        },
     },
 }
+
+export default apiConfig;

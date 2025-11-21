@@ -1,3 +1,4 @@
+import utils from "../utils/foccacia-utils.mjs";
 /**
  * File that contains error functions, with each throwing an error
  * with an internal message and code, and an optional cause.
@@ -5,70 +6,73 @@
 
 /**
  * 400
- * Use it when the external api doesn't find the content searched.
+ * Used when the client sends a malformed request.
  */
-function BadRequest(cause) {
-    createError(400, "Error: Bad Request", cause);
+function BadRequest(cause, method) {
+    createError(400, "Error: Bad Request", cause, method);
 }
 
 /**
  * 401
- * Use it when the external api doesn't find the content searched.
+ * Used when the client is not authorized to perform the requested action.
  */
-function Unauthorized(cause) {
-    createError(401, "Error: Unauthorized", cause);
+function Unauthorized(cause, method) {
+    createError(401, "Error: Unauthorized", cause, method);
 }
 
 /**
  * 403
- * Use it when the external api doesn't find the content searched.
+ * Used when the client is forbidden from accessing the requested resource.
  */
-function Forbidden(cause) {
-    createError(403, "Error: Forbidden", cause);
+function Forbidden(cause, method) {
+    createError(403, "Error: Forbidden", cause, method);
 }
 
 /**
  * 404
- * Use it when the external api doesn't find the content searched.
+ * Used when the requested resource could not be found.
  */
-function NotFound(cause) {
-    createError(404, "Error: Not Found", cause);
+function NotFound(cause, method) {
+    createError(404, "Error: Not Found", cause, method);
 }
 
 /** 409
- * Use it when the external api doesn't find the content searched.
+ * Used when there is a conflict with the current state of the resource.
  */
-function Conflict(cause) {
-    createError(409, "Error: Conflict", cause);
+function Conflict(cause, method) {
+    createError(409, "Error: Conflict", cause, method);
 }
 
 /** 429
- * Use it when the external api doesn't find the content searched.
+ * Used when the client has sent too many requests in a given amount of time.
  */
-function TooManyRequests(cause) {
-    createError(429, "Error: Too Many Requests", cause);
+function TooManyRequests(cause, method) {
+    createError(429, "Error: Too Many Requests", cause, method);
 }
 
 /**
  * 500
- * Use it when the external api doesn't find the content searched.
+ * Used when the server encounters an unexpected condition that prevents it 
+ * from fulfilling the request.
  */
-function InternalServerError(cause) {
-    createError(500, "Error: Internal Server Error", cause);
+function InternalServerError(cause, method) {
+    createError(500, "Error: Internal Server Error", cause, method);
 }
 
 /** 501
- * Use it when the external api doesn't find the content searched.
+ * Used when the server does not support the functionality required to 
+ * fulfill the request.
  */
-function NotImplemented(cause) {
-    createError(501, "Error: Not Implemented", cause);
+function NotImplemented(cause, method) {
+    createError(501, "Error: Not Implemented", cause, method);
 }
 
-function createError(code, message, cause) {
+function createError(code, message, cause, method) {
     throw {
         code: code,
         message: message,
         cause: cause,
+        method: method || null,
     };
 }
 
@@ -80,7 +84,7 @@ function createError(code, message, cause) {
  * @returns {object} The HTTP response with the correct status and JSON error message.
  *
  */
-export function ErrorMap(error, res, fallbackCode = 500, fallbackMessage = "Internal Server Error", fallbackCause = "") {
+function ErrorMap(error, res, fallbackCode = 500, fallbackMessage = "Internal Server Error", fallbackCause = "") {
     if (!isValidError(error)) {
         return res.status(fallbackCode).json({ error: fallbackMessage, cause: fallbackCause });
     }
@@ -108,11 +112,15 @@ function isValidError(error) {
  * @param {function} next - The next middleware function in the Express.js chain.
  * @returns {function} The wrapped handler function that handles errors.
  */
-export function wrap(handler) {
+function wrap(handler) {
     return async function (req, res, next) {
         try {
-            return await handler(req, res, next);
+            utils.logInfo(`Handling ${req.method} ${req.url}`, handler.name);
+            const got = await handler(req, res, next);
+            utils.logInfo(`Handled request and got ${got}`, handler.name);
+            return got;
         } catch (err) {
+            utils.logError(`Error in ${req.method} ${req.url}: ${err.message}: ${err.cause}`, err.method || handler.name);
             return ErrorMap(err, res);
         }
     };
@@ -128,6 +136,8 @@ export const errorSheet = {
     TooManyRequests,
     createError,
     NotImplemented,
+    ErrorMap,
+    wrap,
 };
 
 export default errorSheet;

@@ -1,4 +1,5 @@
 import services from "../services/foccacia-logic.mjs";
+import utils from "../utils/foccacia-utils.mjs";
 
 async function getCompetitions (req, res)
 {
@@ -9,14 +10,13 @@ async function getCompetitions (req, res)
 async function getTeams (req, res)
 {
     const competitionCode = req.params.competitionCode
-    const year = req.query.season
+    const year = parseInt(req.query.season)
     const data = await services.getTeams(competitionCode, year)
     return res.status(200).json(data)
 }
 
 async function createUser (req, res)
 {   
-
     const username = req.body.username;
     const token = crypto.randomUUID();
     await services.createUser(username, token);
@@ -25,10 +25,9 @@ async function createUser (req, res)
 
 async function deleteUser (req, res)
 {
-    const username = req.body.username;
-    const token = req.headers.authorization;
-    await services.deleteUser(username, token);
-    return res.status(200).end();
+    const token = utils.parseAuthToken(req);
+    await services.deleteUser(token);
+    return res.status(204).end();
 }
 
 async function getAllUsers (req, res)
@@ -39,8 +38,8 @@ async function getAllUsers (req, res)
 
 async function createGroup (req, res)
 {
-    const token = req.headers.authorization;
-    const groupName = req.body.groupName;
+    const token = utils.parseAuthToken(req);
+    const groupName = req.body.name;
     const description = req.body.description;
     const competition = req.body.competition;
     const year = req.body.year;
@@ -50,37 +49,54 @@ async function createGroup (req, res)
 
 async function editGroup (req, res)
 {
-
+    const token = utils.parseAuthToken(req);
+    const groupId = parseInt(req.params.groupId);
+    const groupName = req.body.name;
+    const description = req.body.description;
+    await services.editGroup(token, groupId, groupName, description);
+    return res.status(200).end();
 }
 
 async function listAllGroups (req, res)
 {
-
+    const token = utils.parseAuthToken(req);
+    const data = await services.listAllGroups(token);
+    return res.status(200).json(data);
 }
 
 async function deleteGroup (req, res)
 {
-
+    const token = utils.parseAuthToken(req);
+    const groupId = parseInt(req.params.groupId);
+    await services.deleteGroup(token, groupId);
+    return res.status(204).end();
 }
 
 async function getGroupDetails (req, res)
 {
-
+    const token = utils.parseAuthToken(req);
+    const groupId = parseInt(req.params.groupId);
+    const data = await services.getGroupDetails(token, groupId);
+    return res.status(200).json(data);
 }
 
 async function addPlayer (req, res)
 {
     // Header authorization
-    const token = req.headers.authorization;
-    const groupName = req.params.groupName;
-    const player = req.body.player;
-    await services.addPlayer(token, groupName, player);
+    const token = utils.parseAuthToken(req);
+    const groupId = parseInt(req.params.groupId);
+    const playerId = parseInt(req.params.playerId);
+    await services.addPlayer(token, groupId, playerId);
     return res.status(200).end();
 }
 
 async function removePlayer (req, res)
 {
-
+    const token = utils.parseAuthToken(req);
+    const groupId = parseInt(req.params.groupId);
+    const playerId = parseInt(req.params.playerId);
+    await services.removePlayer(token, groupId, playerId);
+    return res.status(200).end();
 }
 
 async function authUser (token)

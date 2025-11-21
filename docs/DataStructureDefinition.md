@@ -7,6 +7,7 @@ This document outlines the data structures utilized in the Foccacia application'
 {
     username: String,       // Unique identifier for the user
     token: String,          // Universally unique identifier for the user (UUID format)
+    groupAmount: Number     // Number of groups associated with the user
 }
 ```
 
@@ -19,28 +20,19 @@ This document outlines the data structures utilized in the Foccacia application'
     teamName: String,
     position: String,
     nationality: String,
-    age: Number,
+    age: Number
 }
 ```
 
 ## 3. Group Data Structure
 ```javascript
 {
+    token: String,        // User token associated with the group
+    id: Number,            // Unique identifier for the group
     name: String,           // Name of the group
     description: String,    // Description of the group
     competition: String, // List of competition ID associated with the group
     year: Number,          // Year of the competition
-    players: [Player Data Structure], // Array of Player Data Structures
-}
-```
-
-## 4. Player Request Structure
-```javascript
-{
-
-    id: Number,  // id from "player": { ... "id": ... }
-    mame: String, // name from "player": { ... "name": ... }
-    teamId: Number, // id from "code": { ... "id": 59, "name": ... }
-    teamName: String, // name 
+    players: [Player Data Structure]  // Array of Player Data Structures
 }
 ```

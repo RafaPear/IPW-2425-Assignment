@@ -1,0 +1,513 @@
+openapi: 3.0.1
+info:
+  title: FOCCACIA
+  description: >-
+    FOCCACIA (FOotball Complete Clubs API and Chelas Internet Application) --
+    API para obter dados de competições, equipas, jogadores e para gerir
+    grupos "Best XI" dos utilizadores.
+  version: 1.0.0
+servers:
+  - url: http://localhost:{port}
+    variables:
+      port:
+        default: "3000"
+        description: Porta onde a aplicação Express corre (por defeito usa-se a variável de ambiente PORT)
+tags:
+  - name: Competitions
+    description: Endpoints para obter informação sobre competições e equipas
+  - name: Users
+    description: Gestão de utilizadores (criação, remoção, listagem quando adm)
+  - name: Groups
+    description: Gestão de grupos "Best XI" e jogadores dentro dos grupos
+security:
+  - bearerAuth: []
+paths:
+  /competitions:
+    get:
+      tags:
+        - Competitions
+      summary: Obter competições disponíveis
+      description: Retorna lista de competições com código e nome.
+      operationId: getCompetitions
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Lista de competições
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Competition'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "500":
+          $ref: '#/components/responses/InternalError'
+  /competitions/{competitionCode}/teams:
+    get:
+      tags:
+        - Competitions
+      summary: Obter equipas de uma competição
+      description: Obter equipas e respetivos jogadores para uma competição.
+      operationId: getTeams
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: competitionCode
+          in: path
+          required: true
+          description: "Código da competição (ex: PL)"
+          schema:
+            type: string
+        - name: season
+          in: query
+          required: false
+          description: "Ano/temporada opcional (ex: 2024)"
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Lista de equipas com jogadores (formato da API externa)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Team'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "500":
+          $ref: '#/components/responses/InternalError'
+  /users:
+    post:
+      tags:
+        - Users
+      summary: Criar um novo utilizador
+      description: Cria um novo utilizador com username e password.
+      operationId: createUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserCreate'
+      responses:
+        "201":
+          description: Utilizador criado (retorna username e token)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  username:
+                    type: string
+                  token:
+                    type: string
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "500":
+          $ref: '#/components/responses/InternalError'
+    get:
+      tags:
+        - Users
+      summary: Listar todos os utilizadores (requires admin)
+      description: Apenas utilizadores com privilégio de administrador podem listar todos.
+      operationId: getAllUsers
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Lista de utilizadores
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UserDetails'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "500":
+          $ref: '#/components/responses/InternalError'
+    delete:
+      tags:
+        - Users
+      summary: Eliminar o utilizador associado ao token
+      description: Remove o utilizador autenticado (token) — não recebe ID porque usa a autenticação.
+      operationId: deleteUser
+      security:
+        - bearerAuth: []
+      responses:
+        "204":
+          description: Utilizador eliminado com sucesso (sem conteúdo)
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "500":
+          $ref: '#/components/responses/InternalError'
+  /groups:
+    post:
+      tags:
+        - Groups
+      summary: Criar um novo grupo
+      description: Cria um grupo associado a uma competição e temporada. Requer autenticação.
+      security:
+        - bearerAuth: []
+      operationId: createGroup
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GroupCreate'
+      responses:
+        "201":
+          description: Grupo criado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Group'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "500":
+          $ref: '#/components/responses/InternalError'
+    get:
+      tags:
+        - Groups
+      summary: Listar grupos
+      description: Retorna uma lista de grupos criados pelo utilizador autenticado.
+      operationId: getGroups
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Lista de grupos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Group'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "500":
+          $ref: '#/components/responses/InternalError'
+  /groups/{groupId}:
+    get:
+      tags:
+        - Groups
+      summary: Obter detalhes de um grupo
+      description: Retorna informação detalhada do grupo incluindo jogadores.
+      operationId: getGroupDetails
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Detalhes do grupo
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GroupDetails'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "500":
+          $ref: '#/components/responses/InternalError'
+    put:
+      tags:
+        - Groups
+      summary: Editar um grupo
+      description: Atualiza nome e descrição do grupo. Deve ser idempotente.
+      operationId: editGroup
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GroupEdit'
+      responses:
+        "200":
+          description: Grupo atualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GroupDetails'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "500":
+          $ref: '#/components/responses/InternalError'
+    delete:
+      tags:
+        - Groups
+      summary: Eliminar um grupo
+      description: Elimina um grupo por ID. Requer autenticação.
+      operationId: deleteGroup
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Grupo eliminado com sucesso
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "500":
+          $ref: '#/components/responses/InternalError'
+  /groups/{groupId}/{playerId}:
+    post:
+      tags:
+        - Groups
+      summary: Adicionar jogador ao grupo
+      description: Adiciona um jogador ao grupo especificado. Requer autenticação.
+      operationId: addPlayerToGroup
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: playerId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Jogador adicionado com sucesso
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          description: Jogador já existe no grupo
+          content: {}
+        "500":
+          $ref: '#/components/responses/InternalError'
+    delete:
+      tags:
+        - Groups
+      summary: Remover jogador de um grupo
+      description: Remove o jogador playerId do grupo groupId. Requer autenticação.
+      operationId: removePlayer
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: playerId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Jogador removido com sucesso
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "500":
+          $ref: '#/components/responses/InternalError'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Competition:
+      type: object
+      required:
+        - code
+        - name
+      properties:
+        code:
+          type: string
+          example: PL
+        name:
+          type: string
+          example: Premier League
+    Team:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 43
+        name:
+          type: string
+          example: Manchester City FC
+        country:
+          type: string
+          example: England
+        players:
+          type: array
+          items:
+            $ref: '#/components/schemas/Player'
+    Player:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 11
+        name:
+          type: string
+          example: Rúben Dias
+        position:
+          type: string
+          example: Centre-Back
+        nationality:
+          type: string
+          example: Portugal
+        age:
+          type: integer
+          example: 26
+        teamId:
+          type: integer
+          example: 43
+    Group:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 5
+        name:
+          type: string
+          example: "Rafael's Best XI"
+        description:
+          type: string
+          example: "My favourite starting eleven from PL 2024"
+        competition:
+          $ref: '#/components/schemas/Competition'
+        year:
+          type: integer
+          example: 2024
+        owner:
+          type: string
+          example: rafael
+    GroupCreate:
+      type: object
+      required:
+        - name
+        - competition
+        - year
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        competition:
+          type: string
+        year:
+          type: integer
+    GroupEdit:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+    GroupDetails:
+      allOf:
+        - $ref: '#/components/schemas/Group'
+        - type: object
+          properties:
+            players:
+              type: array
+              items:
+                $ref: '#/components/schemas/Player'
+    UserCreate:
+      type: object
+      required:
+        - username
+      properties:
+        username:
+          type: string
+    UserDetails:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+  responses:
+    BadRequest:
+      description: Bad Request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: Unauthorized - missing or invalid token
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Forbidden:
+      description: Forbidden - insufficient privileges
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    InternalError:
+      description: Internal Server Error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
