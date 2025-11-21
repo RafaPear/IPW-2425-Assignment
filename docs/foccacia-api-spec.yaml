@@ -45,13 +45,13 @@ paths:
             application/json:
                 schema:
                   $ref: '#/components/schemas/Error'
-  /competitions/<competitionCode>/team?season=<year>:
+  /competitions/{competitionCode}/team:
     get:
       tags:
         - Competitions
       summary: Get teams for a specific competition and season.
       description: Get all teams for a specific competition and season. For each team, returns the team name, country and the name and position for all its players.
-      operationId: getTaskById
+      operationId: getTeamsByCompetition
       parameters:
         - name: competitionCode
           in: path
@@ -59,8 +59,8 @@ paths:
           required: true
           schema:
             type: string
-        - name: year
-          in: path
+        - name: season
+          in: query
           description: Year of the competition.
           required: true
           schema:
@@ -75,7 +75,7 @@ paths:
         '400':
           description: Bad Request
         '404':
-          description: Content Not Found
+          description: Not Found
         '500':
           description: Internal Server Error
         'default':
@@ -139,12 +139,14 @@ paths:
       summary: Deletes an user.
       description: Deletes an user.
       operationId: deleteUser
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/User'
-        required: true
+      parameters:
+        - name: Authentication
+          in: header
+          description: Authentication token (UUID)
+          required: true
+          schema:
+            type: string
+            example: 23e92fd3-aec8-4806-b9c9-90f944e062e1
       responses:
         '204':
           description: No Content
@@ -219,7 +221,7 @@ paths:
             application/json:
                 schema:
                   $ref: '#/components/schemas/Error'
-  /groups/<groupId>:
+  /groups/{groupId}:
     get:
       tags: 
         - Groups
@@ -340,7 +342,7 @@ paths:
             application/json:
                 schema:
                   $ref: '#/components/schemas/Error'
-  /groups/<groupId>/<playerId>:
+  /groups/{groupId}/{playerId}:
     post:
       tags:
         - Groups
