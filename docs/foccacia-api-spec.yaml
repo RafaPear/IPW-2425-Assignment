@@ -18,6 +18,8 @@ tags:
     description: Operations about groups management.
   - name: Admin
     description: Operations that are only possible with the admin token.
+security:
+  - bearerAuth: []
 paths:
   /competitions:
     get:
@@ -26,6 +28,8 @@ paths:
       summary: Get available competitions.
       description: Gets all available competitions.
       operationId: getCompetitions
+      security:
+        - bearerAuth: []
       responses:
         '200':
           description: Successful Operation
@@ -52,6 +56,8 @@ paths:
       summary: Get teams for a specific competition and season.
       description: Get all teams for a specific competition and season. For each team, returns the team name, country and the name and position for all its players.
       operationId: getTeamsByCompetition
+      security:
+        - bearerAuth: []
       parameters:
         - name: competitionCode
           in: path
@@ -91,6 +97,8 @@ paths:
       summary: Creates a new user.
       description: Creates a new user, given its username. Returns the new user object with the username and token (UUID).
       operationId: createUser
+      security:
+        - bearerAuth: []
       requestBody:
         content:
           application/json:
@@ -120,6 +128,8 @@ paths:
       summary: Shows all users.
       description: Show all users usernames and their respective tokens.
       operationId: getUsers
+      security:
+        - bearerAuth: []
       responses:
         '200':
           description: Successful Operation
@@ -139,6 +149,8 @@ paths:
       summary: Deletes an user.
       description: Deletes an user.
       operationId: deleteUser
+      security:
+        - bearerAuth: []
       parameters:
         - name: Authentication
           in: header
@@ -167,6 +179,8 @@ paths:
       summary: Creates a group.
       description: Creates a group by providing its name, description, competition and year.
       operationId: createGroup
+      security:
+        - bearerAuth: []
       requestBody:
         content:
           application/json:
@@ -194,6 +208,8 @@ paths:
       summary: Lists all groups.
       description: List all groups of the user.
       operationId: listAllGroups
+      security:
+        - bearerAuth: []
       parameters:
       - name: Authentication
         in: header
@@ -228,6 +244,8 @@ paths:
       summary: Gets a group's details.
       description: Get a group's details.
       operationId: getGroupDetails
+      security:
+        - bearerAuth: []
       parameters:
         - name: groupId
           in: path
@@ -266,6 +284,8 @@ paths:
       summary: Edits a group by ID.
       description: Edits a group by changing its name and its description.
       operationId: editGroup
+      security:
+        - bearerAuth: []
       parameters:
         - name: groupId
           in: path
@@ -314,6 +334,8 @@ paths:
       summary: Deletes a group by ID.
       description: Delete a group by Id.
       operationId: deleteGroup
+      security:
+        - bearerAuth: []
       parameters:
         - name: groupId
           in: path
@@ -349,6 +371,8 @@ paths:
       summary: Adds a player to a certain group by ID.
       description: Add a player to a certain group by ID.
       operationId: addPlayer
+      security:
+        - bearerAuth: []
       parameters:
         - name: groupId
           in: path
@@ -387,6 +411,8 @@ paths:
       summary: Removes a player of a certain group by ID.
       description: Remove a player of a certain group by ID.
       operationId: removePlayer
+      security:
+        - bearerAuth: []
       parameters:
         - name: groupId
           in: path
