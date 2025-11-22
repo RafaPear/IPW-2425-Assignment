@@ -1,7 +1,7 @@
 openapi: 3.0.1
 info:
   title: FOCCACIA
-  description: The FOCCACIA (FOotball Complete Clubs API and Chelas Internet Application) service is a web-based application that aims to deliver football-related data, such as competitions, teams, and players while also allowing users to create and manage their personalized "Best XI" groups — collections of their favorite players from specific competitions and seasons.
+  description: The FOCCACIA (FOotball Complete Clubs API and Chelas Internet App) service is a web-based application that aims to deliver football-related data, such as competitions, teams, and players, while also allowing users to create and manage their personalized "Best XI" groups — collections of their favorite players from specific competitions and seasons.
   version: 1.0.0
 servers:
   - url: http://localhost:{port}
@@ -15,7 +15,7 @@ tags:
   - name: Users
     description: Operations about users.
   - name: Groups
-    description: Operations about groups management.
+    description: Operations about group management.
   - name: Admin
     description: Operations that are only possible with the admin token.
 security:
@@ -45,7 +45,7 @@ paths:
           description: Internal Server Error
         'default':
           description: Error Format
-          content: 
+          content:
             application/json:
                 schema:
                   $ref: '#/components/schemas/Error'
@@ -54,7 +54,7 @@ paths:
       tags:
         - Competitions
       summary: Get teams for a specific competition and season.
-      description: Get all teams for a specific competition and season. For each team, returns the team name, country and the name and position for all its players.
+      description: Get all teams for a specific competition and season. For each team, returns the team name, country, and the name and position of all its players.
       operationId: getTeamsByCompetition
       security:
         - bearerAuth: []
@@ -86,16 +86,16 @@ paths:
           description: Internal Server Error
         'default':
           description: Error Format
-          content: 
+          content:
             application/json:
                 schema:
                   $ref: '#/components/schemas/Error'
-  /users:   
+  /users:
     post:
       tags:
         - Users
       summary: Creates a new user.
-      description: Creates a new user, given its username. Returns the new user object with the username and token (UUID).
+      description: Creates a new user, given their username. Returns the new user object with the username and token (UUID).
       operationId: createUser
       security:
         - bearerAuth: []
@@ -112,13 +112,13 @@ paths:
           description: Created
           content:
             application/json:
-              schema: 
+              schema:
                 $ref: '#/components/schemas/User'
         '404':
           description: Content Not Found
         'default':
           description: Error Format
-          content: 
+          content:
             application/json:
                 schema:
                   $ref: '#/components/schemas/Error'
@@ -126,7 +126,7 @@ paths:
       tags:
         - Admin
       summary: Shows all users.
-      description: Show all users usernames and their respective tokens.
+      description: Shows all users' usernames and their respective tokens.
       operationId: getUsers
       security:
         - bearerAuth: []
@@ -139,26 +139,19 @@ paths:
           description: Internal Server Error
         'default':
           description: Error Format
-          content: 
+          content:
             application/json:
                 schema:
                   $ref: '#/components/schemas/Error'
     delete:
       tags:
         - Users
-      summary: Deletes an user.
-      description: Deletes an user.
+      summary: Deletes a user.
+      description: Deletes a user.
       operationId: deleteUser
       security:
         - bearerAuth: []
-      parameters:
-        - name: Authentication
-          in: header
-          description: Authentication token (UUID)
-          required: true
-          schema:
-            type: string
-            example: 23e92fd3-aec8-4806-b9c9-90f944e062e1
+      parameters: []
       responses:
         '204':
           description: No Content
@@ -168,7 +161,7 @@ paths:
           description: Content Not Found
         'default':
           description: Error Format
-          content: 
+          content:
             application/json:
                 schema:
                   $ref: '#/components/schemas/Error'
@@ -177,7 +170,7 @@ paths:
       tags:
         - Groups
       summary: Creates a group.
-      description: Creates a group by providing its name, description, competition and year.
+      description: Creates a group by providing its name, description, competition, and year.
       operationId: createGroup
       security:
         - bearerAuth: []
@@ -198,7 +191,7 @@ paths:
           description: Bad Request
         'default':
           description: Error Format
-          content: 
+          content:
             application/json:
                 schema:
                   $ref: '#/components/schemas/Error'
@@ -210,14 +203,6 @@ paths:
       operationId: listAllGroups
       security:
         - bearerAuth: []
-      parameters:
-      - name: Authentication
-        in: header
-        description: Authentication token (UUID)
-        required: true
-        schema:
-          type: string
-          example: 23e92fd3-aec8-4806-b9c9-90f944e062e1
       responses:
         '200':
           description: Successful Operation
@@ -228,18 +213,18 @@ paths:
                 items:
                   $ref: '#/components/schemas/Group'
         '401':
-          description: Unathorized
+          description: Unauthorized
         '500':
           description: Internal Server Error
         'default':
           description: Error Format
-          content: 
+          content:
             application/json:
                 schema:
                   $ref: '#/components/schemas/Error'
   /groups/{groupId}:
     get:
-      tags: 
+      tags:
         - Groups
       summary: Gets a group's details.
       description: Get a group's details.
@@ -254,13 +239,6 @@ paths:
           schema:
             type: integer
             example: 1
-        - name: Authentication
-          in: header
-          description: Authentication token (UUID)
-          required: true
-          schema:
-            type: string
-            example: 23e92fd3-aec8-4806-b9c9-90f944e062e1
       responses:
         '200':
           description: Successful Operation
@@ -274,7 +252,7 @@ paths:
           description: Content Not Found
         'default':
           description: Error Format
-          content: 
+          content:
             application/json:
                 schema:
                   $ref: '#/components/schemas/Error'
@@ -294,13 +272,6 @@ paths:
           schema:
             type: integer
             example: 1
-        - name: Authentication
-          in: header
-          description: Authentication token (UUID)
-          required: true
-          schema:
-            type: string
-            example: 23e92fd3-aec8-4806-b9c9-90f944e062e1
       requestBody:
         content:
           application/json:
@@ -317,14 +288,14 @@ paths:
         '400':
           description: Bad Request
         '401':
-          description: Unathorized
+          description: Unauthorized
         '404':
           description: Content Not Found
         '500':
           description: Internal Server Error
         'default':
           description: Error Format
-          content: 
+          content:
             application/json:
                 schema:
                   $ref: '#/components/schemas/Error'
@@ -332,35 +303,28 @@ paths:
       tags:
         - Groups
       summary: Deletes a group by ID.
-      description: Delete a group by Id.
+      description: Delete a group by ID.
       operationId: deleteGroup
       security:
         - bearerAuth: []
       parameters:
         - name: groupId
           in: path
-          description: ID of the group to be deleted
+          description: ID of the group to be deleted.
           required: true
           schema:
             type: integer
             example: 1
-        - name: Authentication
-          in: header
-          description: Authentication token (UUID)
-          required: true
-          schema:
-            type: string
-            example: 23e92fd3-aec8-4806-b9c9-90f944e062e1
       responses:
         '204':
           description: No Content
         '401':
-          description: Unathorized
+          description: Unauthorized
         '404':
           description: Content Not Found
         'default':
           description: Error Format
-          content: 
+          content:
             application/json:
                 schema:
                   $ref: '#/components/schemas/Error'
@@ -396,20 +360,20 @@ paths:
         '404':
           description: Content Not Found
         '409':
-          description: Jogador já existe no grupo
-        '500':  
+          description: Player already exists in the group
+        '500':
           description: Internal Server Error
         'default':
           description: Error Format
-          content: 
+          content:
             application/json:
                 schema:
                   $ref: '#/components/schemas/Error'
     delete:
       tags:
         - Groups
-      summary: Removes a player of a certain group by ID.
-      description: Remove a player of a certain group by ID.
+      summary: Removes a player from a certain group by ID.
+      description: Remove a player from a certain group by ID.
       operationId: removePlayer
       security:
         - bearerAuth: []
@@ -434,14 +398,14 @@ paths:
         '400':
           description: Bad Request
         '401':
-          description: Unathorized
+          description: Unauthorized
         '404':
           description: Content Not Found
-        '500':  
+        '500':
           description: Internal Server Error
         'default':
           description: Error Format
-          content: 
+          content:
             application/json:
                 schema:
                   $ref: '#/components/schemas/Error'
@@ -464,7 +428,7 @@ components:
     Team:
       type: object
       properties:
-        name: 
+        name:
           type: string
           example: Manchester City FC
         country:
@@ -480,7 +444,7 @@ components:
                 example: Rúben Dias
               position:
                 type: string
-                example: Centre-Back 
+                example: Centre-Back
     User:
       type: object
       properties:

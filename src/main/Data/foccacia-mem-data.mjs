@@ -51,6 +51,7 @@ function deleteUser(token) {
 }
 
 function getAllUsers() {
+    utils.logInfo(`Retrieved all users`, "data.getAllUsers");
     return users;
 }
 
@@ -99,7 +100,6 @@ function createGroup(token, groupName, description, competition, year) {
     }
     // Amount of groups associated with user token
     const id = updateUserGroupAmount(token, 1);
-
     groups.push({ 
         token: token, 
         id: id,

@@ -1,5 +1,4 @@
 import error from "../error/foccacia-error.mjs";
-import webApi from "../services/foccacia-logic.mjs";
 import dotenv from "dotenv";
 
 dotenv.config({ quiet: true });
@@ -60,40 +59,6 @@ function parseAuthToken(req) {
     return token;
 }
 
-function adminAuthMiddleware(req, res, next) {
-    const token = parseAuthToken(req);
-    if (ADMIN_TOKEN.length == 0 || token !== ADMIN_TOKEN) {
-        res.status(401).send("Unauthorized");
-    } else {
-        next();
-    }
-}
-
-async function userAuthMiddleware(req, res, next) {
-    try {
-        const token = parseAuthToken(req);
-        const authenticated = await webApi.authUser(token);
-        if (authenticated) {
-            next();
-        } 
-        else if (ADMIN_TOKEN.length > 0 && token === ADMIN_TOKEN) {
-            next();
-        } 
-        else {
-            res.status(401).send("Unauthorized");
-        }
-    } catch (err) {
-        utils.logError(`Error in userAuthMiddleware: ${err.message}`, "userAuthMiddleware");
-        error.ErrorMap(
-            err, 
-            res,
-            400,
-            "Bad Request",
-            "Invalid or missing authentication parameters"
-        );
-    }
-}
-
 function logWarning(message, method = null) {
     if (method) {
         console.warn(`[WARNING] (${method}) - ${message}`);
@@ -123,8 +88,6 @@ export const utils = {
     isValidNumber,
     isUsernameValid,
     isValidPlayer,
-    adminAuthMiddleware,
-    userAuthMiddleware,
     clamp,
     parseAuthToken,
     logWarning,

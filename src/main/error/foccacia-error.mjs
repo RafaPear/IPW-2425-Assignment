@@ -9,7 +9,7 @@ import utils from "../utils/foccacia-utils.mjs";
  * Used when the client sends a malformed request.
  */
 function BadRequest(cause, method) {
-    createError(400, "Error: Bad Request", cause, method);
+    throwError(400, "Error: Bad Request", cause, method);
 }
 
 /**
@@ -17,7 +17,7 @@ function BadRequest(cause, method) {
  * Used when the client is not authorized to perform the requested action.
  */
 function Unauthorized(cause, method) {
-    createError(401, "Error: Unauthorized", cause, method);
+    throwError(401, "Error: Unauthorized", cause, method);
 }
 
 /**
@@ -25,7 +25,7 @@ function Unauthorized(cause, method) {
  * Used when the client is forbidden from accessing the requested resource.
  */
 function Forbidden(cause, method) {
-    createError(403, "Error: Forbidden", cause, method);
+    throwError(403, "Error: Forbidden", cause, method);
 }
 
 /**
@@ -33,42 +33,46 @@ function Forbidden(cause, method) {
  * Used when the requested resource could not be found.
  */
 function NotFound(cause, method) {
-    createError(404, "Error: Not Found", cause, method);
+    throwError(404, "Error: Not Found", cause, method);
 }
 
 /** 409
  * Used when there is a conflict with the current state of the resource.
  */
 function Conflict(cause, method) {
-    createError(409, "Error: Conflict", cause, method);
+    throwError(409, "Error: Conflict", cause, method);
 }
 
 /** 429
  * Used when the client has sent too many requests in a given amount of time.
  */
 function TooManyRequests(cause, method) {
-    createError(429, "Error: Too Many Requests", cause, method);
+    throwError(429, "Error: Too Many Requests", cause, method);
 }
 
 /**
  * 500
- * Used when the server encounters an unexpected condition that prevents it 
+ * Used when the server encounters an unexpected condition that prevents it
  * from fulfilling the request.
  */
 function InternalServerError(cause, method) {
-    createError(500, "Error: Internal Server Error", cause, method);
+    throwError(500, "Error: Internal Server Error", cause, method);
 }
 
 /** 501
- * Used when the server does not support the functionality required to 
+ * Used when the server does not support the functionality required to
  * fulfill the request.
  */
 function NotImplemented(cause, method) {
-    createError(501, "Error: Not Implemented", cause, method);
+    throwError(501, "Error: Not Implemented", cause, method);
 }
 
-function createError(code, message, cause, method) {
-    throw {
+function throwError(code, message, cause, method) {
+    throw buildError(code, message, cause, method);
+}
+
+function buildError(code, message, cause, method) {
+    return {
         code: code,
         message: message,
         cause: cause,
@@ -84,13 +88,17 @@ function createError(code, message, cause, method) {
  * @returns {object} The HTTP response with the correct status and JSON error message.
  *
  */
-function ErrorMap(error, res, fallbackCode = 500, fallbackMessage = "Internal Server Error", fallbackCause = "") {
+function ErrorMap(
+    error,
+    res,
+    fallbackError = buildError(500, "Internal Server Error", ""),
+) {
     if (!isValidError(error)) {
-        return res.status(fallbackCode).json({ error: fallbackMessage, cause: fallbackCause });
+        return res.status(fallbackError.code)
+        .json({ error: fallbackError.message, cause: fallbackError.cause });
     }
-    return res
-        .status(error.code)
-        .json({ error: error.message, cause: error.cause });
+    return res.status(error.code)
+    .json({ error: error.message, cause: error.cause });
 }
 
 function isValidError(error) {
@@ -98,6 +106,43 @@ function isValidError(error) {
         error &&
         typeof error.code === "number" &&
         typeof error.message === "string"
+    );
+}
+
+function getErrorOrigin(error) {
+    if (!error || !error.stack) return null;
+
+    const lines = error.stack.split("\n").map((l) => l.trim());
+    const originLine = lines[1];
+    if (!originLine) return null;
+
+    const funcMatch = originLine.match(/at\s+(.*?)\s+\(/);
+    const fileMatch = originLine.match(/\((.*)\)/);
+
+    const functionName = funcMatch ? funcMatch[1] : "anonymous";
+
+    if (!fileMatch) return functionName;
+
+    // Extrai o conteúdo dentro de (...)
+    const fullPath = fileMatch[1];
+
+    // Extrai apenas o nome do ficheiro + linha + coluna
+    const fileName = fullPath.split("/").pop().split("\\").pop();
+
+    return fileName;
+}
+
+function logNodeError(req, err) {
+    utils.logError(
+        `Error in ${req.method} ${req.url}: ${err.message}: ${err.cause}`,
+        getErrorOrigin(err)
+    );
+}
+
+function logFapiError(req, err) {
+    utils.logError(
+        `Error in ${req.method} ${req.url}: ${err.message}: ${err.cause}`,
+        err.method
     );
 }
 
@@ -114,14 +159,16 @@ function isValidError(error) {
  */
 function wrap(handler) {
     return async function (req, res, next) {
+        utils.logInfo(`Handling ${req.method} ${req.url}`, handler.name);
         try {
-            utils.logInfo(`Handling ${req.method} ${req.url}`, handler.name);
-            const got = await handler(req, res, next);
-            utils.logInfo(`Handled request and got ${got}`, handler.name);
-            return got;
+            await handler(req, res, next);
         } catch (err) {
-            utils.logError(`Error in ${req.method} ${req.url}: ${err.message}: ${err.cause}`, err.method || handler.name);
-            return ErrorMap(err, res);
+            if (!isValidError(err)) {
+                logNodeError(req, err);
+            } else {
+                logFapiError(req, err);
+            }
+            ErrorMap(err, res);
         }
     };
 }
@@ -134,7 +181,7 @@ export const errorSheet = {
     InternalServerError,
     Conflict,
     TooManyRequests,
-    createError,
+    throwError,
     NotImplemented,
     ErrorMap,
     wrap,
