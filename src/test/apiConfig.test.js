@@ -1,5 +1,5 @@
 import { expect } from 'chai'
-import { apiConfig } from '../main/Data/foccacia-api-config.mjs'
+import { apiConfig } from '../main/Data/foccacia-fapi-data.mjs'
 
 describe('apiConfig', () => {
     it('should have the correct baseUrl', () => {
@@ -26,12 +26,12 @@ describe('apiConfig', () => {
         expect(url).to.equal("http://api.football-data.org/v4/teams/64?season=2021")
     })
     
-    it('should throw an error if year is missing for teams endpoint', () => {
+    it('should throw an error if year is missing', () => {
         expect(() => apiConfig.buildURL('teams', { competitionCode: '2166' }))
             .to.throw()
     })
 
-    it('should throw an error if competitionCode is missing for teams endpoint without teamId', () => {
+    it('should throw an error if competitionCode is missing for teams endpoint', () => {
         expect(() => apiConfig.buildURL('teams', { year: 2021 }))
             .to.throw()
     })

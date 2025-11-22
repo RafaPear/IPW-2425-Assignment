@@ -3,8 +3,8 @@ import sinon from "sinon";
 import { expect } from "chai";
 import { fapi } from "../main/Data/foccacia-fapi-data.mjs";
 
-async function getMockCompetitions() {
-    const fileName = './src/test/mockaCompetitions.json'
+
+async function getMock(fileName) {
     try {
         const competitions = await fs.readFile(fileName, 'utf-8');
         return JSON.parse(competitions);
@@ -30,7 +30,7 @@ describe("Foccacia fapi-data", () => {
             fetchStub.resolves({
                 ok: true,
                 status: 200,
-                json: async () => await getMockCompetitions(),
+                json: async () => await getMock('./src/test/mockaCompetitions.json'),
             });
 
             const expectedResult = [
@@ -68,6 +68,59 @@ describe("Foccacia fapi-data", () => {
             });
             const competitions = await fapi.getCompetitions();
             expect(competitions).to.deep.equal([]);
+        });
+    });
+
+    describe("getTeams", () => {
+        it("gets teams successfully", async () => {
+            const jsonData = await getMock('./src/test/mockaTeams.json');
+            fetchStub.resolves({
+                ok: true,
+                status: 200,
+                json: async () => jsonData,
+            });
+            const result = await fapi.getTeams('PL', 2025);
+
+            jsonData.teams.forEach((team, index) => {
+                expect(result[index].name).to.equal(team.name);
+                expect(result[index].country).to.equal(team.area.name);
+                team.squad.forEach((player, pIndex) => {
+                    expect(result[index].players[pIndex].id).to.equal(player.id);
+                    expect(result[index].players[pIndex].name).to.equal(player.name);
+                    expect(result[index].players[pIndex].position).to.equal(player.position);
+                    expect(result[index].players[pIndex].dateOfBirth).to.equal(player.dateOfBirth);
+                    expect(result[index].players[pIndex].nationality).to.equal(player.nationality);
+                    expect(result[index].players[pIndex].currentTeam.id).to.equal(team.id);
+                    expect(result[index].players[pIndex].currentTeam.name).to.equal(team.name);
+                });
+            });
+        });
+
+        it("error when getTeams receives error response", async () => {
+            fetchStub.resolves({
+                ok: false,
+                status: 403,
+                json: async () => ({ message: "Access forbidden" }),
+            });
+
+            try {
+                await fapi.getTeams('PL', 2025);
+            } catch (err) {
+                expect(err.code).to.equal(403);
+                expect(err.message).to.equal('Error fetching teams');
+                expect(err.cause).to.equal('Access forbidden');
+                expect(err.method).to.equal('fapi.getTeams');
+            }
+        });
+
+        it("when getTeams receives empty teams, returns empty array", async () => {
+            fetchStub.resolves({
+                ok: true,
+                status: 200,
+                json: async () => ({ teams: [] }),
+            });
+            const teams = await fapi.getTeams('PL', 2025);
+            expect(teams).to.deep.equal([]);
         });
     });
 });

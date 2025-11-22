@@ -138,6 +138,7 @@ async function getTeams(competitionCode, year) {
             "fapi.getTeams"
         );
     }
+
     const teamsData = dataJson.teams.map((team) => ({
         name: team.name,
         country: team.area.name,
@@ -159,3 +160,4 @@ export const fapi = {
 };
 
 export default fapi;
+export { apiConfig };
