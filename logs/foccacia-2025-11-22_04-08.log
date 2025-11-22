@@ -1,0 +1,3 @@
+[INFO] [2025-11-22T04:08:12.231Z] [foccacia-server] ::RUNNING:: on port 3000
+[INFO] [2025-11-22T04:08:41.481Z] [getCompetitions] Handling GET /competitions
+[INFO] [2025-11-22T04:08:45.147Z] [createUser] Handling POST /users

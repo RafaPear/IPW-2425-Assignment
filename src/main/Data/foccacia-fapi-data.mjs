@@ -1,11 +1,12 @@
 import error from "../error/foccacia-error.mjs";
-import utils from "../utils/foccacia-utils.mjs";
 import dotenv from "dotenv";
 
 dotenv.config({ quiet: true });
 
 const API_KEY = process.env.FOOTBALL_API_KEY;
 
+const requestsPerMinute = 10;
+const lastRequestTimestamps = [];
 
 /**
  * Provides base URL and endpoint builders for accessing football data.
@@ -51,14 +52,48 @@ const apiConfig = {
 }
 
 
+/**
+ * Checks if the rate limit for API requests has been exceeded.
+ * Throws an error if the limit is exceeded.
+ */
+function checkRateLimit() {
+    const currentTime = Date.now();
+    const oneMinuteAgo = currentTime - 60000;
+    // Remove timestamps older than one minute
+    while (lastRequestTimestamps.length > 0 && lastRequestTimestamps[0] < oneMinuteAgo) {
+        lastRequestTimestamps.shift();
+    }
+    if (lastRequestTimestamps.length >= requestsPerMinute){
+        error.TooManyRequests(`Server is handling too many requests. Please try again later.`, "fapi.getCompetitions");
+    }
+}
+
+/**
+ * Updates the rate limit tracker by adding the current timestamp.
+ */
+function updateRateLimit() {
+    const currentTime = Date.now();
+    lastRequestTimestamps.push(currentTime);
+}
+
+/**
+ * Retrieves a list of competitions from the Football API.
+ * Each competition includes its code and name.
+ *
+ * @async
+ * @returns {Promise<Array<{code: string, name: string}>>} - A list of competitions.
+ * @throws Will throw an error if the API request fails.
+ */
 async function getCompetitions() {
     const url = apiConfig.buildURL("competitions");
+    checkRateLimit();
     const response = await fetch(url, {
         headers: {
             "X-Auth-Token": API_KEY,
         },
     });
-    const data =  {}//// await response.json();
+    updateRateLimit();
+    const data = await response.json();
     if (!response.ok) {
         error.throwError(
             response.status, 
@@ -75,13 +110,25 @@ async function getCompetitions() {
     return simplifiedData;
 }
 
+/**
+ * Retrieves a list of teams for a specific competition and season.
+ * Each team includes its name, country, and a list of players.
+ *
+ * @async
+ * @param {string} competitionCode - The code of the competition.
+ * @param {number} year - The year of the competition season.
+ * @returns {Promise<Array<{name: string, country: string, players: Array<{id: number, name: string, position: string, dateOfBirth: string, nationality: string, currentTeam: {id: number, name: string}}>}>>} - A list of teams with player details.
+ * @throws Will throw an error if the API request fails.
+ */
 async function getTeams(competitionCode, year) {
     const url = apiConfig.buildURL("teams", { competitionCode, year });
+    checkRateLimit();
     const response = await fetch(url, {
         headers: {
             "X-Auth-Token": API_KEY,
         },
     });
+    updateRateLimit();
     const dataJson = await response.json();
     if (!response.ok) {
         error.throwError(

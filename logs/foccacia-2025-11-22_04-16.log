@@ -1,0 +1,6 @@
+[INFO] [2025-11-22T04:16:58.907Z] [foccacia-server] ::RUNNING:: on port 3000
+[INFO] [2025-11-22T04:17:01.401Z] [createUser] Handling POST /users
+[INFO] [2025-11-22T04:17:12.306Z] [createGroup] Handling POST /groups
+[INFO] [2025-11-22T04:17:22.291Z] [listAllGroups] Handling GET /groups
+[INFO] [2025-11-22T04:17:30.826Z] [getGroupDetails] Handling GET /groups/1
+[CRITICAL] [2025-11-22T04:17:30.827Z] [foccacia-mem-data.mjs:174:24] Error in GET /groups/1: validateGroupOwnership is not defined: undefined

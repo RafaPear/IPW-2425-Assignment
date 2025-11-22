@@ -13,6 +13,44 @@ dotenv.config({ quiet: true });
 
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN || "";
 
+function activateLoggingToFile(logFilePath) {
+    // Create file and dirs if it doesn't exist
+    fs.mkdirSync(logFilePath.replace(/\/[^\/]*$/, ""), { recursive: true });
+    if (!fs.existsSync(logFilePath)) {
+        fs.writeFileSync(logFilePath, "");
+    }
+    const logStream = fs.createWriteStream(logFilePath, { flags: "a" });
+
+    const originalLogInfo = utils.logInfo;
+    const originalLogWarning = utils.logWarning;
+    const originalLogError = utils.logError;
+    const originalLogCritical = utils.logCritical;
+
+    utils.logInfo = (message, context = "") => {
+        const logMessage = `[INFO] [${new Date().toISOString()}] [${context}] ${message}\n`;
+        logStream.write(logMessage);
+        originalLogInfo(message, context);
+    };
+
+    utils.logWarning = (message, context = "") => {
+        const logMessage = `[WARNING] [${new Date().toISOString()}] [${context}] ${message}\n`;
+        logStream.write(logMessage);
+        originalLogWarning(message, context);
+    };
+
+    utils.logError = (message, context = "") => {
+        const logMessage = `[ERROR] [${new Date().toISOString()}] [${context}] ${message}\n`;
+        logStream.write(logMessage);
+        originalLogError(message, context);
+    };
+
+    utils.logCritical = (message, context = "") => {
+        const logMessage = `[CRITICAL] [${new Date().toISOString()}] [${context}] ${message}\n`;
+        logStream.write(logMessage);
+        originalLogCritical(message, context);
+    };
+}
+
 function initConfigureApp(app) {
     app.use((err, req, res, next) => {
         if (err instanceof SyntaxError && err.status === 400 && "body" in err) {
@@ -58,9 +96,12 @@ function adminAuthMiddleware(req, res, next) {
             next();
         }
     } catch (err) {
-        utils.logError(`Error in adminAuthMiddleware: ${err.message}`, "adminAuthMiddleware");
+        utils.logError(
+            `Error in adminAuthMiddleware: ${err.message}`,
+            "adminAuthMiddleware"
+        );
         error.ErrorMap(
-            err, 
+            err,
             res,
             400,
             "Bad Request",
@@ -75,17 +116,18 @@ async function userAuthMiddleware(req, res, next) {
         const authenticated = await webApi.authUser(token);
         if (authenticated) {
             next();
-        } 
-        else if (ADMIN_TOKEN.length > 0 && token === ADMIN_TOKEN) {
+        } else if (ADMIN_TOKEN.length > 0 && token === ADMIN_TOKEN) {
             next();
-        } 
-        else {
+        } else {
             res.status(401).send("Unauthorized");
         }
     } catch (err) {
-        utils.logError(`Error in userAuthMiddleware: ${err.message}`, "userAuthMiddleware");
+        utils.logError(
+            `Error in userAuthMiddleware: ${err.message}`,
+            "userAuthMiddleware"
+        );
         error.ErrorMap(
-            err, 
+            err,
             res,
             400,
             "Bad Request",
@@ -96,6 +138,7 @@ async function userAuthMiddleware(req, res, next) {
 
 const serverUtils = {
     initConfigureApp,
+    activateLoggingToFile,
     adminAuthMiddleware,
     userAuthMiddleware,
 };

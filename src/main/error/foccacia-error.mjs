@@ -5,72 +5,115 @@ import utils from "../utils/foccacia-utils.mjs";
  */
 
 /**
- * 400
- * Used when the client sends a malformed request.
+ * Throws a 400 Bad Request error.
+ *
+ * @param {string} cause - The cause of the error.
+ * @param {string} method - The method where the error occurred.
+ * @throws {Object} - The constructed error object.
  */
 function BadRequest(cause, method) {
-    throwError(400, "Error: Bad Request", cause, method);
+    throwError(400, "Bad Request", cause, method);
 }
 
 /**
- * 401
- * Used when the client is not authorized to perform the requested action.
+ * Throws a 401 Unauthorized error.
+ *
+ * @param {string} cause - The cause of the error.
+ * @param {string} method - The method where the error occurred.
+ * @throws {Object} - The constructed error object.
  */
 function Unauthorized(cause, method) {
-    throwError(401, "Error: Unauthorized", cause, method);
+    throwError(401, "Unauthorized", cause, method);
 }
 
 /**
- * 403
- * Used when the client is forbidden from accessing the requested resource.
+ * Throws a 403 Forbidden error.
+ *
+ * @param {string} cause - The cause of the error.
+ * @param {string} method - The method where the error occurred.
+ * @throws {Object} - The constructed error object.
  */
 function Forbidden(cause, method) {
-    throwError(403, "Error: Forbidden", cause, method);
+    throwError(403, "Forbidden", cause, method);
 }
 
 /**
- * 404
- * Used when the requested resource could not be found.
+ * Throws a 404 Not Found error.
+ *
+ * @param {string} cause - The cause of the error.
+ * @param {string} method - The method where the error occurred.
+ * @throws {Object} - The constructed error object.
  */
 function NotFound(cause, method) {
-    throwError(404, "Error: Not Found", cause, method);
-}
-
-/** 409
- * Used when there is a conflict with the current state of the resource.
- */
-function Conflict(cause, method) {
-    throwError(409, "Error: Conflict", cause, method);
-}
-
-/** 429
- * Used when the client has sent too many requests in a given amount of time.
- */
-function TooManyRequests(cause, method) {
-    throwError(429, "Error: Too Many Requests", cause, method);
+    throwError(404, "Not Found", cause, method);
 }
 
 /**
- * 500
- * Used when the server encounters an unexpected condition that prevents it
- * from fulfilling the request.
+ * Throws a 409 Conflict error.
+ *
+ * @param {string} cause - The cause of the error.
+ * @param {string} method - The method where the error occurred.
+ * @throws {Object} - The constructed error object.
+ */
+function Conflict(cause, method) {
+    throwError(409, "Conflict", cause, method);
+}
+
+/**
+ * Throws a 429 Too Many Requests error.
+ *
+ * @param {string} cause - The cause of the error.
+ * @param {string} method - The method where the error occurred.
+ * @throws {Object} - The constructed error object.
+ */
+function TooManyRequests(cause, method) {
+    throwError(429, "Too Many Requests", cause, method);
+}
+
+/**
+ * Throws a 500 Internal Server Error.
+ *
+ * @param {string} cause - The cause of the error.
+ * @param {string} method - The method where the error occurred.
+ * @throws {Object} - The constructed error object.
  */
 function InternalServerError(cause, method) {
-    throwError(500, "Error: Internal Server Error", cause, method);
+    throwError(500, "Internal Server Error", cause, method);
 }
 
-/** 501
- * Used when the server does not support the functionality required to
- * fulfill the request.
+/**
+ * Throws a 501 Not Implemented error.
+ *
+ * @param {string} cause - The cause of the error.
+ * @param {string} method - The method where the error occurred.
+ * @throws {Object} - The constructed error object.
  */
 function NotImplemented(cause, method) {
-    throwError(501, "Error: Not Implemented", cause, method);
+    throwError(501, "Not Implemented", cause, method);
 }
 
+/**
+ * Constructs and throws an error object.
+ *
+ * @param {number} code - The HTTP status code.
+ * @param {string} message - The error message.
+ * @param {string} cause - The cause of the error.
+ * @param {string} method - The method where the error occurred.
+ * @throws {Object} - The constructed error object.
+ */
 function throwError(code, message, cause, method) {
     throw buildError(code, message, cause, method);
 }
 
+/**
+ * Constructs an error object.
+ *
+ * @param {number} code - The HTTP status code.
+ * @param {string} message - The error message.
+ * @param {string} cause - The cause of the error.
+ * @param {string} [method] - The method where the error occurred.
+ * @returns {Object} - The constructed error object.
+ */
 function buildError(code, message, cause, method) {
     return {
         code: code,
@@ -83,10 +126,10 @@ function buildError(code, message, cause, method) {
 /**
  * Maps an application error to an HTTP JSON response with the appropriate status code.
  *
- * @param {object} error - The error object, expected to have at least a 'code' (HTTP status code) and `message` property.
- * @param {object} res - The HTTP response object (Express.js 'res').
- * @returns {object} The HTTP response with the correct status and JSON error message.
- *
+ * @param {Object} error - The error object, expected to have at least a 'code' (HTTP status code) and `message` property.
+ * @param {Object} res - The HTTP response object (Express.js 'res').
+ * @param {Object} [fallbackError] - The fallback error object to use if the provided error is invalid.
+ * @returns {Object} - The HTTP response with the correct status and JSON error message.
  */
 function ErrorMap(
     error,
@@ -101,6 +144,12 @@ function ErrorMap(
     .json({ error: error.message, cause: error.cause });
 }
 
+/**
+ * Validates if the provided error object is valid.
+ *
+ * @param {Object} error - The error object to validate.
+ * @returns {boolean} - True if the error object is valid, false otherwise.
+ */
 function isValidError(error) {
     return (
         error &&
@@ -109,6 +158,12 @@ function isValidError(error) {
     );
 }
 
+/**
+ * Extracts the origin of an error from its stack trace.
+ *
+ * @param {Object} error - The error object.
+ * @returns {string|null} - The origin of the error, or null if not available.
+ */
 function getErrorOrigin(error) {
     if (!error || !error.stack) return null;
 
@@ -123,22 +178,34 @@ function getErrorOrigin(error) {
 
     if (!fileMatch) return functionName;
 
-    // Extrai o conteúdo dentro de (...)
+    // Extract the content inside (...)
     const fullPath = fileMatch[1];
 
-    // Extrai apenas o nome do ficheiro + linha + coluna
+    // Extract only the file name + line + column
     const fileName = fullPath.split("/").pop().split("\\").pop();
 
     return fileName;
 }
 
+/**
+ * Logs a critical error that occurred in a Node.js request.
+ *
+ * @param {Object} req - The HTTP request object.
+ * @param {Object} err - The error object.
+ */
 function logNodeError(req, err) {
-    utils.logError(
+    utils.logCritical(
         `Error in ${req.method} ${req.url}: ${err.message}: ${err.cause}`,
         getErrorOrigin(err)
     );
 }
 
+/**
+ * Logs an application-specific error that occurred in a request.
+ *
+ * @param {Object} req - The HTTP request object.
+ * @param {Object} err - The error object.
+ */
 function logFapiError(req, err) {
     utils.logError(
         `Error in ${req.method} ${req.url}: ${err.message}: ${err.cause}`,
@@ -147,15 +214,10 @@ function logFapiError(req, err) {
 }
 
 /**
- * Wrap an async route handler so you don't need try/catch in every handler.
- * The wrapped function will call the handler and, on rejection, delegate
- * to `ErrorMap(err, res)` so errors are converted to HTTP responses.
+ * Wraps an async route handler to handle errors automatically.
  *
  * @param {function} handler - The async route handler function.
- * @param {object} req - The HTTP request object (Express.js 'req').
- * @param {object} res - The HTTP response object (Express.js 'res').
- * @param {function} next - The next middleware function in the Express.js chain.
- * @returns {function} The wrapped handler function that handles errors.
+ * @returns {function} - The wrapped handler function that handles errors.
  */
 function wrap(handler) {
     return async function (req, res, next) {

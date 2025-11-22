@@ -23,22 +23,35 @@ if (ADMIN_TOKEN.length !== 0) {
 
 // ---------------- User Management ----------------
 
+/**
+ * Adds a new user to the in-memory storage.
+ *
+ * @param {string} username - The username of the new user.
+ * @param {string} token - The authentication token for the user.
+ * @throws Will throw an error if the username already exists, the token is invalid, or the username is invalid.
+ */
 function addUser(username, token) {
     if (users.find((u) => u.username === username)) {
         errorSheet.Conflict(`User ${username} already exists`, "data.addUser");
     }
     if (!utils.isValidString(token)) {
-        errorSheet.InternalServerError(`Invalid token for user ${username}`, "data.addUser");
+        errorSheet.BadRequest(`Invalid token for user ${username}`, "data.addUser");
     }
     if (!utils.isUsernameValid(username)) {
-        errorSheet.InternalServerError(`Invalid username ${username}`, "data.addUser");
+        errorSheet.BadRequest(`Invalid username ${username}`, "data.addUser");
     }
-    users.push({ username: username, token: token, groupAmount: 0 });
+    users.push({ username, token, groupAmount: 0 });
 }
 
+/**
+ * Deletes a user from the in-memory storage based on their token.
+ *
+ * @param {string} token - The authentication token of the user to delete.
+ * @throws Will throw an error if the token is invalid or the user is not found.
+ */
 function deleteUser(token) {
     if (!utils.isValidString(token)) {
-        errorSheet.InternalServerError(`Invalid token for user ${username}`, "data.deleteUser");
+        errorSheet.BadRequest(`Invalid token for user ${username}`, "data.deleteUser");
     }
     const index = users.findIndex((u) => u.token === token);
     if (index === -1) {
@@ -50,13 +63,22 @@ function deleteUser(token) {
     users.splice(index, 1);
 }
 
+/**
+ * Retrieves all users from the in-memory storage.
+ *
+ * @returns {Array<Object>} - A list of all users.
+ */
 function getAllUsers() {
     utils.logInfo(`Retrieved all users`, "data.getAllUsers");
     return users;
 }
 
-// -- User Utils --
-
+/**
+ * Checks if a user token exists in the in-memory storage.
+ *
+ * @param {string} token - The authentication token to check.
+ * @returns {boolean} - True if the token exists, false otherwise.
+ */
 function checkUserToken(token) {
     const user = users.find((u) => u.token === token);
     if (!user) {
@@ -66,10 +88,12 @@ function checkUserToken(token) {
 }
 
 /**
- * Updates the group amount for a user by delta
- * @param {string} token - The user's token
- * @param {number} delta - The amount to change the group count by
- * @returns {number} - The updated group amount
+ * Updates the group count for a user by a specified delta.
+ *
+ * @param {string} token - The user's authentication token.
+ * @param {number} delta - The amount to change the group count by.
+ * @returns {number} - The updated group count.
+ * @throws Will throw an error if the user is not found.
  */
 function updateUserGroupAmount(token, delta) {
     const user = users.find((u) => u.token === token);  
@@ -82,6 +106,16 @@ function updateUserGroupAmount(token, delta) {
 
 // ---------------- Group Management ----------------
 
+/**
+ * Creates a new group for a user.
+ *
+ * @param {string} token - The user's authentication token.
+ * @param {string} groupName - The name of the group.
+ * @param {string} description - The description of the group.
+ * @param {string} competition - The competition associated with the group.
+ * @param {number} year - The year of the competition.
+ * @throws Will throw an error if the group name, description, competition, or year is invalid, or if the group already exists.
+ */
 function createGroup(token, groupName, description, competition, year) {
     if (typeof groupName !== "string" || groupName.length === 0) {
         errorSheet.InternalServerError(`Invalid groupName ${groupName}`, "data.createGroup");
@@ -111,6 +145,40 @@ function createGroup(token, groupName, description, competition, year) {
     );
 }
 
+
+/**
+ * Validates if a user owns a group or has admin privileges.
+ *
+ * @param {string} token - The user's authentication token.
+ * @param {number} id - The ID of the group to validate.
+ * @returns {number} - The index of the group in the groups array.
+ * @throws Will throw an error if the group is not found, the token is invalid, or the user is not authorized.
+ */
+function validateGroupOwnership(token, id) {
+    const groupIndex = groups.findIndex(
+        (g) => g.id === id && 
+        (g.token === token || token === process.env.ADMIN_TOKEN)
+    );
+    const group = groups[groupIndex];
+    if (!utils.isValidString(token)) {
+        errorSheet.BadRequest(`Invalid token ${token}`, "data.validateGroupOwnership");
+    }
+    if (!group) {
+        errorSheet.NotFound(`Group not found`, "data.validateGroupOwnership");
+    }
+    if (group.token !== token && token !== process.env.ADMIN_TOKEN) {
+        errorSheet.Unauthorized(`User is not authorized to modify group ${group.name}`, "data.validateGroupOwnership");
+    }
+    return groupIndex;
+}
+
+/**
+ * Lists all groups associated with a user.
+ *
+ * @param {string} token - The user's authentication token.
+ * @returns {Array<Object>} - A list of groups associated with the user.
+ * @throws Will throw an error if the token is invalid.
+ */
 function listAllGroups(token) {
     if (!utils.isValidString(token)) {
         errorSheet.BadRequest(`Invalid token ${token}`, "data.listAllGroups");
@@ -118,6 +186,14 @@ function listAllGroups(token) {
     return groups.filter((g) => g.token === token);
 }
 
+/**
+ * Retrieves the details of a specific group.
+ *
+ * @param {string} token - The user's authentication token.
+ * @param {number} id - The ID of the group.
+ * @returns {Object} - The details of the group.
+ * @throws Will throw an error if the group ID is invalid or the user does not own the group.
+ */
 function getGroupDetails(token, id) {
     if (!utils.isValidNumber(id)) {
         errorSheet.BadRequest(`Invalid group id`, "data.getGroupDetails");
@@ -126,6 +202,15 @@ function getGroupDetails(token, id) {
     return groups[groupIndex];
 }
 
+/**
+ * Edits the name and/or description of a group.
+ *
+ * @param {string} token - The user's authentication token.
+ * @param {number} id - The ID of the group.
+ * @param {string} [newName] - The new name for the group.
+ * @param {string} [newDescription] - The new description for the group.
+ * @throws Will throw an error if the group ID, new name, or new description is invalid.
+ */
 function editGroup(token, id, newName, newDescription) {
     if (!utils.isValidNumber(id)) {
         errorSheet.BadRequest(`Invalid group id`, "data.editGroup");
@@ -145,6 +230,13 @@ function editGroup(token, id, newName, newDescription) {
     }
 }
 
+/**
+ * Deletes a group associated with a user.
+ *
+ * @param {string} token - The user's authentication token.
+ * @param {number} id - The ID of the group to delete.
+ * @throws Will throw an error if the group ID or token is invalid, or if the user does not own the group.
+ */
 function deleteGroup(token, id) {
     if (!utils.isValidNumber(id)) {
         errorSheet.BadRequest(`Invalid group id`, "data.deleteGroup");
@@ -157,32 +249,14 @@ function deleteGroup(token, id) {
     groups.splice(groupIndex, 1);
 }
 
-function getGroups() {
-    return groups;
-}
-
-// -- Group Utils --
-
-function validateGroupOwnership(token, id) {
-    const groupIndex = groups.findIndex(
-        (g) => g.id === id && 
-        (g.token === token || token === process.env.ADMIN_TOKEN)
-    );
-    const group = groups[groupIndex];
-    if (!utils.isValidString(token)) {
-        errorSheet.BadRequest(`Invalid token ${token}`, "data.validateGroupOwnership");
-    }
-    if (!group) {
-        errorSheet.NotFound(`Group not found`, "data.validateGroupOwnership");
-    }
-    if (group.token !== token) {
-        errorSheet.Unauthorized(`User is not authorized to modify group ${group.name}`, "data.validateGroupOwnership");
-    }
-    return groupIndex;
-}
-
-// ---------------- Player Management ----------------
-
+/**
+ * Adds a player to a group.
+ *
+ * @param {string} token - The user's authentication token.
+ * @param {number} id - The ID of the group.
+ * @param {Object} player - The player object to add.
+ * @throws Will throw an error if the group ID is invalid, the player is invalid, or the group already has the maximum number of players.
+ */
 function addPlayerToGroup(token, id, player) {
     if (!utils.isValidNumber(id)) {
         errorSheet.BadRequest(`Invalid group id`, "data.addPlayerToGroup");
@@ -196,6 +270,14 @@ function addPlayerToGroup(token, id, player) {
     groups[groupIndex].players.push(player);
 }
 
+/**
+ * Removes a player from a group.
+ *
+ * @param {string} token - The user's authentication token.
+ * @param {number} id - The ID of the group.
+ * @param {number} playerId - The ID of the player to remove.
+ * @throws Will throw an error if the player ID is not found in the group.
+ */
 function removePlayerFromGroup(token, id, playerId) {
     const groupIndex = validateGroupOwnership(token, id);
     const playerIndex = groups[groupIndex].players.findIndex((p) => p.id === playerId);
@@ -225,6 +307,19 @@ function validatePlayerIdInGroup(playerId, group) {
 
 // ---------------- Builders ----------------
 
+/**
+ * Builds a player object with the specified properties.
+ *
+ * @param {number} playerId - The ID of the player.
+ * @param {string} playerName - The name of the player.
+ * @param {number} teamId - The ID of the team the player belongs to.
+ * @param {string} teamName - The name of the team the player belongs to.
+ * @param {string} position - The position of the player.
+ * @param {string} nationality - The nationality of the player.
+ * @param {number} age - The age of the player.
+ * @returns {Object} - The constructed player object.
+ * @throws Will throw an error if any of the parameters are invalid.
+ */
 function playerObjectBuilder(
     playerId,
     playerName,
@@ -266,6 +361,7 @@ function playerObjectBuilder(
     };
 }
 
+
 export const memData = {
     // User management
     addUser,
@@ -279,7 +375,6 @@ export const memData = {
     editGroup,
     getGroupDetails,
     listAllGroups,
-    getGroups,
 
     // Player management
     addPlayerToGroup,

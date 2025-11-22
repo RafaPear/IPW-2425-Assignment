@@ -49,7 +49,7 @@ paths:
             application/json:
                 schema:
                   $ref: '#/components/schemas/Error'
-  /competitions/{competitionCode}/team:
+  /competitions/{competitionCode}/teams:
     get:
       tags:
         - Competitions
@@ -65,12 +65,14 @@ paths:
           required: true
           schema:
             type: string
+          example: PL
         - name: season
           in: query
           description: Year of the competition.
           required: true
           schema:
             type: integer
+          example: 2024
       responses:
         '200':
           description: Successful Operation
