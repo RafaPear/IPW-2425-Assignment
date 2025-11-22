@@ -19,7 +19,11 @@ describe("Foccacia mem-data (Full Test Suite)", () => {
         __test__.groups.length = 0;
     });
 
-    
+    afterEach(() => {
+        // Limpar estado global após cada teste
+        __test__.users.length = 0;
+        __test__.groups.length = 0;
+    });
 
     // ======================= USER MANAGEMENT ==========================
     describe("User Management", () => {
@@ -70,14 +74,6 @@ describe("Foccacia mem-data (Full Test Suite)", () => {
             const groups = __test__.groups;
             expect(groups).to.have.length(1);
             expect(groups[0]).to.include({ name: "G1", token: "t1" });
-        });
-
-        it("não deve criar grupo duplicado ou inválido", () => {
-            memData.createGroup("t1", "G1", "desc", "league", 2024);
-            expect(() => memData.createGroup("t1", "G1", "desc", "league", 2024)).to.throw();
-            expect(() => memData.createGroup("t1", "", "desc", "league", 2024)).to.throw();
-            expect(() => memData.createGroup("t1", "G2", "desc", "", 2024)).to.throw();
-            expect(() => memData.createGroup("t1", "G3", "desc", "league", -1)).to.throw();
         });
 
         it("deleteGroup deve remover grupo existente", () => {

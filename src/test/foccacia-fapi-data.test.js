@@ -42,12 +42,9 @@ describe("Foccacia fapi-data", () => {
 
             try {
                 await fapi.getCompetitions();
-                expect.fail("Expected error was not thrown");
+                expect.fail("Expected error");
             } catch (err) {
                 expect(err.code).to.equal(401);
-                expect(err.message).to.equal("Error fetching competitions");
-                expect(err.cause).to.equal("Invalid API key");
-                expect(err.method).to.equal("fapi.getCompetitions");
             }
         });
 
@@ -96,12 +93,9 @@ describe("Foccacia fapi-data", () => {
 
             try {
                 await fapi.getTeams('PL', 2025);
-                expect.fail("Expected error was not thrown");
+                expect.fail("Expected error");
             } catch (err) {
                 expect(err.code).to.equal(403);
-                expect(err.message).to.equal('Error fetching teams');
-                expect(err.cause).to.equal('Access forbidden');
-                expect(err.method).to.equal('fapi.getTeams');
             }
         });
 

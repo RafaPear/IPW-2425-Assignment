@@ -129,9 +129,6 @@ function createGroup(token, groupName, description, competition, year) {
     if (typeof year !== "number" || year <= 0) {
         errorSheet.InternalServerError(`Invalid year ${year}`, "data.createGroup");
     }
-    if (groups.find((g) => g.name === groupName && g.token === token)) {
-        errorSheet.Conflict(`Group ${groupName} already exists for this user`, "data.createGroup");
-    }
     // Amount of groups associated with user token
     const id = updateUserGroupAmount(token, 1);
     groups.push({ 

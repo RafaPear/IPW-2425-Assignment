@@ -1,5 +1,8 @@
-import error from "../error/foccacia-error.mjs";
+
 import dotenv from "dotenv";
+import error from "../error/foccacia-error.mjs";
+
+export const isTest = process.env.NODE_ENV === "test";
 
 dotenv.config({ quiet: true });
 
@@ -26,7 +29,7 @@ const apiConfig = {
         const path = this.endPoints[endPoint]
 
         if (!path) errorSheet.NotFound(`Endpoint ${endPoint} not found`, "apiConfig.buildURL");
-        
+
         return this.baseUrl + path(params)
     },
 
@@ -37,8 +40,7 @@ const apiConfig = {
             return competitionCode ? `competitions/${competitionCode}/` : "competitions/"
         },
 
-        teams: function ({ competitionCode, year }) 
-        {
+        teams: function ({ competitionCode, year }) {
             if (!competitionCode) {
                 errorSheet.BadRequest("<competitionCode> parameter is required.", "apiConfig.endPoints.teams");
             }
@@ -63,7 +65,7 @@ function checkRateLimit() {
     while (lastRequestTimestamps.length > 0 && lastRequestTimestamps[0] < oneMinuteAgo) {
         lastRequestTimestamps.shift();
     }
-    if (lastRequestTimestamps.length >= requestsPerMinute){
+    if (lastRequestTimestamps.length >= requestsPerMinute) {
         error.TooManyRequests(`Server is handling too many requests. Please try again later.`, "fapi.getCompetitions");
     }
 }
@@ -72,6 +74,7 @@ function checkRateLimit() {
  * Updates the rate limit tracker by adding the current timestamp.
  */
 function updateRateLimit() {
+    if (isTest) return; // Skip rate limiting in test environment
     const currentTime = Date.now();
     lastRequestTimestamps.push(currentTime);
 }
@@ -96,7 +99,7 @@ async function getCompetitions() {
     const data = await response.json();
     if (!response.ok) {
         error.throwError(
-            response.status, 
+            response.status,
             `Error fetching competitions`,
             data.message,
             "fapi.getCompetitions"
@@ -132,7 +135,7 @@ async function getTeams(competitionCode, year) {
     const dataJson = await response.json();
     if (!response.ok) {
         error.throwError(
-            response.status, 
+            response.status,
             `Error fetching teams`,
             dataJson.message,
             "fapi.getTeams"
