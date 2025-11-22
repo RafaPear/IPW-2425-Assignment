@@ -21,7 +21,8 @@
   "type": "module",
   "devDependencies": {
     "chai": "^6.2.0",
-    "mocha": "^11.7.4"
+    "mocha": "^11.7.4",
+    "sinon": "^21.0.0"
   },
   "dependencies": {
     "dotenv": "^17.2.3",

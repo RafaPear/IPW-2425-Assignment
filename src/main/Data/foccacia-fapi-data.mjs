@@ -67,6 +67,7 @@ async function getCompetitions() {
             "fapi.getCompetitions"
         );
     }
+
     const simplifiedData = data.competitions.map((competition) => ({
         code: competition.code,
         name: competition.name,
