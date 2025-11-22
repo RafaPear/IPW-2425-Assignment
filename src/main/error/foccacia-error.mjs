@@ -250,3 +250,8 @@ export const errorSheet = {
 };
 
 export default errorSheet;
+
+export const __test__ = {
+    buildError,
+    isValidError,
+};

@@ -385,3 +385,11 @@ export const memData = {
 };
 
 export default memData;
+
+export const __test__ = {
+    users,
+    groups,
+    validateGroupOwnership,
+    validatePlayerInGroup,
+    validatePlayerIdInGroup,
+};

@@ -1,18 +1,8 @@
-import fs from "fs/promises";  // <--- importante!
 import sinon from "sinon";
 import { expect } from "chai";
 import { fapi } from "../main/Data/foccacia-fapi-data.mjs";
+import { getMock } from "./utils/readJson.js";
 
-
-async function getMock(fileName) {
-    try {
-        const competitions = await fs.readFile(fileName, 'utf-8');
-        return JSON.parse(competitions);
-    } catch (error) {
-        console.error('Error reading JSON file:', fileName, error);
-        return null;
-    }
-}
 
 describe("Foccacia fapi-data", () => {
     let fetchStub;
@@ -30,7 +20,7 @@ describe("Foccacia fapi-data", () => {
             fetchStub.resolves({
                 ok: true,
                 status: 200,
-                json: async () => await getMock('./src/test/mockaCompetitions.json'),
+                json: async () => await getMock('./src/test/utils/mockaCompetitions.json'),
             });
 
             const expectedResult = [
@@ -52,6 +42,7 @@ describe("Foccacia fapi-data", () => {
 
             try {
                 await fapi.getCompetitions();
+                expect.fail("Expected error was not thrown");
             } catch (err) {
                 expect(err.code).to.equal(401);
                 expect(err.message).to.equal("Error fetching competitions");
@@ -73,7 +64,7 @@ describe("Foccacia fapi-data", () => {
 
     describe("getTeams", () => {
         it("gets teams successfully", async () => {
-            const jsonData = await getMock('./src/test/mockaTeams.json');
+            const jsonData = await getMock('./src/test/utils/mockaTeams.json');
             fetchStub.resolves({
                 ok: true,
                 status: 200,
@@ -105,6 +96,7 @@ describe("Foccacia fapi-data", () => {
 
             try {
                 await fapi.getTeams('PL', 2025);
+                expect.fail("Expected error was not thrown");
             } catch (err) {
                 expect(err.code).to.equal(403);
                 expect(err.message).to.equal('Error fetching teams');
