@@ -1,6 +1,5 @@
-import error from "../error/foccacia-error.mjs";
-import utils from "../utils/foccacia-utils.mjs";
 import dotenv from "dotenv";
+import error from "../error/foccacia-error.mjs";
 
 dotenv.config({ quiet: true });
 
@@ -58,7 +57,7 @@ async function getCompetitions() {
             "X-Auth-Token": API_KEY,
         },
     });
-    const data =  {}//// await response.json();
+    const data = await response.json();
     if (!response.ok) {
         error.throwError(
             response.status, 
@@ -91,6 +90,7 @@ async function getTeams(competitionCode, year) {
             "fapi.getTeams"
         );
     }
+
     const teamsData = dataJson.teams.map((team) => ({
         name: team.name,
         country: team.area.name,
@@ -112,3 +112,4 @@ export const fapi = {
 };
 
 export default fapi;
+export { apiConfig };
