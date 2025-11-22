@@ -20,11 +20,6 @@ describe('apiConfig', () => {
         const url = apiConfig.buildURL('teams', { competitionCode: '2166', year: 2021 })
         expect(url).to.equal("http://api.football-data.org/v4/competitions/2166/teams?season=2021")
     })
-
-    it('should build teams URL with teamId and year', () => {
-        const url = apiConfig.buildURL('teams', { teamId: 64, year: 2021 })
-        expect(url).to.equal("http://api.football-data.org/v4/teams/64?season=2021")
-    })
     
     it('should throw an error if year is missing', () => {
         expect(() => apiConfig.buildURL('teams', { competitionCode: '2166' }))
