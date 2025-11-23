@@ -124,17 +124,29 @@ The server application consists of the following modules:
    ```
 
 2. **Set Environment Variables**:
-   - Create a `.env` file with the following variables:
-     ```
-     ADMIN_TOKEN=<your_admin_token>
-     ```
-
-3. **Start the Server**:
-   ```bash
-   node src/main/foccacia-server.mjs
+   Create a `.env` file with the following variables:
+   ```properties
+   # Port where the Express application runs
+   PORT=3000
+   # API key for accessing the football data API
+   FOOTBALL_API_KEY=<your_api_key_here>
+   # Token for admin authentication
+   ADMIN_TOKEN=<your_admin_token_here>
+   # Environment setting (development/production)
+   NODE_ENV=development
    ```
 
-4. **Test the API**:
+3. **Run Unit Tests**:
+   ```bash
+   npm test
+   ```
+
+4. **Start the Server**:
+   ```bash
+   npm start
+   ```
+
+5. **Test the API**:
    - Use the REST Client file `docs/foccacia-api-requests.http` to test the API.
 
 ---
