@@ -1,5 +1,5 @@
 import { expect } from 'chai'
-import { apiConfig } from '../main/Data/foccacia-fapi-data.mjs'
+import { apiConfig } from '../main/data/foccacia-fapi-data.mjs'
 
 describe('apiConfig', () => {
     it('should have the correct baseUrl', () => {

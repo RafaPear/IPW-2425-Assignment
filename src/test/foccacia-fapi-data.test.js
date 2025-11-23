@@ -1,6 +1,6 @@
 import sinon from "sinon";
 import { expect } from "chai";
-import { fapi } from "../main/Data/foccacia-fapi-data.mjs";
+import { fapi } from "../main/data/foccacia-fapi-data.mjs";
 import { getMock } from "./utils/readJson.js";
 
 

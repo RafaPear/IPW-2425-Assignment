@@ -69,7 +69,6 @@ function deleteUser(token) {
  * @returns {Array<Object>} - A list of all users.
  */
 function getAllUsers() {
-    utils.logInfo(`Retrieved all users`, "data.getAllUsers");
     return users;
 }
 

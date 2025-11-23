@@ -1,12 +1,13 @@
 
 import dotenv from "dotenv";
 import error from "../error/foccacia-error.mjs";
+import utils from "../utils/foccacia-utils.mjs";
 
-export const isTest = process.env.NODE_ENV === "test";
 
 dotenv.config({ quiet: true });
 
 const API_KEY = process.env.FOOTBALL_API_KEY;
+const isDev = process.env.NODE_ENV === "development";
 
 const requestsPerMinute = 10;
 const lastRequestTimestamps = [];
@@ -74,9 +75,11 @@ function checkRateLimit() {
  * Updates the rate limit tracker by adding the current timestamp.
  */
 function updateRateLimit() {
-    if (isTest) return; // Skip rate limiting in test environment
+    if (isDev) return; // Skip rate limiting in test environment
     const currentTime = Date.now();
     lastRequestTimestamps.push(currentTime);
+    utils.logInfo(`FAPI requests in the last minute: ${lastRequestTimestamps.length}`, "fapi.updateRateLimit");
+    utils.logInfo(`IsDev? ${isDev}`, "fapi.updateRateLimit");
 }
 
 /**
@@ -110,6 +113,7 @@ async function getCompetitions() {
         code: competition.code,
         name: competition.name,
     }));
+    
     return simplifiedData;
 }
 
