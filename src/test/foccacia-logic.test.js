@@ -665,8 +665,6 @@ describe("Foccacia logic", () => {
                 expect.fail("Expected error");
             } catch (err) {
                 if (!__test__.isValidError(err)) {
-
-
                     expect.fail(
                         `Esperado erro foccacia (com .code), mas recebi erro JS: ${err}`
                     );
