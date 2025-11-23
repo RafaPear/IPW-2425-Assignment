@@ -1,5 +1,5 @@
 /**
- * Initializes and configures the Express application.
+ * Initializes and configures the Express application..
  *
  * @module foccacia-server
  */
