@@ -5,17 +5,13 @@ info:
   version: 1.0.0
 servers:
   - url: http://localhost:{port}
-    description: Local development server (not available if connection is not from localhost)
     variables:
       port:
         default: "3000"
-        description: Port where the Express application runs (by default, the PORT environment variable is used).
   - url: http://community.ddns.net:{port}
-    description: Production server
     variables:
       port:
         default: "3000"
-        description: Port where the Express application runs on the production server (by default, the PORT environment variable is used).
 tags:
   - name: Competitions
     description: Endpoints to obtain information about competitions and teams.
@@ -360,7 +356,7 @@ paths:
           required: true
           schema:
             type: integer
-            example: 23
+            example: 3221
       responses:
         '200':
           description: Successful Operation
@@ -400,7 +396,7 @@ paths:
           required: true
           schema:
             type: integer
-            example: 23
+            example: 3221
       responses:
         '200':
           description: Successful Operation
