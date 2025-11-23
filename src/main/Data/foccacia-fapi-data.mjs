@@ -78,8 +78,6 @@ function updateRateLimit() {
     if (isDev) return; // Skip rate limiting in test environment
     const currentTime = Date.now();
     lastRequestTimestamps.push(currentTime);
-    utils.logInfo(`FAPI requests in the last minute: ${lastRequestTimestamps.length}`, "fapi.updateRateLimit");
-    utils.logInfo(`IsDev? ${isDev}`, "fapi.updateRateLimit");
 }
 
 /**
