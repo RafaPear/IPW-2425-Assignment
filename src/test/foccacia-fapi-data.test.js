@@ -2,7 +2,7 @@ import sinon from "sinon";
 import { expect } from "chai";
 import { fapi } from "../main/data/foccacia-fapi-data.mjs";
 import { getMock } from "./utils/readJson.js";
-
+import { __test__ } from "../main/error/foccacia-error.mjs";
 
 describe("Foccacia fapi-data", () => {
     let fetchStub;
@@ -44,7 +44,11 @@ describe("Foccacia fapi-data", () => {
                 await fapi.getCompetitions();
                 expect.fail("Expected error");
             } catch (err) {
-                expect(err.code).to.equal(401);
+                if (!__test__.isValidError(err)) {
+                    expect.fail(
+                        `Esperado erro foccacia (com .code), mas recebi erro JS: ${err}`
+                    );
+                } expect(err.code).to.equal(401);
             }
         });
 
@@ -95,7 +99,11 @@ describe("Foccacia fapi-data", () => {
                 await fapi.getTeams('PL', 2025);
                 expect.fail("Expected error");
             } catch (err) {
-                expect(err.code).to.equal(403);
+                if (!__test__.isValidError(err)) {
+                    expect.fail(
+                        `Esperado erro foccacia (com .code), mas recebi erro JS: ${err}`
+                    );
+                } expect(err.code).to.equal(403);
             }
         });
 
