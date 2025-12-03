@@ -8,7 +8,6 @@ env.config({ quiet: true });
 
 const dataAccess = process.env.STORAGE_TYPE === 'mem' ? memData : dbData;
 
-
 /**
  * Retrieves a list of competitions.
  *

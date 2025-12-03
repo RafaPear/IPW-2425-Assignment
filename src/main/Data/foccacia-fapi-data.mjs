@@ -1,8 +1,6 @@
 
 import dotenv from "dotenv";
 import error from "../error/foccacia-error.mjs";
-import utils from "../utils/foccacia-utils.mjs";
-
 
 dotenv.config({ quiet: true });
 
