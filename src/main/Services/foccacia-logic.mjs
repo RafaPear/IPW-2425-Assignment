@@ -2,6 +2,12 @@ import fapi from "../data/foccacia-fapi-data.mjs";
 import memData from "../data/foccacia-mem-data.mjs";
 import { errorSheet } from "../error/foccacia-error.mjs";
 import utils from "../utils/foccacia-utils.mjs";
+import env from "dotenv";
+
+env.config({ quiet: true });
+
+const dataAccess = process.env.STORAGE_TYPE === 'mem' ? memData : dbData;
+
 
 /**
  * Retrieves a list of competitions.
@@ -44,7 +50,7 @@ async function createUser(user, token) {
     if (!utils.isValidString(user)) {
         errorSheet.BadRequest(`Invalid user ${user}`, "services.createUser");
     }
-    memData.addUser(user, token);
+    dataAccess.addUser(user, token);
 }
 
 /**
@@ -57,7 +63,7 @@ async function deleteUser(token) {
     if (!utils.isValidString(token)) {
         errorSheet.BadRequest(`Invalid token ${token}`, "services.deleteUser");
     }
-    memData.deleteUser(token);
+    dataAccess.deleteUser(token);
 }
 
 /**
@@ -66,7 +72,7 @@ async function deleteUser(token) {
  * @returns {Promise<Array>} - A promise that resolves to a list of all users.
  */
 async function getAllUsers() {
-    return memData.getAllUsers();
+    return dataAccess.getAllUsers();
 }
 
 /**
@@ -80,7 +86,7 @@ async function authUser(token) {
     if (!utils.isValidString(token)) {
         errorSheet.BadRequest(`Invalid token ${token}`, "services.authUser");
     }
-    return memData.checkUserToken(token);
+    return dataAccess.checkUserToken(token);
 }
 
 /**
@@ -109,7 +115,7 @@ async function createGroup(token, groupName, description, competition, year) {
     if (!utils.isValidNumber(year) || year <= 0) {
         errorSheet.BadRequest(`Invalid year ${year}`, "services.createGroup");
     }
-    memData.createGroup(token, groupName, description, competition, year);
+    dataAccess.createGroup(token, groupName, description, competition, year);
 }
 
 /**
@@ -134,7 +140,7 @@ async function editGroup(token, groupId, newName, newDescription) {
     if (!newDescription && !utils.isValidString(newDescription)) {
         errorSheet.BadRequest(`Invalid newDescription ${newDescription}`, "services.editGroup");
     }
-    memData.editGroup(token, groupId, newName, newDescription);
+    dataAccess.editGroup(token, groupId, newName, newDescription);
 }
 
 /**
@@ -148,7 +154,7 @@ async function listAllGroups(token) {
     if (!utils.isValidString(token)) {
         errorSheet.BadRequest(`Invalid token ${token}`, "services.listAllGroups");
     }
-    return memData.listAllGroups(token);
+    return dataAccess.listAllGroups(token);
 }
 
 /**
@@ -165,7 +171,7 @@ async function deleteGroup(token, groupId) {
     if (!utils.isValidNumber(groupId)) {
         errorSheet.BadRequest(`Invalid groupId ${groupId}`, "services.deleteGroup");
     }
-    memData.deleteGroup(token, groupId);
+    dataAccess.deleteGroup(token, groupId);
 }
 
 /**
@@ -183,7 +189,7 @@ async function getGroupDetails(token, groupId) {
     if (!utils.isValidNumber(groupId)) {
         errorSheet.BadRequest(`Invalid groupId ${groupId}`, "services.getGroupDetails");
     }
-    return memData.getGroupDetails(token, groupId);
+    return dataAccess.getGroupDetails(token, groupId);
 }
 
 /**
@@ -205,7 +211,7 @@ async function addPlayer(token, groupId, playerId) {
         errorSheet.BadRequest(`Invalid playerId ${playerId}`, "services.addPlayer");
     }
 
-    const groupDetails = memData.getGroupDetails(token, groupId);
+    const groupDetails = dataAccess.getGroupDetails(token, groupId);
     if (!groupDetails) {
         errorSheet.NotFound(`Group with ID ${groupId} not found`, "services.addPlayer");
     }
@@ -241,7 +247,7 @@ async function addPlayer(token, groupId, playerId) {
         age,
     );
     
-    memData.addPlayerToGroup(token, groupId, parsedPlayer);
+    dataAccess.addPlayerToGroup(token, groupId, parsedPlayer);
 }
 
 /**
@@ -262,7 +268,7 @@ async function removePlayer(token, groupId, playerId) {
     if (!utils.isValidNumber(playerId)) {
         errorSheet.BadRequest(`Invalid playerId ${playerId}`, "services.removePlayer");
     }
-    memData.removePlayerFromGroup(token, groupId, playerId);
+    dataAccess.removePlayerFromGroup(token, groupId, playerId);
 }
 
 export const services = {
