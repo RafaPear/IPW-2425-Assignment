@@ -1,0 +1,5 @@
+// Get the available competitions.
+GET http://localhost:3000/competitions
+###
+// Get the details of a team from a specific competition, for a specific season.
+GET http://localhost:3000/competitions/PL/teams?season=2025
