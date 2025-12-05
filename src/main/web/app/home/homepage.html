@@ -8,17 +8,12 @@
     </head>
     
     <body>
-        <div id="nav-placeholder"></div>
-        <script>
-            fetch('../navigation/navbar.html')
-                .then(response => response.text())
-                .then(data => {
-                    document.getElementById('nav-placeholder').innerHTML = data;
-                })
-                .catch(err => console.error('Failed to load navbar:', err));
-        </script>
+        <div id="navBar"></div>
+        <script src="../navigation/navbar.js"></script>
 
         <h2 style="font-size: 100px;" class="text-center">HOME</h2>
 
+        <!-- Make an about section to the describe foccacia -->
+        
     </body>
 </html>

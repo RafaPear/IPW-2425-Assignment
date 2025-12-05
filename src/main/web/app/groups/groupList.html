@@ -6,15 +6,8 @@
         <link rel="stylesheet" href="../navigation/style.css">
     </head>
     <body>
-        <div id="nav-placeholder"></div>
-        <script>
-            fetch('../navigation/navbar.html')
-                .then(response => response.text())
-                .then(data => {
-                    document.getElementById('nav-placeholder').innerHTML = data;
-                })
-                .catch(err => console.error('Failed to load navbar:', err));
-        </script>
+        <div id="navBar"></div>
+        <script src="../navigation/navbar.js"></script>
 
         <table class="table">
             <tr>
@@ -22,7 +15,7 @@
             </tr>
             <tr>
                 <td>    
-                    <!--- <a href="/groups/1">Best Champions League 2023</a> --->
+                    <!-- <a href="/groups/1">Best Champions League 2023</a> --->
                     <a href="groupDetails.html"> Best Champions League 2023</a>
                 </td>
             </tr>
