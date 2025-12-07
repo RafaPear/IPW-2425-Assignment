@@ -8,6 +8,8 @@ env.config({ quiet: true });
 
 const dataAccess = process.env.STORAGE_TYPE === 'mem' ? memData : dbData;
 
+// ---------------- COMPETITIONS ----------------
+
 /**
  * Retrieves a list of competitions.
  *
@@ -34,6 +36,8 @@ async function getTeams(competitionCode, year) {
     }
     return await fapi.getTeams(competitionCode, year);
 }
+
+// ------------------ GROUPS --------------------
 
 /**
  * Creates a new user with the specified username and token.

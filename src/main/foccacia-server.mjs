@@ -51,11 +51,11 @@ app.get("/competitions/:competitionCode/teams", error.wrap(webApi.getTeams));
 //Creates a new user.
 app.post("/users", error.wrap(webApi.createUser));
 
-//Deletes a user based on their authentication token.
-app.delete("/users", userAuthMiddleware, error.wrap(webApi.deleteUser));
-
 //Retrieves all users (admin only).
 app.get("/users", adminAuthMiddleware, error.wrap(webApi.getAllUsers));
+
+//Deletes a user based on their authentication token.
+app.delete("/users", userAuthMiddleware, error.wrap(webApi.deleteUser));
 
 // --------------------------- Group Routes ---------------------------
 

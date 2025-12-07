@@ -1,4 +1,3 @@
-import { util } from "chai";
 import { errorSheet } from "../error/foccacia-error.mjs";
 import utils from "../utils/foccacia-utils.mjs";
 import env from "dotenv";
@@ -7,7 +6,7 @@ env.config({ quiet: true });
 
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN;
 
-// Usar over foccacia-data-mem.mjs para dados em memória
+// Usar foccacia-mem-data.mjs para dados em memória
 
 // Users and Groups storage
 const users = [];

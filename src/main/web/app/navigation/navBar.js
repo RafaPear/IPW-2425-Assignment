@@ -1,4 +1,4 @@
-// Create a constant that holds the HTML
+// Create a string that holds the HTML
 const navBarHTML = `
     <nav class="navbar fixed-top navbar-dark bg-black">
         <div class="grid-container w-100">
@@ -11,7 +11,7 @@ const navBarHTML = `
                 <a href="../groups/groupList.html" class="btn btn-outline-light btn-sm mx-1">Groups</a>
             </div>
             <div class="text-end">
-                <a href="#" class="navbar-brand mb-0 h1 pe-3">Log In</a>
+                <a href="../groups/logIn.html" class="btn btn-outline-light btn-sm mx-1">Log In</a>
             </div>
         </div>
     </nav>

@@ -79,7 +79,7 @@ function initConfigureApp(app) {
             swaggerUi.serve,
             swaggerUi.setup(swaggerDocument, options)
         );
-    } catch (e) {
+    } catch (err) {
         utils.logWarning(
             "Could not load API documentation: " + e,
             "foccacia-server"

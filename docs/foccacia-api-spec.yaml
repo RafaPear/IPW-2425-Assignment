@@ -119,8 +119,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/User'
-        '404':
-          description: Content Not Found
+        '400':
+          description: Bad Request
+        '409':
+          description: Conflict
         'default':
           description: Error Format
           content:
