@@ -1,8 +1,9 @@
 // Create a user.
-PUT http://localhost:9200/users
+PUT http://localhost:9200/users/_doc
 Content-Type: application/json
 {
-    "userName" : "user1", 
+    "username": "username1",
+    "token": "23e92fd3-aec8-4806-b9c9-90f944e062e1"
 }
 ###
 // Show all users (Requires admin token).
@@ -14,29 +15,38 @@ DELETE http://localhost:9200/users
 // Authorization: <insert-token>
 ###
 // Create a group to a certain user.
-PUT http://localhost:9200/users/_doc/11?refresh=wait_for
+PUT http://localhost:9200/groups
+// TODO
+POST http://localhost:9200/groups/_doc/11?refresh=wait_for
 // Authorization: <insert-token>
 Content-Type: application/json
 {
-	// ------------TODO------------
+	"name": "MyGroup",
+    "description": "This is MyGroup.",
+    "competition": "PL",
+    "year": 2025
 }
 ###
 // List all groups from a certain user.
-
+GET http://localhost:9200/groups/_search
 ###
 // Get a group's details from a certain user.
-// ------------TODO------------
 GET http://localhost:9200/groups/
 // Authorization: <insert-token>
 ###
 // Delete a group from a certain user.
-// ------------TODO------------
-DELETE http://localhost:9200/groups/
+DELETE http://localhost:9200/groups/_doc/99
 // Authorization: <insert-token>
 ###
 // Add a player to a group from a certain user.
-// ------------TODO------------
-
+POST http://localhost:9200/groups/_doc?refresh=wait_for
+// Authorization: <insert-token>
+Content-Type: application/json
+{
+    "text" : "task 2",
+    "userId" : 12 
+}
 ###
 // Remove a player from a group from a certain user.
-// ------------TODO------------
+DELETE http://localhost:9200/tasks/_doc
+// Authorization: <insert-token>

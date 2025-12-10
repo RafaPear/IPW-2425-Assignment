@@ -14,39 +14,68 @@ if (ADMIN_TOKEN.length !== 0) {
     users.push({ username: "admin", token: ADMIN_TOKEN, groupAmount: 0 });
 }
 
+const baseURL = "http://localhost:9200/"
+const authentication = `"Authorization": `
+const accept = `"Accept": "application/json"`
+
 // ---------------- User Management ----------------
 
-async function addUser(params) {
-    // Destructure the data
-    const { username, token } = params;
-
-    try {
-        const result = await client.index({
-            index: 'users',       // The "Table"
-            id: token,         // IMPORTANT: We use username as the ID. This prevents duplicates!
-            refresh: 'wait_for',  // <--- The "magic" flag you asked for
-            document: {           // The JSON body
-                userName: username,
-                token: token,
-                groupAmount: 0
-            }
-        });
-        // Elastic returns a result object. usually you just want to return true or the ID.
-        return result; 
-    } catch (err) {
-        errorSheet.Conflict
+async function addUser(username, token) {
+    // dataWrapper
+    if (users.find((u) => u.username === username)) {
+        errorSheet.Conflict(`User ${username} already exists`, "data.addUser");
     }
+    if (!utils.isValidString(token)) {
+        errorSheet.BadRequest(`Invalid token for user ${username}`, "data.addUser");
+    }
+    if (!utils.isUsernameValid(username)) {
+        errorSheet.BadRequest(`Invalid username ${username}`, "data.addUser");
+    }
+
+    const body = {
+        text: username,
+        token: token,
+        groupAmount: 0
+    }
+    return fetch(baseURL + `users/_doc?refresh=wait_for`, {
+        method : "POST",
+        body : JSON.stringify(body),
+        headers : {
+            "Content-Type" : "application/json", 
+            accept}
+    })
+    //.then(response => response.json())
+    //.then(result => {return {id : result._id, text : text, userId : userId}})
 }
 
-async function deleteUser(params) {
+async function deleteUser(token) {
+    // dataWrapper
+    if (!utils.isValidString(token)) {
+        errorSheet.BadRequest(`Invalid token for user ${username}`, "data.deleteUser");
+    }
+    const index = users.findIndex((u) => u.token === token);
+    if (index === -1) {
+        errorSheet.NotFound(`User with token ${token} not found`, "data.deleteUser");
+    }
+    if (users[index].token !== token) {
+        errorSheet.Unauthorized(`Invalid token for user with token ${token}`, "data.deleteUser");
+    }
+
+    return fetch(baseURL + `users/_doc?refresh=wait_for`, {
+        method : "DELETE",
+        body : JSON.stringify(body),
+        headers : {
+            authentication,
+            "Content-Type" : "application/json", 
+            accept}
+    })
+}
+
+async function getAllUsers() {
     
 }
 
-async function getAllUsers(params) {
-    
-}
-
-async function checkUserToken(params) {
+async function checkUserToken(token) {
     
 }
 
