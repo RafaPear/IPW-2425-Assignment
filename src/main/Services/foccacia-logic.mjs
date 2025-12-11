@@ -1,12 +1,7 @@
 import fapi from "../data/foccacia-fapi-data.mjs";
-import memData from "../data/foccacia-mem-data.mjs";
+import dataWrapper from "../data/foccacia-data-wrapper.mjs";
 import { errorSheet } from "../error/foccacia-error.mjs";
 import utils from "../utils/foccacia-utils.mjs";
-import env from "dotenv";
-
-env.config({ quiet: true });
-
-const dataAccess = process.env.STORAGE_TYPE === 'mem' ? memData : dbData;
 
 // ---------------- COMPETITIONS ----------------
 
@@ -42,18 +37,18 @@ async function getTeams(competitionCode, year) {
 /**
  * Creates a new user with the specified username and token.
  *
- * @param {string} user - The username of the new user.
+ * @param {string} username - The username of the new user.
  * @param {string} token - The authentication token for the user.
  * @throws Will throw an error if the username or token is invalid.
  */
-async function createUser(user, token) {
+async function createUser(username, token) {
     if (!utils.isValidString(token)) {
         errorSheet.BadRequest(`Invalid token ${token}`, "services.createUser");
     }
-    if (!utils.isValidString(user)) {
-        errorSheet.BadRequest(`Invalid user ${user}`, "services.createUser");
+    if (!utils.isValidString(username)) {
+        errorSheet.BadRequest(`Invalid user ${username}`, "services.createUser");
     }
-    dataAccess.addUser(user, token);
+    dataWrapper.addUser(username, token);
 }
 
 /**
@@ -66,7 +61,7 @@ async function deleteUser(token) {
     if (!utils.isValidString(token)) {
         errorSheet.BadRequest(`Invalid token ${token}`, "services.deleteUser");
     }
-    dataAccess.deleteUser(token);
+    dataWrapper.deleteUser(token);
 }
 
 /**
@@ -75,7 +70,7 @@ async function deleteUser(token) {
  * @returns {Promise<Array>} - A promise that resolves to a list of all users.
  */
 async function getAllUsers() {
-    return dataAccess.getAllUsers();
+    return dataWrapper.getAllUsers();
 }
 
 /**
@@ -89,7 +84,7 @@ async function authUser(token) {
     if (!utils.isValidString(token)) {
         errorSheet.BadRequest(`Invalid token ${token}`, "services.authUser");
     }
-    return dataAccess.checkUserToken(token);
+    return dataWrapper.checkUserToken(token);
 }
 
 /**
@@ -118,7 +113,7 @@ async function createGroup(token, groupName, description, competition, year) {
     if (!utils.isValidNumber(year) || year <= 0) {
         errorSheet.BadRequest(`Invalid year ${year}`, "services.createGroup");
     }
-    dataAccess.createGroup(token, groupName, description, competition, year);
+    dataWrapper.createGroup(token, groupName, description, competition, year);
 }
 
 /**
@@ -143,7 +138,7 @@ async function editGroup(token, groupId, newName, newDescription) {
     if (!newDescription && !utils.isValidString(newDescription)) {
         errorSheet.BadRequest(`Invalid newDescription ${newDescription}`, "services.editGroup");
     }
-    dataAccess.editGroup(token, groupId, newName, newDescription);
+    dataWrapper.editGroup(token, groupId, newName, newDescription);
 }
 
 /**
@@ -157,7 +152,7 @@ async function listAllGroups(token) {
     if (!utils.isValidString(token)) {
         errorSheet.BadRequest(`Invalid token ${token}`, "services.listAllGroups");
     }
-    return dataAccess.listAllGroups(token);
+    return dataWrapper.listAllGroups(token);
 }
 
 /**
@@ -174,7 +169,7 @@ async function deleteGroup(token, groupId) {
     if (!utils.isValidNumber(groupId)) {
         errorSheet.BadRequest(`Invalid groupId ${groupId}`, "services.deleteGroup");
     }
-    dataAccess.deleteGroup(token, groupId);
+    dataWrapper.deleteGroup(token, groupId);
 }
 
 /**
@@ -192,7 +187,7 @@ async function getGroupDetails(token, groupId) {
     if (!utils.isValidNumber(groupId)) {
         errorSheet.BadRequest(`Invalid groupId ${groupId}`, "services.getGroupDetails");
     }
-    return dataAccess.getGroupDetails(token, groupId);
+    return dataWrapper.getGroupDetails(token, groupId);
 }
 
 /**
@@ -250,7 +245,7 @@ async function addPlayer(token, groupId, playerId) {
         age,
     );
     
-    dataAccess.addPlayerToGroup(token, groupId, parsedPlayer);
+    dataWrapper.addPlayerToGroup(token, groupId, parsedPlayer);
 }
 
 /**

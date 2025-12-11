@@ -1,37 +1,16 @@
 //async dbData
 import { errorSheet } from "../error/foccacia-error.mjs";
 import utils from "../utils/foccacia-utils.mjs";
-import env from "dotenv";
-
-env.config({ quiet: true });
-
-const ADMIN_TOKEN = process.env.ADMIN_TOKEN;
 
 // Usar foccacia-db-data.mjs para dados em base de dados
 
-if (ADMIN_TOKEN.length !== 0) {
-    // Create admin user if ADMIN_TOKEN is set
-    users.push({ username: "admin", token: ADMIN_TOKEN, groupAmount: 0 });
-}
-
 const baseURL = "http://localhost:9200/"
-const authentication = `"Authorization": `
+const authorization = `"Authorization": `
 const accept = `"Accept": "application/json"`
 
 // ---------------- User Management ----------------
 
-async function addUser(username, token) {
-    // dataWrapper
-    if (users.find((u) => u.username === username)) {
-        errorSheet.Conflict(`User ${username} already exists`, "data.addUser");
-    }
-    if (!utils.isValidString(token)) {
-        errorSheet.BadRequest(`Invalid token for user ${username}`, "data.addUser");
-    }
-    if (!utils.isUsernameValid(username)) {
-        errorSheet.BadRequest(`Invalid username ${username}`, "data.addUser");
-    }
-
+async function createUser(username, token) {
     const body = {
         text: username,
         token: token,
@@ -65,7 +44,7 @@ async function deleteUser(token) {
         method : "DELETE",
         body : JSON.stringify(body),
         headers : {
-            authentication,
+            authentication: authorization,
             "Content-Type" : "application/json", 
             accept}
     })
@@ -113,7 +92,7 @@ export default dbData;
 
 export const dbData = {
     // User management
-    addUser,
+    createUser,
     deleteUser,
     getAllUsers,
     checkUserToken,
