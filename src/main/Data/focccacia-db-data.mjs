@@ -1,4 +1,3 @@
-//async dbData
 import { errorSheet } from "../error/foccacia-error.mjs";
 import utils from "../utils/foccacia-utils.mjs";
 
@@ -7,6 +6,8 @@ import utils from "../utils/foccacia-utils.mjs";
 const baseURL = "http://localhost:9200/"
 const authorization = `"Authorization": `
 const accept = `"Accept": "application/json"`
+
+// POR AMOR A DEUS, NINGUÉM ALTERE A ORDEM DAS FUNÇÕES, PARA FICAR COESIVO COM A DOCUMENTAÇÃO.
 
 // ---------------- User Management ----------------
 
@@ -58,17 +59,21 @@ async function checkUserToken(token) {
     
 }
 
+async function updateUserGroupAmount(token, delta) {
+    
+}
+
 // ---------------- Group Management ----------------
 
-async function createGroup(params) {
+async function createGroup(token, groupName, description, competition, year) {
     
 }
 
-async function deleteGroup(params) {
-    
+async function validateGroupOwnership(token, id) {
+
 }
 
-async function editGroup(params) {
+async function listAllGroups(params) {
     
 }
 
@@ -76,7 +81,11 @@ async function getGroupDetails(params) {
     
 }
 
-async function listAllGroups(params) {
+async function editGroup(params) {
+    
+}
+
+async function deleteGroup(params) {
     
 }
 

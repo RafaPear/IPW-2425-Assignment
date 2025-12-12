@@ -1,11 +1,13 @@
-import utils from "../utils/foccacia-utils.mjs";
 import { errorSheet } from "../error/foccacia-error.mjs";
+import utils from "../utils/foccacia-utils.mjs";
 
 // Usar foccacia-mem-data.mjs para dados em memória
 
 // Users and Groups storage
 const users = [];
 const groups = [];
+
+// POR AMOR A DEUS, NINGUÉM ALTERE A ORDEM DAS FUNÇÕES, PARA FICAR COESIVO COM A DOCUMENTAÇÃO.
 
 // ---------------- User Management ----------------
 
