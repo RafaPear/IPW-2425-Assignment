@@ -1,25 +1,28 @@
+// ---------------- User Management ----------------
 // Create a user.
-PUT http://localhost:9200/users/_doc
+PUT http://localhost:9200/users
+###
+POST http://localhost:9200/users/_doc
 Content-Type: application/json
+
 {
     "username": "username1",
     "token": "23e92fd3-aec8-4806-b9c9-90f944e062e1"
 }
 ###
-// Show all users (Requires admin token).
-GET http://localhost:9200/users/_search
-Authorization: supersecrettoken123
+// Show all users (Requires admin token from logic).
+GET http://localhost:9200/users
 ###
 // Delete a certain user.
-DELETE http://localhost:9200/users
-// Authorization: <insert-token>
+DELETE http://localhost:9200/users/_doc/?token=23e92fd3-aec8-4806-b9c9-90f944e062e1&refresh=wait_for
 ###
+// ---------------- Group Management ----------------
 // Create a group to a certain user.
 PUT http://localhost:9200/groups
-// TODO
-POST http://localhost:9200/groups/_doc/11?refresh=wait_for
-// Authorization: <insert-token>
+###
+POST http://localhost:9200/groups/_doc/1?refresh=wait_for
 Content-Type: application/json
+
 {
 	"name": "MyGroup",
     "description": "This is MyGroup.",
@@ -28,25 +31,22 @@ Content-Type: application/json
 }
 ###
 // List all groups from a certain user.
-GET http://localhost:9200/groups/_search
+GET http://localhost:9200/groups/_search/?token=23e92fd3-aec8-4806-b9c9-90f944e062e1
 ###
 // Get a group's details from a certain user.
-GET http://localhost:9200/groups/
-// Authorization: <insert-token>
+GET http://localhost:9200/groups/_doc/1?token=23e92fd3-aec8-4806-b9c9-90f944e062e1
 ###
 // Delete a group from a certain user.
-DELETE http://localhost:9200/groups/_doc/99
-// Authorization: <insert-token>
+DELETE http://localhost:9200/groups/_doc/1?token=23e92fd3-aec8-4806-b9c9-90f944e062e1&refresh=wait_for
 ###
 // Add a player to a group from a certain user.
-POST http://localhost:9200/groups/_doc?refresh=wait_for
-// Authorization: <insert-token>
+POST http://localhost:9200/groups/_doc/1?token=23e92fd3-aec8-4806-b9c9-90f944e062e1&refresh=wait_for
 Content-Type: application/json
+
 {
-    "text" : "task 2",
-    "userId" : 12 
+    "playerName" : "Rúben Dias",
+    "playerId" : 11
 }
 ###
 // Remove a player from a group from a certain user.
-DELETE http://localhost:9200/tasks/_doc
-// Authorization: <insert-token>
+DELETE http://localhost:9200/groups/_doc/1?token=23e92fd3-aec8-4806-b9c9-90f944e062e1&refresh=wait_for
