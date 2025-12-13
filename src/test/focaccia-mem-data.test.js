@@ -1,5 +1,5 @@
 import { expect } from "chai";
-import { memData, __test__ } from "../main/data/foccacia-mem-data.mjs";
+import { memData, __test__ } from "../main/Data/foccacia-mem-data.mjs";
 
 describe("Foccacia mem-data (Full Test Suite)", () => {
 

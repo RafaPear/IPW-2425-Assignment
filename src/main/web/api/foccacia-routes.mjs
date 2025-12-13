@@ -1,5 +1,5 @@
-import services from "../services/foccacia-logic.mjs";
-import utils from "../utils/foccacia-utils.mjs";
+import services from "../../services/foccacia-logic.mjs";
+import utils from "../../utils/foccacia-utils.mjs";
 
 /**
  * Retrieves a list of competitions.

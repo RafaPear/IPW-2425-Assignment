@@ -5,7 +5,7 @@ import swaggerUi from "swagger-ui-express";
 import dotenv from "dotenv";
 
 // Project Imports
-import webApi from "./api/foccacia-routes.mjs";
+import webApi from "./web/api/foccacia-routes.mjs";
 import error from "./error/foccacia-error.mjs";
 import utils from "./utils/foccacia-utils.mjs";
 

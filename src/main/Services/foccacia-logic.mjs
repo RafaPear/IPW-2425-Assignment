@@ -1,5 +1,5 @@
-import fapi from "../data/foccacia-fapi-data.mjs";
-import dataWrapper from "../data/foccacia-data-wrapper.mjs";
+import fapi from "../Data/foccacia-fapi-data.mjs";
+import dataWrapper from "../Data/foccacia-data-wrapper.mjs";
 import { errorSheet } from "../error/foccacia-error.mjs";
 import utils from "../utils/foccacia-utils.mjs";
 

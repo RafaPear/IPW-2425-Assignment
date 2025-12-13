@@ -4,7 +4,12 @@ import env from "dotenv";
 
 env.config({ quiet: true });
 
-const dataAccess = process.env.STORAGE_TYPE === 'mem' ? memData : dbData;
+const module =
+    process.env.STORAGE_TYPE === 'mem'
+        ? await import('./foccacia-mem-data.mjs')
+        : await import('./focccacia-db-data.mjs');
+
+const dataAccess = module.default;
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN;
 
 // POR AMOR A DEUS, NINGUÉM ALTERE A ORDEM DAS FUNÇÕES, PARA FICAR COESIVO COM A DOCUMENTAÇÃO.
@@ -14,7 +19,6 @@ if (ADMIN_TOKEN.length !== 0) {
     dataAccess.createUser("admin", ADMIN_TOKEN)
 }
 
-//
 function createUser(username, token) {
     if (!utils.isValidString(token)) {
         errorSheet.BadRequest(`Invalid token for user ${username}`, "data.addUser");
@@ -48,7 +52,7 @@ function createGroup(token, groupName, description, competition, year) {
     }
     if (typeof competition !== "string" || competition.length === 0) {
         errorSheet.InternalServerError(`Invalid competition ${competition}`, "data.createGroup");
-    } 
+    }
     if (typeof year !== "number" || year <= 0) {
         errorSheet.InternalServerError(`Invalid year ${year}`, "data.createGroup");
     }
