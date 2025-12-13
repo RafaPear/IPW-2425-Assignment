@@ -21,10 +21,10 @@ if (ADMIN_TOKEN.length !== 0) {
 
 function createUser(username, token) {
     if (!utils.isValidString(token)) {
-        errorSheet.BadRequest(`Invalid token for user ${username}`, "data.addUser");
+        errorSheet.BadRequest(`Invalid token for user ${username}`, "data.createUser");
     }
     if (!utils.isUsernameValid(username)) {
-        errorSheet.BadRequest(`Invalid username ${username}`, "data.addUser");
+        errorSheet.BadRequest(`Invalid username ${username}`, "data.createUser");
     }
     dataAccess.createUser(username, token)
 }

@@ -1,4 +1,5 @@
 // ---------------- User Management ----------------
+// ---------------- User Management ----------------
 // Create a user.
 PUT http://localhost:9200/users
 Content-Type: application/json

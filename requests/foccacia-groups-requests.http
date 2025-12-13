@@ -5,7 +5,7 @@ Content-Type: application/json
   	"username": "user1"
 }
 ###
-// Show all users (Requires admin token).
+// Show all users (Requires admin token from logic).
 GET http://localhost:3000/users
 Authorization: supersecrettoken123
 ###
