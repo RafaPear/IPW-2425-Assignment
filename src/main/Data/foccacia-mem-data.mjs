@@ -18,10 +18,10 @@ const groups = [];
  * @param {string} token - The authentication token for the user.
  */
 function createUser(username, token) {
-    if (users.find((u) => u.username === username)) {
-        errorSheet.Conflict(`User ${username} already exists`, "data.addUser");
-    }
-    users.push({ username, token, groupAmount: 0 });
+  if (users.find((u) => u.username === username)) {
+    errorSheet.Conflict(`User ${username} already exists`, "data.addUser");
+  }
+  users.push({ username, token, groupAmount: 0 });
 }
 
 /**
@@ -31,14 +31,14 @@ function createUser(username, token) {
  * @throws Will throw an error if the token is invalid or the user is not found.
  */
 function deleteUser(token) {
-    const index = users.findIndex((u) => u.token === token);
-    if (index === -1) {
-        errorSheet.NotFound(`User with token ${token} not found`, "data.deleteUser");
-    }
-    if (users[index].token !== token) {
-        errorSheet.Unauthorized(`Invalid token for user with token ${token}`, "data.deleteUser");
-    }
-    users.splice(index, 1);
+  const index = users.findIndex((u) => u.token === token);
+  if (index === -1) {
+    errorSheet.NotFound(`User with token ${token} not found`, "data.deleteUser");
+  }
+  if (users[index].token !== token) {
+    errorSheet.Unauthorized(`Invalid token for user with token ${token}`, "data.deleteUser");
+  }
+  users.splice(index, 1);
 }
 
 /**
@@ -47,7 +47,7 @@ function deleteUser(token) {
  * @returns {Array<Object>} - A list of all users.
  */
 function getAllUsers() {
-    return users;
+  return users;
 }
 
 /**
@@ -57,11 +57,11 @@ function getAllUsers() {
  * @returns {boolean} - True if the token exists, false otherwise.
  */
 function checkUserToken(token) {
-    const user = users.find((u) => u.token === token);
-    if (!user) {
-        return false;
-    }
-    return user.token === token;
+  const user = users.find((u) => u.token === token);
+  if (!user) {
+    return false;
+  }
+  return user.token === token;
 }
 
 /**
@@ -73,12 +73,12 @@ function checkUserToken(token) {
  * @throws Will throw an error if the user is not found.
  */
 function updateUserGroupAmount(token, delta) {
-    const user = users.find((u) => u.token === token);  
-    if (!user) {
-        errorSheet.NotFound(`User with token ${token} not found`, "data.updateUserGroupAmount");
-    }
-    user.groupAmount = utils.clamp(((user.groupAmount || 0) + delta), 0, Infinity);
-    return user.groupAmount;
+  const user = users.find((u) => u.token === token);
+  if (!user) {
+    errorSheet.NotFound(`User with token ${token} not found`, "data.updateUserGroupAmount");
+  }
+  user.groupAmount = utils.clamp(((user.groupAmount || 0) + delta), 0, Infinity);
+  return user.groupAmount;
 }
 
 // ---------------- Group Management ----------------
@@ -94,17 +94,18 @@ function updateUserGroupAmount(token, delta) {
  * @throws Will throw an error if the group name, description, competition, or year is invalid, or if the group already exists.
  */
 function createGroup(token, groupName, description, competition, year) {
-    // Amount of groups associated with user token
-    const id = updateUserGroupAmount(token, 1);
-    groups.push({ 
-        token: token, 
-        id: id,
-        name: groupName, 
-        description: description, 
-        competition: competition.toUpperCase(), 
-        year: year, 
-        players: [] }
-    );
+  // Amount of groups associated with user token
+  const id = updateUserGroupAmount(token, 1);
+  groups.push({
+    token: token,
+    id: id,
+    name: groupName,
+    description: description,
+    competition: competition.toUpperCase(),
+    year: year,
+    players: []
+  }
+  );
 }
 
 /**
@@ -116,21 +117,21 @@ function createGroup(token, groupName, description, competition, year) {
  * @throws Will throw an error if the group is not found, the token is invalid, or the user is not authorized.
  */
 function validateGroupOwnership(token, id) {
-    const groupIndex = groups.findIndex(
-        (g) => g.id === id && 
-        (g.token === token || token === process.env.ADMIN_TOKEN)
-    );
-    const group = groups[groupIndex];
-    if (!utils.isValidString(token)) {
-        errorSheet.BadRequest(`Invalid token ${token}`, "data.validateGroupOwnership");
-    }
-    if (!group) {
-        errorSheet.NotFound(`Group not found`, "data.validateGroupOwnership");
-    }
-    if (group.token !== token && token !== process.env.ADMIN_TOKEN) {
-        errorSheet.Unauthorized(`User is not authorized to modify group ${group.name}`, "data.validateGroupOwnership");
-    }
-    return groupIndex;
+  const groupIndex = groups.findIndex(
+    (g) => g.id === id &&
+      (g.token === token || token === process.env.ADMIN_TOKEN)
+  );
+  const group = groups[groupIndex];
+  if (!utils.isValidString(token)) {
+    errorSheet.BadRequest(`Invalid token ${token}`, "data.validateGroupOwnership");
+  }
+  if (!group) {
+    errorSheet.NotFound(`Group not found`, "data.validateGroupOwnership");
+  }
+  if (group.token !== token && token !== process.env.ADMIN_TOKEN) {
+    errorSheet.Unauthorized(`User is not authorized to modify group ${group.name}`, "data.validateGroupOwnership");
+  }
+  return groupIndex;
 }
 
 /**
@@ -140,7 +141,7 @@ function validateGroupOwnership(token, id) {
  * @returns {Array<Object>} - A list of groups associated with the user.
  */
 function listAllGroups(token) {
-    return groups.filter((g) => g.token === token);
+  return groups.filter((g) => g.token === token);
 }
 
 /**
@@ -152,8 +153,8 @@ function listAllGroups(token) {
  * @throws Will throw an error if the group ID is invalid or the user does not own the group.
  */
 function getGroupDetails(token, id) {
-    const groupIndex = validateGroupOwnership(token, id);
-    return groups[groupIndex];
+  const groupIndex = validateGroupOwnership(token, id);
+  return groups[groupIndex];
 }
 
 /**
@@ -166,19 +167,19 @@ function getGroupDetails(token, id) {
  * @throws Will throw an error if the group ID, new name, or new description is invalid.
  */
 function editGroup(token, id, newName, newDescription) {
-    const groupIndex = validateGroupOwnership(token, id);
-    if (newName){
-        if (!utils.isValidString(newName)) {
-            errorSheet.BadRequest(`Invalid new group name`, "data.editGroup");
-        }
-        groups[groupIndex].name = newName;
+  const groupIndex = validateGroupOwnership(token, id);
+  if (newName) {
+    if (!utils.isValidString(newName)) {
+      errorSheet.BadRequest(`Invalid new group name`, "data.editGroup");
     }
-    if (newDescription){
-        if (!utils.isValidString(newDescription)) {
-            errorSheet.BadRequest(`Invalid new group description`, "data.editGroup");
-        }
-        groups[groupIndex].description = newDescription;
+    groups[groupIndex].name = newName;
+  }
+  if (newDescription) {
+    if (!utils.isValidString(newDescription)) {
+      errorSheet.BadRequest(`Invalid new group description`, "data.editGroup");
     }
+    groups[groupIndex].description = newDescription;
+  }
 }
 
 /**
@@ -189,9 +190,9 @@ function editGroup(token, id, newName, newDescription) {
  * @throws Will throw an error if the group ID or token is invalid, or if the user does not own the group.
  */
 function deleteGroup(token, id) {
-    const groupIndex = validateGroupOwnership(token, id);
-    updateUserGroupAmount(token, -1);
-    groups.splice(groupIndex, 1);
+  const groupIndex = validateGroupOwnership(token, id);
+  updateUserGroupAmount(token, -1);
+  groups.splice(groupIndex, 1);
 }
 
 /**
@@ -203,12 +204,12 @@ function deleteGroup(token, id) {
  * @throws Will throw an error if the group ID is invalid, the player is invalid, or the group already has the maximum number of players.
  */
 function addPlayerToGroup(token, id, player) {
-    const groupIndex = validateGroupOwnership(token, id);
-    validatePlayerInGroup(player, groups[groupIndex]);
-    if (groups[groupIndex].players.length >= 11) {
-        errorSheet.BadRequest(`Group already has maximum number of players`, "data.addPlayerToGroup");
-    }
-    groups[groupIndex].players.push(player);
+  const groupIndex = validateGroupOwnership(token, id);
+  validatePlayerInGroup(player, groups[groupIndex]);
+  if (groups[groupIndex].players.length >= 11) {
+    errorSheet.BadRequest(`Group already has maximum number of players`, "data.addPlayerToGroup");
+  }
+  groups[groupIndex].players.push(player);
 }
 
 /**
@@ -220,30 +221,30 @@ function addPlayerToGroup(token, id, player) {
  * @throws Will throw an error if the player ID is not found in the group.
  */
 function removePlayerFromGroup(token, id, playerId) {
-    const groupIndex = validateGroupOwnership(token, id);
-    const playerIndex = groups[groupIndex].players.findIndex((p) => p.id === playerId);
-    if (playerIndex === -1) {
-        errorSheet.NotFound(`Player with ID ${playerId} not found in group ${id}`, "data.removePlayerFromGroup");
-    }
-    groups[groupIndex].players.splice(playerIndex, 1);
+  const groupIndex = validateGroupOwnership(token, id);
+  const playerIndex = groups[groupIndex].players.findIndex((p) => p.id === playerId);
+  if (playerIndex === -1) {
+    errorSheet.NotFound(`Player with ID ${playerId} not found in group ${id}`, "data.removePlayerFromGroup");
+  }
+  groups[groupIndex].players.splice(playerIndex, 1);
 }
 
 // -- Player Utils --
 
 // Validates if a player can be added to a group
 function validatePlayerInGroup(player, group) {
-    if (!utils.isValidPlayer(player)) {
-        errorSheet.InternalServerError(`Invalid player object`, "data.validatePlayerInGroup");
-    }
-    validatePlayerIdInGroup(player.id, group);
+  if (!utils.isValidPlayer(player)) {
+    errorSheet.InternalServerError(`Invalid player object`, "data.validatePlayerInGroup");
+  }
+  validatePlayerIdInGroup(player.id, group);
 }
 
 // Validates if a player ID exists in a group
 function validatePlayerIdInGroup(playerId, group) {
-    const existingPlayer = group.players.find((p) => p.id === playerId);
-    if (existingPlayer) {
-        errorSheet.Conflict(`Player with id ${playerId} already in group`, "data.validatePlayerIdInGroup");
-    }
+  const existingPlayer = group.players.find((p) => p.id === playerId);
+  if (existingPlayer) {
+    errorSheet.Conflict(`Player with id ${playerId} already in group`, "data.validatePlayerIdInGroup");
+  }
 }
 
 // ---------------- Builders ----------------
@@ -262,75 +263,75 @@ function validatePlayerIdInGroup(playerId, group) {
  * @throws Will throw an error if any of the parameters are invalid.
  */
 function playerObjectBuilder(
-    playerId,
-    playerName,
-    teamId,
-    teamName,
-    position,
-    nationality,
-    age
+  playerId,
+  playerName,
+  teamId,
+  teamName,
+  position,
+  nationality,
+  age
 ) {
-    if (typeof playerId !== "number" || playerId <= 0) {
-        errorSheet.InternalServerError(`Invalid playerId ${playerId}`, "data.playerObjectBuilder");
-    }
-    if (!utils.isValidString(playerName)) {
-        errorSheet.InternalServerError(`Invalid playerName ${playerName}`, "data.playerObjectBuilder");
-    }
-    if (typeof teamId !== "number" || teamId <= 0) {
-        errorSheet.InternalServerError(`Invalid teamId ${teamId}`, "data.playerObjectBuilder");
-    }
-    if (!utils.isValidString(teamName)) {
-        errorSheet.InternalServerError(`Invalid teamName ${teamName}`, "data.playerObjectBuilder");
-    }
-    if (!utils.isValidString(position)) {
-        errorSheet.InternalServerError(`Invalid position ${position}`, "data.playerObjectBuilder");
-    }
-    if (!utils.isValidString(nationality)) {
-        errorSheet.InternalServerError(`Invalid nationality ${nationality}`, "data.playerObjectBuilder");
-    }
-    if (typeof age !== "number" || age <= 0) {
-        errorSheet.InternalServerError(`Invalid age ${age}`, "data.playerObjectBuilder");
-    }
-    return {
-        id: playerId,
-        name: playerName,
-        teamId: teamId,
-        teamName: teamName,
-        position: position,
-        nationality: nationality,
-        age: age
-    };
+  if (typeof playerId !== "number" || playerId <= 0) {
+    errorSheet.InternalServerError(`Invalid playerId ${playerId}`, "data.playerObjectBuilder");
+  }
+  if (!utils.isValidString(playerName)) {
+    errorSheet.InternalServerError(`Invalid playerName ${playerName}`, "data.playerObjectBuilder");
+  }
+  if (typeof teamId !== "number" || teamId <= 0) {
+    errorSheet.InternalServerError(`Invalid teamId ${teamId}`, "data.playerObjectBuilder");
+  }
+  if (!utils.isValidString(teamName)) {
+    errorSheet.InternalServerError(`Invalid teamName ${teamName}`, "data.playerObjectBuilder");
+  }
+  if (!utils.isValidString(position)) {
+    errorSheet.InternalServerError(`Invalid position ${position}`, "data.playerObjectBuilder");
+  }
+  if (!utils.isValidString(nationality)) {
+    errorSheet.InternalServerError(`Invalid nationality ${nationality}`, "data.playerObjectBuilder");
+  }
+  if (typeof age !== "number" || age <= 0) {
+    errorSheet.InternalServerError(`Invalid age ${age}`, "data.playerObjectBuilder");
+  }
+  return {
+    id: playerId,
+    name: playerName,
+    teamId: teamId,
+    teamName: teamName,
+    position: position,
+    nationality: nationality,
+    age: age
+  };
 }
 
 
 export const memData = {
-    // User management
-    createUser,
-    deleteUser,
-    getAllUsers,
-    checkUserToken,
+  // User management
+  createUser,
+  deleteUser,
+  getAllUsers,
+  checkUserToken,
 
-    // Group management
-    createGroup,
-    deleteGroup,
-    editGroup,
-    getGroupDetails,
-    listAllGroups,
+  // Group management
+  createGroup,
+  deleteGroup,
+  editGroup,
+  getGroupDetails,
+  listAllGroups,
 
-    // Player management
-    addPlayerToGroup,
-    removePlayerFromGroup,
+  // Player management
+  addPlayerToGroup,
+  removePlayerFromGroup,
 
-    // Builders
-    playerObjectBuilder
+  // Builders
+  playerObjectBuilder
 };
 
 export default memData;
 
 export const __test__ = {
-    users,
-    groups,
-    validateGroupOwnership,
-    validatePlayerInGroup,
-    validatePlayerIdInGroup,
+  users,
+  groups,
+  validateGroupOwnership,
+  validatePlayerInGroup,
+  validatePlayerIdInGroup,
 };

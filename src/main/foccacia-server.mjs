@@ -11,17 +11,22 @@ import express from "express";
 import dotenv from "dotenv";
 
 // Project Imports
-import webApi from "./web/api/foccacia-routes.mjs";
+import webapiFunction from "./web/api/foccacia-routes.mjs";
+import servicesFunction from "./Services/foccacia-logic.mjs";
+import serverUtilsFunction from "./foccacia-server-utils.mjs";
+import data from "./Data/foccacia-mem-data.mjs"
 import error from "./error/foccacia-error.mjs";
 import utils from "./utils/foccacia-utils.mjs";
-import serverUtils from "./foccacia-server-utils.mjs";
+
+const services = servicesFunction(data)
+const webApi = webapiFunction(services)
 
 const {
-    initConfigureApp,
-    adminAuthMiddleware,
-    userAuthMiddleware,
-    activateLoggingToFile,
-} = serverUtils;
+  initConfigureApp,
+  adminAuthMiddleware,
+  userAuthMiddleware,
+  activateLoggingToFile,
+} = serverUtilsFunction(webApi);
 
 dotenv.config({ quiet: true });
 
@@ -32,10 +37,10 @@ app.use(express.json());
 initConfigureApp(app);
 // Only put year, month, day, hour and minute
 const date = new Date()
-    .toISOString()
-    .slice(0, 16)
-    .replace("T", "_")
-    .replace(/:/g, "-");
+  .toISOString()
+  .slice(0, 16)
+  .replace("T", "_")
+  .replace(/:/g, "-");
 activateLoggingToFile(`./logs/foccacia-${date}.log`);
 
 // -------------------------- Information Routes --------------------------
@@ -67,9 +72,9 @@ app.put("/groups/:groupId", userAuthMiddleware, error.wrap(webApi.editGroup));
 
 //Retrieves the details of a specific group.
 app.get(
-    "/groups/:groupId",
-    userAuthMiddleware,
-    error.wrap(webApi.getGroupDetails)
+  "/groups/:groupId",
+  userAuthMiddleware,
+  error.wrap(webApi.getGroupDetails)
 );
 
 //Lists all groups associated with a user.
@@ -77,25 +82,25 @@ app.get("/groups", userAuthMiddleware, error.wrap(webApi.listAllGroups));
 
 //Deletes a group based on its ID.
 app.delete(
-    "/groups/:groupId",
-    userAuthMiddleware,
-    error.wrap(webApi.deleteGroup)
+  "/groups/:groupId",
+  userAuthMiddleware,
+  error.wrap(webApi.deleteGroup)
 );
 
 // --------------------------- Player Routes ---------------------------
 
 //Adds a player to a group.
 app.post(
-    "/groups/:groupId/:playerId",
-    userAuthMiddleware,
-    error.wrap(webApi.addPlayer)
+  "/groups/:groupId/:playerId",
+  userAuthMiddleware,
+  error.wrap(webApi.addPlayer)
 );
 
 //Removes a player from a group.
 app.delete(
-    "/groups/:groupId/:playerId",
-    userAuthMiddleware,
-    error.wrap(webApi.removePlayer)
+  "/groups/:groupId/:playerId",
+  userAuthMiddleware,
+  error.wrap(webApi.removePlayer)
 );
 
 // Server Start
@@ -103,5 +108,5 @@ const PORT = process.env.PORT;
 
 //Starts the server and listens on the specified port.
 app.listen(PORT, () => {
-    utils.logInfo(`::RUNNING:: on port ${PORT}`, "foccacia-server");
+  utils.logInfo(`::RUNNING:: on port ${PORT}`, "foccacia-server");
 });
