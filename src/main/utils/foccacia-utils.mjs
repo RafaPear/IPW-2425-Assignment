@@ -99,58 +99,38 @@ function parseAuthToken(req) {
 
 /**
  * Logs a warning message.
- *
  * @param {string} message - The warning message to log.
  * @param {string} [method=null] - The method where the warning occurred.
  */
 function logWarning(message, method = null) {
-    if (method) {
-        console.warn(`[WARNING] (${method}) - ${message}`);
-    } else {
-        console.warn(`[WARNING] ${message}`);
-    }
+    console.warn(`[WARNING]${method ? ` (${method})` : ''} ${method ? '- ' : ''}${message}`);
 }
 
 /**
  * Logs an informational message.
- *
  * @param {string} message - The informational message to log.
  * @param {string} [method=null] - The method where the log occurred.
  */
 function logInfo(message, method = null) {
-    if (method) {
-        console.log(`[INFO] (${method}) - ${message}`);
-    } else {
-        console.log(`[INFO] ${message}`);
-    }
+    console.log(`[INFO]${method ? ` (${method})` : ''} ${method ? '- ' : ''}${message}`);
 }
 
 /**
  * Logs an error message.
- *
  * @param {string} message - The error message to log.
  * @param {string} [method=null] - The method where the error occurred.
  */
 function logError(message, method = null) {
-    if (method) {
-        console.error(`[ERROR] (${method}) - ${message}`);
-    } else {
-        console.error(`[ERROR] ${message}`);
-    }
+    console.error(`[ERROR]${method ? ` (${method})` : ''} ${method ? '- ' : ''}${message}`);
 }
 
 /**
  * Logs a critical error message.
- *
  * @param {string} message - The critical error message to log.
  * @param {string} [method=null] - The method where the critical error occurred.
  */
 function logCritical(message, method = null) {
-    if (method) {
-        console.error(`[CRITICAL] (${method}) - ${message}`);
-    } else {
-        console.error(`[CRITICAL] ${message}`);
-    }
+    console.error(`[CRITICAL]${method ? ` (${method})` : ''} ${method ? '- ' : ''}${message}`);
 }
 
 export const utils = {

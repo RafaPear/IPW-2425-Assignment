@@ -6,10 +6,10 @@ env.config({ quiet: true });
 
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN;
 
-// POR AMOR A DEUS, NINGUÉM ALTERE A ORDEM DAS FUNÇÕES, PARA FICAR COESIVO COM A DOCUMENTAÇÃO.
+//home POR AMOR A DEUS, NINGUÉM ALTERE A ORDEM DAS FUNÇÕES, PARA FICAR COESIVO COM A DOCUMENTAÇÃO.
 
 // Create admin user if ADMIN_TOKEN is set
-if (ADMIN_TOKEN.length !== 0) {
+if (ADMIN_TOKEN !== undefined) {
   data.createUser("admin", ADMIN_TOKEN)
 }
 

@@ -1,5 +1,5 @@
 import { expect } from 'chai'
-import { apiConfig } from '../main/data/foccacia-fapi-data.mjs'
+import { apiConfig } from '../main/Data/foccacia-fapi-data.mjs'
 
 describe('apiConfig', () => {
     it('should have the correct baseUrl', () => {
@@ -7,7 +7,7 @@ describe('apiConfig', () => {
     })
 
     it('should build competitions URL without competitionCode', () => {
-        const url = apiConfig.buildURL('competitions')
+        const url = apiConfig.buildURL('competitions', {})
         expect(url).to.equal("http://api.football-data.org/v4/competitions/")
     })
     
@@ -34,5 +34,4 @@ describe('apiConfig', () => {
     it('should throw an error for unknown endpoint', () => {
         expect(() => apiConfig.buildURL('unknownEndpoint'))
             .to.throw()
-    })
-})
+    })})

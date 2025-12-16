@@ -1,10 +1,12 @@
 import { expect } from "chai";
 import sinon from "sinon";
-import { fapi } from "../main/Data/foccacia-fapi-data.mjs";
-import { memData, __test__ as testData } from "../main/data/foccacia-mem-data.mjs";
+import fapi from "../main/Data/foccacia-fapi-data.mjs";
+import memData, { __test__ as testData } from "../main/Data/foccacia-mem-data.mjs";
 import { __test__ } from "../main/error/foccacia-error.mjs";
-import { services } from "../main/Services/foccacia-logic.mjs";
+import servicesFunction from "../main/Services/foccacia-logic.mjs";
 import { getMock } from "./utils/readJson.js";
+
+const services = servicesFunction(memData);
 
 describe("Foccacia logic", () => {
     let fetchStub;
@@ -180,7 +182,7 @@ describe("Foccacia logic", () => {
     describe("deleteUser", () => {
         beforeEach(() => {
             testData.users.length = 0;
-            memData.addUser("user1", "t1");
+            memData.createUser("user1", "t1");
         });
 
         afterEach(() => {
@@ -188,7 +190,7 @@ describe("Foccacia logic", () => {
         });
 
         it("deletes user successfully", async () => {
-            memData.addUser("user2", "t2");
+            memData.createUser("user2", "t2");
             await services.deleteUser("t2");
 
             const users = memData.getAllUsers();
@@ -255,8 +257,8 @@ describe("Foccacia logic", () => {
         });
 
         it("retrieves all users successfully", async () => {
-            memData.addUser("user1", "t1");
-            memData.addUser("user2", "t2");
+            memData.createUser("user1", "t1");
+            memData.createUser("user2", "t2");
 
             const users = await services.getAllUsers();
             expect(users).to.deep.equal(memData.getAllUsers())
@@ -266,7 +268,7 @@ describe("Foccacia logic", () => {
     describe("authUser", () => {
         beforeEach(() => {
             testData.users.length = 0;
-            memData.addUser("user1", "t1");
+            memData.createUser("user1", "t1");
         });
 
         afterEach(() => {
@@ -319,7 +321,7 @@ describe("Foccacia logic", () => {
         });
 
         beforeEach(() => {
-            memData.addUser("user1", "t1");
+            memData.createUser("user1", "t1");
         });
 
         it("creates group successfully", async () => {
@@ -438,7 +440,7 @@ describe("Foccacia logic", () => {
         beforeEach(() => {
             testData.users.length = 0;
             testData.groups.length = 0;
-            memData.addUser("user1", "t1");
+            memData.createUser("user1", "t1");
             services.createGroup("t1", "G1", "desc", "PL", 2025);
         });
 

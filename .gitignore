@@ -1,3 +1,5 @@
 node_modules/
 .env
 logs/
+elasticsearch-9.2.2/
+.DS_Store

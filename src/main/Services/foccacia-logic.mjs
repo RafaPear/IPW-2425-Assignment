@@ -2,283 +2,139 @@ import fapi from "../Data/foccacia-fapi-data.mjs";
 import { errorSheet } from "../error/foccacia-error.mjs";
 import utils from "../utils/foccacia-utils.mjs";
 
-
-// Admin User definition
-
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN;
 
-// POR AMOR A DEUS, NINGUÉM ALTERE A ORDEM DAS FUNÇÕES, PARA FICAR COESIVO COM A DOCUMENTAÇÃO.
-
 export default function servicesFunction(data) {
-  // Create admin user if ADMIN_TOKEN is set
-  if (ADMIN_TOKEN.length !== 0) {
-    data.createUser("admin", ADMIN_TOKEN)
+
+  // Initialize admin user
+  if (utils.isValidString(ADMIN_TOKEN)) {
+    try {
+      data.createUser("admin", ADMIN_TOKEN);
+      utils.logInfo("Admin user created successfully", "servicesFunction");
+    } catch (err) {
+      if (err.code === 409) utils.logInfo("Admin user already exists", "servicesFunction");
+      else utils.logWarning(`Failed to create admin user: ${err.message || err}`, "servicesFunction");
+    }
   }
 
-  // ---------------- COMPETITIONS ----------------
+  // Helper function for validation
+  function validate(condition, message, context) {
+    if (!condition) errorSheet.BadRequest(message, context);
+  }
 
-  /**
-   * Retrieves a list of competitions.
-   *
-   * @returns {Promise<Array>} - A promise that resolves to a list of competitions.
-   */
   async function getCompetitions() {
-    return await fapi.getCompetitions();
+    return fapi.getCompetitions();
   }
 
-  /**
-   * Retrieves a list of teams for a specific competition and year.
-   *
-   * @param {string} competitionCode - The code of the competition.
-   * @param {number} year - The year of the competition.
-   * @returns {Promise<Array>} - A promise that resolves to a list of teams.
-   * @throws Will throw an error if the competition code or year is invalid.
-   */
   async function getTeams(competitionCode, year) {
-    if (!utils.isValidString(competitionCode)) {
-      errorSheet.BadRequest(`Invalid competitionCode ${competitionCode}`, "services.getTeams");
-    }
-    if (!utils.isValidNumber(year) || year <= 0) {
-      errorSheet.BadRequest(`Invalid year ${year}`, "services.getTeams");
-    }
-    return await fapi.getTeams(competitionCode, year);
+    validate(utils.isValidString(competitionCode), `Invalid competitionCode ${competitionCode}`, "services.getTeams");
+    validate(utils.isValidNumber(year) && year > 0, `Invalid year ${year}`, "services.getTeams");
+    return fapi.getTeams(competitionCode, year);
   }
 
-  // ------------------ GROUPS --------------------
-
-  /**
-   * Creates a new user with the specified username and token.
-   *
-   * @param {string} username - The username of the new user.
-   * @param {string} token - The authentication token for the user.
-   * @throws Will throw an error if the username or token is invalid.
-   */
   async function createUser(username, token) {
-    if (!utils.isValidString(token)) {
-      errorSheet.BadRequest(`Invalid token ${token}`, "services.createUser");
-    }
-    if (!utils.isValidString(username)) {
-      errorSheet.BadRequest(`Invalid user ${username}`, "services.createUser");
-    }
-    data.createUser(username, token);
+    validate(utils.isValidString(token), `Invalid token ${token}`, "services.createUser");
+    validate(utils.isValidString(username), `Invalid user ${username}`, "services.createUser");
+    return data.createUser(username, token);
   }
 
-  /**
-   * Deletes a user based on their authentication token.
-   *
-   * @param {string} token - The authentication token of the user to delete.
-   * @throws Will throw an error if the token is invalid.
-   */
   async function deleteUser(token) {
-    if (!utils.isValidString(token)) {
-      errorSheet.BadRequest(`Invalid token ${token}`, "services.deleteUser");
-    }
-    data.deleteUser(token);
+    validate(utils.isValidString(token), `Invalid token ${token}`, "services.deleteUser");
+    return data.deleteUser(token);
   }
 
-  /**
-   * Retrieves all users.
-   *
-   * @returns {Promise<Array>} - A promise that resolves to a list of all users.
-   */
-  async function getAllUsers() {
+  function getAllUsers() {
     return data.getAllUsers();
   }
 
-  /**
-   * Authenticates a user based on their token.
-   *
-   * @param {string} token - The authentication token of the user.
-   * @returns {Promise<boolean>} - A promise that resolves to true if the user is authenticated, false otherwise.
-   * @throws Will throw an error if the token is invalid.
-   */
   async function authUser(token) {
-    if (!utils.isValidString(token)) {
-      errorSheet.BadRequest(`Invalid token ${token}`, "services.authUser");
-    }
+    validate(utils.isValidString(token), `Invalid token ${token}`, "services.authUser");
     return data.checkUserToken(token);
   }
 
-  /**
-   * Creates a new group for a user.
-   *
-   * @param {string} token - The authentication token of the user.
-   * @param {string} groupName - The name of the group.
-   * @param {string} description - The description of the group.
-   * @param {string} competition - The competition associated with the group.
-   * @param {number} year - The year of the competition.
-   * @throws Will throw an error if any of the parameters are invalid.
-   */
   async function createGroup(token, groupName, description, competition, year) {
-    if (!utils.isValidString(token)) {
-      errorSheet.BadRequest(`Invalid token ${token}`, "services.createGroup");
-    }
-    if (!utils.isValidString(groupName)) {
-      errorSheet.BadRequest(`Invalid groupName ${groupName}`, "services.createGroup");
-    }
-    if (!utils.isValidString(description)) {
-      errorSheet.BadRequest(`Invalid description ${description}`, "services.createGroup");
-    }
-    if (!utils.isValidString(competition)) {
-      errorSheet.BadRequest(`Invalid competition ${competition}`, "services.createGroup");
-    }
-    if (!utils.isValidNumber(year) || year <= 0) {
-      errorSheet.BadRequest(`Invalid year ${year}`, "services.createGroup");
-    }
-    data.createGroup(token, groupName, description, competition, year);
+    const context = "services.createGroup";
+    validate(utils.isValidString(token), `Invalid token ${token}`, context);
+    validate(utils.isValidString(groupName), `Invalid groupName ${groupName}`, context);
+    validate(utils.isValidString(description), `Invalid description ${description}`, context);
+    validate(utils.isValidString(competition), `Invalid competition ${competition}`, context);
+    validate(utils.isValidNumber(year) && year > 0, `Invalid year ${year}`, context);
+    return data.createGroup(token, groupName, description, competition, year);
   }
 
-  /**
-   * Edits the details of an existing group.
-   *
-   * @param {string} token - The authentication token of the user.
-   * @param {number} groupId - The ID of the group to edit.
-   * @param {string} [newName] - The new name for the group.
-   * @param {string} [newDescription] - The new description for the group.
-   * @throws Will throw an error if any of the parameters are invalid.
-   */
   async function editGroup(token, groupId, newName, newDescription) {
-    if (!utils.isValidString(token)) {
-      errorSheet.BadRequest(`Invalid token ${token}`, "services.editGroup");
-    }
-    if (!utils.isValidNumber(groupId)) {
-      errorSheet.BadRequest(`Invalid groupId ${groupId}`, "services.editGroup");
-    }
-    if (!newName && !utils.isValidString(newName)) {
-      errorSheet.BadRequest(`Invalid newName ${newName}`, "services.editGroup");
-    }
-    if (!newDescription && !utils.isValidString(newDescription)) {
-      errorSheet.BadRequest(`Invalid newDescription ${newDescription}`, "services.editGroup");
-    }
-    data.editGroup(token, groupId, newName, newDescription);
+    const context = "services.editGroup";
+    validate(utils.isValidString(token), `Invalid token ${token}`, context);
+    validate(utils.isValidNumber(groupId), `Invalid groupId ${groupId}`, context);
+    if (newName !== undefined) validate(utils.isValidString(newName), `Invalid newName ${newName}`, context);
+    if (newDescription !== undefined) validate(utils.isValidString(newDescription), `Invalid newDescription ${newDescription}`, context);
+    return data.editGroup(token, groupId, newName, newDescription);
   }
 
-  /**
-   * Lists all groups associated with a user.
-   *
-   * @param {string} token - The authentication token of the user.
-   * @returns {Promise<Array>} - A promise that resolves to a list of groups.
-   * @throws Will throw an error if the token is invalid.
-   */
   async function listAllGroups(token) {
-    if (!utils.isValidString(token)) {
-      errorSheet.BadRequest(`Invalid token ${token}`, "services.listAllGroups");
-    }
-    return data.listAllGroups(token);
+    const context = "services.listAllGroups";
+    validate(utils.isValidString(token), `Invalid token ${token}`, context);
+    const values = await data.listAllGroups(token);
+    utils.logInfo(`listAllGroups found ${values.length} groups for token`, context);
+    return values;
   }
 
-  /**
-   * Deletes a group based on its ID.
-   *
-   * @param {string} token - The authentication token of the user.
-   * @param {number} groupId - The ID of the group to delete.
-   * @throws Will throw an error if the token or group ID is invalid.
-   */
   async function deleteGroup(token, groupId) {
-    if (!utils.isValidString(token)) {
-      errorSheet.BadRequest(`Invalid token ${token}`, "services.deleteGroup");
-    }
-    if (!utils.isValidNumber(groupId)) {
-      errorSheet.BadRequest(`Invalid groupId ${groupId}`, "services.deleteGroup");
-    }
-    data.deleteGroup(token, groupId);
+    const context = "services.deleteGroup";
+    validate(utils.isValidString(token), `Invalid token ${token}`, context);
+    validate(utils.isValidNumber(groupId), `Invalid groupId ${groupId}`, context);
+    return data.deleteGroup(token, groupId);
   }
 
-  /**
-   * Retrieves the details of a specific group.
-   *
-   * @param {string} token - The authentication token of the user.
-   * @param {number} groupId - The ID of the group.
-   * @returns {Promise<Object>} - A promise that resolves to the details of the group.
-   * @throws Will throw an error if the token or group ID is invalid.
-   */
   async function getGroupDetails(token, groupId) {
-    if (!utils.isValidString(token)) {
-      errorSheet.BadRequest(`Invalid token ${token}`, "services.getGroupDetails");
-    }
-    if (!utils.isValidNumber(groupId)) {
-      errorSheet.BadRequest(`Invalid groupId ${groupId}`, "services.getGroupDetails");
-    }
+    const context = "services.getGroupDetails";
+    validate(utils.isValidString(token), `Invalid token ${token}`, context);
+    validate(utils.isValidNumber(groupId), `Invalid groupId ${groupId}`, context);
     return data.getGroupDetails(token, groupId);
   }
 
-  /**
-   * Adds a player to a group.
-   *
-   * @param {string} token - The authentication token of the user.
-   * @param {number} groupId - The ID of the group.
-   * @param {number} playerId - The ID of the player to add.
-   * @throws Will throw an error if any of the parameters are invalid or the player cannot be added.
-   */
   async function addPlayer(token, groupId, playerId) {
-    if (!utils.isValidString(token)) {
-      errorSheet.BadRequest(`Invalid token ${token}`, "services.addPlayer");
-    }
-    if (!utils.isValidNumber(groupId)) {
-      errorSheet.BadRequest(`Invalid groupId ${groupId}`, "services.addPlayer");
-    }
-    if (!utils.isValidNumber(playerId)) {
-      errorSheet.BadRequest(`Invalid playerId ${playerId}`, "services.addPlayer");
-    }
+    const context = "services.addPlayer";
+    validate(utils.isValidString(token), `Invalid token ${token}`, context);
+    validate(utils.isValidNumber(groupId), `Invalid groupId ${groupId}`, context);
+    validate(utils.isValidNumber(playerId), `Invalid playerId ${playerId}`, context);
 
-    const groupDetails = dataAccess.getGroupDetails(token, groupId);
-    if (!groupDetails) {
-      errorSheet.NotFound(`Group with ID ${groupId} not found`, "services.addPlayer");
-    }
+    const groupDetails = await data.getGroupDetails(token, groupId);
+    if (!groupDetails) errorSheet.NotFound(`Group with ID ${groupId} not found`, context);
 
     const response = await fapi.getTeams(groupDetails.competition, groupDetails.year);
-    if (!response) {
-      errorSheet.InternalServerError(`Failed to fetch teams for competition ${groupDetails.competition}`, "services.addPlayer");
-    }
+    if (!response) errorSheet.InternalServerError(`Failed to fetch teams for competition ${groupDetails.competition}`, context);
 
-    // Player must have the group year and competition
-    const playerDetails = response
-      .flatMap(team => team.players)
-      .find(p => p.id === playerId);
-
+    const playerDetails = response.flatMap(team => team.players).find(p => p.id === playerId);
     if (!playerDetails) {
-      errorSheet.BadRequest(`Player with id ${playerId} not found in competition ${groupDetails.competition} for year ${groupDetails.year}`, "services.addPlayer");
+      errorSheet.BadRequest(`Player with id ${playerId} not found in competition ${groupDetails.competition} for year ${groupDetails.year}`, context);
     }
 
     const age = playerDetails.dateOfBirth
       ? new Date(Date.now() - new Date(playerDetails.dateOfBirth)).getUTCFullYear() - 1970
       : null;
+    
+    if (age === null) errorSheet.InternalServerError(`Invalid player data`, context);
 
-    if (age === null)
-      errorSheet.InternalServerError(`Invalid player data`, "services.addPlayer");
-
-    const parsedPlayer = memData.playerObjectBuilder(
+    const parsedPlayer = data.playerObjectBuilder(
       playerDetails.id,
       playerDetails.name,
       playerDetails.currentTeam.id,
       playerDetails.currentTeam.name,
       playerDetails.position,
       playerDetails.nationality,
-      age,
+      age
     );
 
-    data.addPlayerToGroup(token, groupId, parsedPlayer);
+    return data.addPlayerToGroup(token, groupId, parsedPlayer);
   }
 
-  /**
-   * Removes a player from a group.
-   *
-   * @param {string} token - The authentication token of the user.
-   * @param {number} groupId - The ID of the group.
-   * @param {number} playerId - The ID of the player to remove.
-   * @throws Will throw an error if any of the parameters are invalid.
-   */
   async function removePlayer(token, groupId, playerId) {
-    if (!utils.isValidString(token)) {
-      errorSheet.BadRequest(`Invalid token ${token}`, "services.removePlayer");
-    }
-    if (!utils.isValidNumber(groupId)) {
-      errorSheet.BadRequest(`Invalid groupId ${groupId}`, "services.removePlayer");
-    }
-    if (!utils.isValidNumber(playerId)) {
-      errorSheet.BadRequest(`Invalid playerId ${playerId}`, "services.removePlayer");
-    }
-    dataAccess.removePlayerFromGroup(token, groupId, playerId);
+    const context = "services.removePlayer";
+    validate(utils.isValidString(token), `Invalid token ${token}`, context);
+    validate(utils.isValidNumber(groupId), `Invalid groupId ${groupId}`, context);
+    validate(utils.isValidNumber(playerId), `Invalid playerId ${playerId}`, context);
+    return data.removePlayerFromGroup(token, groupId, playerId);
   }
 
   return {

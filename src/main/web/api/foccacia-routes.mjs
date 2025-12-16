@@ -9,8 +9,8 @@ export default function webapiFunction(services) {
    * @returns {Promise<void>} - A promise that resolves when the response is sent.
    */
   async function getCompetitions(req, res) {
-    const data = await services.getCompetitions()
-    return res.status(200).json(data)
+    const data = await services.getCompetitions();
+    res.status(200).json(data);
   }
 
   /**
@@ -21,10 +21,8 @@ export default function webapiFunction(services) {
    * @returns {Promise<void>} - A promise that resolves when the response is sent.
    */
   async function getTeams(req, res) {
-    const competitionCode = req.params.competitionCode
-    const year = parseInt(req.query.season)
-    const data = await services.getTeams(competitionCode, year)
-    return res.status(200).json(data)
+    const data = await services.getTeams(req.params.competitionCode, parseInt(req.query.season));
+    res.status(200).json(data);
   }
 
   /**
@@ -35,10 +33,9 @@ export default function webapiFunction(services) {
    * @returns {Promise<void>} - A promise that resolves when the response is sent.
    */
   async function createUser(req, res) {
-    const username = req.body.username;
     const token = crypto.randomUUID();
-    await services.createUser(username, token);
-    return res.status(201).json({ "username": username, "token": token });
+    await services.createUser(req.body.username, token);
+    res.status(201).json({ username: req.body.username, token });
   }
 
   /**
@@ -49,9 +46,8 @@ export default function webapiFunction(services) {
    * @returns {Promise<void>} - A promise that resolves when the response is sent.
    */
   async function deleteUser(req, res) {
-    const token = utils.parseAuthToken(req);
-    await services.deleteUser(token);
-    return res.status(204).end();
+    await services.deleteUser(utils.parseAuthToken(req));
+    res.status(204).end();
   }
 
   /**
@@ -62,8 +58,7 @@ export default function webapiFunction(services) {
    * @returns {Promise<void>} - A promise that resolves when the response is sent.
    */
   async function getAllUsers(req, res) {
-    const data = await services.getAllUsers();
-    return res.status(200).json(data);
+    res.status(200).json(await services.getAllUsers());
   }
 
   /**
@@ -74,31 +69,9 @@ export default function webapiFunction(services) {
    * @returns {Promise<void>} - A promise that resolves when the response is sent.
    */
   async function createGroup(req, res) {
-    const token = utils.parseAuthToken(req);
-    if (!utils.isValidString(token)) {
-      return res.status(400).json({ error: "Invalid token" });
-    }
-
-    const groupName = req.body.name;
-    const description = req.body.description;
-    const competition = req.body.competition;
-    const year = req.body.year;
-
-    if (!utils.isValidString(groupName)) {
-      return res.status(400).json({ error: "Invalid group name" });
-    }
-    if (!utils.isValidString(description)) {
-      return res.status(400).json({ error: "Invalid description" });
-    }
-    if (!utils.isValidString(competition)) {
-      return res.status(400).json({ error: "Invalid competition" });
-    }
-    if (!utils.isValidNumber(year) || year <= 0) {
-      return res.status(400).json({ error: "Invalid year" });
-    }
-
-    await services.createGroup(token, groupName, description, competition, year);
-    return res.status(201).end();
+    const { name, description, competition, year } = req.body;
+    await services.createGroup(utils.parseAuthToken(req), name, description, competition, year);
+    res.status(201).end();
   }
 
   /**
@@ -109,28 +82,8 @@ export default function webapiFunction(services) {
    * @returns {Promise<void>} - A promise that resolves when the response is sent.
    */
   async function editGroup(req, res) {
-    const token = utils.parseAuthToken(req);
-    if (!utils.isValidString(token)) {
-      return res.status(400).json({ error: "Invalid token" });
-    }
-
-    const groupId = parseInt(req.params.groupId);
-    if (!utils.isValidNumber(groupId) || groupId <= 0) {
-      return res.status(400).json({ error: "Invalid group ID" });
-    }
-
-    const groupName = req.body.name;
-    const description = req.body.description;
-
-    if (!utils.isValidString(groupName)) {
-      return res.status(400).json({ error: "Invalid group name" });
-    }
-    if (!utils.isValidString(description)) {
-      return res.status(400).json({ error: "Invalid description" });
-    }
-
-    await services.editGroup(token, groupId, groupName, description);
-    return res.status(200).end();
+    await services.editGroup(utils.parseAuthToken(req), parseInt(req.params.groupId), req.body.name, req.body.description);
+    res.status(200).end();
   }
 
   /**
@@ -141,13 +94,7 @@ export default function webapiFunction(services) {
    * @returns {Promise<void>} - A promise that resolves when the response is sent.
    */
   async function listAllGroups(req, res) {
-    const token = utils.parseAuthToken(req);
-    if (!utils.isValidString(token)) {
-      return res.status(400).json({ error: "Invalid token" });
-    }
-
-    const data = await services.listAllGroups(token);
-    return res.status(200).json(data);
+    res.status(200).json(await services.listAllGroups(utils.parseAuthToken(req)));
   }
 
   /**
@@ -158,18 +105,8 @@ export default function webapiFunction(services) {
    * @returns {Promise<void>} - A promise that resolves when the response is sent.
    */
   async function deleteGroup(req, res) {
-    const token = utils.parseAuthToken(req);
-    if (!utils.isValidString(token)) {
-      return res.status(400).json({ error: "Invalid token" });
-    }
-
-    const groupId = parseInt(req.params.groupId);
-    if (!utils.isValidNumber(groupId) || groupId <= 0) {
-      return res.status(400).json({ error: "Invalid group ID" });
-    }
-
-    await services.deleteGroup(token, groupId);
-    return res.status(204).end();
+    await services.deleteGroup(utils.parseAuthToken(req), parseInt(req.params.groupId));
+    res.status(204).end();
   }
 
   /**
@@ -180,18 +117,7 @@ export default function webapiFunction(services) {
    * @returns {Promise<void>} - A promise that resolves when the response is sent.
    */
   async function getGroupDetails(req, res) {
-    const token = utils.parseAuthToken(req);
-    if (!utils.isValidString(token)) {
-      return res.status(400).json({ error: "Invalid token" });
-    }
-
-    const groupId = parseInt(req.params.groupId);
-    if (!utils.isValidNumber(groupId) || groupId <= 0) {
-      return res.status(400).json({ error: "Invalid group ID" });
-    }
-
-    const data = await services.getGroupDetails(token, groupId);
-    return res.status(200).json(data);
+    res.status(200).json(await services.getGroupDetails(utils.parseAuthToken(req), parseInt(req.params.groupId)));
   }
 
   /**
@@ -202,24 +128,8 @@ export default function webapiFunction(services) {
    * @returns {Promise<void>} - A promise that resolves when the response is sent.
    */
   async function addPlayer(req, res) {
-    // Header authorization
-    const token = utils.parseAuthToken(req);
-    if (!utils.isValidString(token)) {
-      return res.status(400).json({ error: "Invalid token" });
-    }
-
-    const groupId = parseInt(req.params.groupId);
-    if (!utils.isValidNumber(groupId) || groupId <= 0) {
-      return res.status(400).json({ error: "Invalid group ID" });
-    }
-
-    const playerId = parseInt(req.params.playerId);
-    if (!utils.isValidNumber(playerId) || playerId <= 0) {
-      return res.status(400).json({ error: "Invalid player ID" });
-    }
-
-    await services.addPlayer(token, groupId, playerId);
-    return res.status(200).end();
+    await services.addPlayer(utils.parseAuthToken(req), parseInt(req.params.groupId), parseInt(req.params.playerId));
+    res.status(200).end();
   }
 
   /**
@@ -230,34 +140,16 @@ export default function webapiFunction(services) {
    * @returns {Promise<void>} - A promise that resolves when the response is sent.
    */
   async function removePlayer(req, res) {
-    const token = utils.parseAuthToken(req);
-    if (!utils.isValidString(token)) {
-      return res.status(400).json({ error: "Invalid token" });
-    }
-
-    const groupId = parseInt(req.params.groupId);
-    if (!utils.isValidNumber(groupId) || groupId <= 0) {
-      return res.status(400).json({ error: "Invalid group ID" });
-    }
-
-    const playerId = parseInt(req.params.playerId);
-    if (!utils.isValidNumber(playerId) || playerId <= 0) {
-      return res.status(400).json({ error: "Invalid player ID" });
-    }
-
-    await services.removePlayer(token, groupId, playerId);
-    return res.status(200).end();
+    await services.removePlayer(utils.parseAuthToken(req), parseInt(req.params.groupId), parseInt(req.params.playerId));
+    res.status(200).end();
   }
 
   /**
    * Authenticates a user based on their token.
-   *
    * @param {string} token - The user's authentication token.
    * @returns {Promise<boolean>} - A promise that resolves to true if the user is authenticated, false otherwise.
    */
-  async function authUser(token) {
-    return services.authUser(token);
-  }
+  const authUser = (token) => services.authUser(token);
 
   return {
     getCompetitions,

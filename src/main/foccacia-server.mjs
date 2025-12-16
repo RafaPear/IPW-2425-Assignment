@@ -1,112 +1,169 @@
-/**
- * Initializes and configures the Express application..
- * @module foccacia-server
- */
-
-/**
- * Imports required modules and initializes the Express application.
- * Configures middleware, routes, and logging.
- */
 import express from "express";
 import dotenv from "dotenv";
 
-// Project Imports
 import webapiFunction from "./web/api/foccacia-routes.mjs";
 import servicesFunction from "./Services/foccacia-logic.mjs";
 import serverUtilsFunction from "./foccacia-server-utils.mjs";
-import data from "./Data/foccacia-mem-data.mjs"
+import memData from "./Data/foccacia-mem-data.mjs"
+import dbData from "./Data/foccacia-db-data.mjs"
 import error from "./error/foccacia-error.mjs";
 import utils from "./utils/foccacia-utils.mjs";
 
-const services = servicesFunction(data)
-const webApi = webapiFunction(services)
-
-const {
-  initConfigureApp,
-  adminAuthMiddleware,
-  userAuthMiddleware,
-  activateLoggingToFile,
-} = serverUtilsFunction(webApi);
-
 dotenv.config({ quiet: true });
 
+const DATA_SHEME = process.env.DATA;
+
+// Global error handlers
+const logError = (err, context) => {
+  const details = err instanceof Error ? `${err.name}: ${err.message}` : JSON.stringify(err);
+  utils.logError(`${context}: ${details}`, context);
+  if (err?.stack) utils.logError(`Stack: ${err.stack}`, context);
+};
+
+process.on('unhandledRejection', (reason) => logError(reason, 'unhandledRejection'));
+process.on('uncaughtException', (err, origin) => {
+  utils.logCritical(`Uncaught Exception: ${err.message}`, 'uncaughtException');
+  utils.logCritical(`Origin: ${origin}`, 'uncaughtException');
+  if (err.stack) utils.logCritical(`Stack: ${err.stack}`, 'uncaughtException');
+});
+process.on('exit', (code) => console.log(`\n[EXIT] Process exiting with code: ${code}`));
+process.on('beforeExit', (code) => console.log(`\n[BEFORE EXIT] Process about to exit with code: ${code}`));
+
+// Elasticsearch index mappings
+const INDEX_MAPPINGS = {
+  users: {
+    username: { type: 'keyword' },
+    token: { type: 'keyword' },
+    groupAmount: { type: 'integer' }
+  },
+  groups: {
+    token: { type: 'keyword' },
+    id: { type: 'integer' },
+    name: { type: 'text' },
+    description: { type: 'text' },
+    competition: { type: 'keyword' },
+    year: { type: 'integer' },
+    players: { type: 'object', enabled: false }
+  }
+};
+
+// Get data source based on configuration
+async function getData(scheme) {
+  if (scheme !== "db") {
+    if (scheme === "mem") utils.logInfo("Using in-memory storage", "getData");
+    else utils.logWarning("Undefined data type in '.env'. Falling back to memData");
+    return memData;
+  }
+
+  try {
+    if (!process.env.DB_HOST) throw new Error("DB_HOST not defined");
+    
+    const healthResponse = await fetch(`${process.env.DB_HOST}/_cluster/health`, {
+      headers: { 'Content-Type': 'application/json' }
+    });
+    
+    if (!healthResponse.ok) {
+      throw new Error(`Health check failed with status ${healthResponse.status}`);
+    }
+
+    const healthData = await healthResponse.json();
+    utils.logInfo(`Database connected - Status: ${healthData.status}`, "getData");
+    
+    await initializeElasticsearchIndices(process.env.DB_HOST);
+    utils.logInfo("Elasticsearch indices initialized", "getData");
+    return dbData;
+  } catch (err) {
+    utils.logWarning(`Database error: ${err.message}. Falling back to memData`);
+    return memData;
+  }
+}
+
+// Initialize Elasticsearch indices
+async function initializeElasticsearchIndices(dbHost) {
+  for (const [index, properties] of Object.entries(INDEX_MAPPINGS)) {
+    const checkResponse = await fetch(`${dbHost}/${index}`, {
+      method: 'HEAD',
+      headers: { 'Content-Type': 'application/json' }
+    });
+    
+    if (checkResponse.status === 404) {
+      const createResponse = await fetch(`${dbHost}/${index}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mappings: { properties } })
+      });
+      
+      if (!createResponse.ok) {
+        throw new Error(`Failed to create index ${index}: ${await createResponse.text()}`);
+      }
+      utils.logInfo(`Created index: ${index}`, "initElasticsearch");
+    } else if (checkResponse.ok) {
+      utils.logInfo(`Index exists: ${index}`, "initElasticsearch");
+    } else {
+      throw new Error(`Unexpected status ${checkResponse.status} for index ${index}`);
+    }
+  }
+}
+
+// Initialize data layer and services
+const data = await getData(DATA_SHEME);
+const services = servicesFunction(data);
+const webApi = webapiFunction(services);
+const { initConfigureApp, adminAuthMiddleware, userAuthMiddleware, activateLoggingToFile } = serverUtilsFunction(webApi);
+
+// Initialize Express app
 const app = express();
 app.use(express.json());
-
-//Configures the application with initial settings and logging.
 initConfigureApp(app);
-// Only put year, month, day, hour and minute
-const date = new Date()
-  .toISOString()
-  .slice(0, 16)
-  .replace("T", "_")
-  .replace(/:/g, "-");
-activateLoggingToFile(`./logs/foccacia-${date}.log`);
 
-// -------------------------- Information Routes --------------------------
+// Setup logging
+const timestamp = new Date().toISOString().slice(0, 16).replace('T', '_').replace(/:/g, '-');
+activateLoggingToFile(`./logs/foccacia-${timestamp}.log`);
 
-//Retrieves a list of competitions.
+// Routes - Information
 app.get("/competitions", error.wrap(webApi.getCompetitions));
-
-//Retrieves teams for a specific competition.
 app.get("/competitions/:competitionCode/teams", error.wrap(webApi.getTeams));
 
-// ----------------------------- User Routes -----------------------------
-
-//Creates a new user.
+// Routes - Users
 app.post("/users", error.wrap(webApi.createUser));
-
-//Retrieves all users (admin only).
 app.get("/users", adminAuthMiddleware, error.wrap(webApi.getAllUsers));
-
-//Deletes a user based on their authentication token.
 app.delete("/users", userAuthMiddleware, error.wrap(webApi.deleteUser));
 
-// --------------------------- Group Routes ---------------------------
-
-//Creates a new group for a user.
+// Routes - Groups
 app.post("/groups", userAuthMiddleware, error.wrap(webApi.createGroup));
-
-//Edits the details of an existing group.
-app.put("/groups/:groupId", userAuthMiddleware, error.wrap(webApi.editGroup));
-
-//Retrieves the details of a specific group.
-app.get(
-  "/groups/:groupId",
-  userAuthMiddleware,
-  error.wrap(webApi.getGroupDetails)
-);
-
-//Lists all groups associated with a user.
 app.get("/groups", userAuthMiddleware, error.wrap(webApi.listAllGroups));
+app.get("/groups/:groupId", userAuthMiddleware, error.wrap(webApi.getGroupDetails));
+app.put("/groups/:groupId", userAuthMiddleware, error.wrap(webApi.editGroup));
+app.delete("/groups/:groupId", userAuthMiddleware, error.wrap(webApi.deleteGroup));
 
-//Deletes a group based on its ID.
-app.delete(
-  "/groups/:groupId",
-  userAuthMiddleware,
-  error.wrap(webApi.deleteGroup)
-);
+// Routes - Players
+app.post("/groups/:groupId/:playerId", userAuthMiddleware, error.wrap(webApi.addPlayer));
+app.delete("/groups/:groupId/:playerId", userAuthMiddleware, error.wrap(webApi.removePlayer));
 
-// --------------------------- Player Routes ---------------------------
-
-//Adds a player to a group.
-app.post(
-  "/groups/:groupId/:playerId",
-  userAuthMiddleware,
-  error.wrap(webApi.addPlayer)
-);
-
-//Removes a player from a group.
-app.delete(
-  "/groups/:groupId/:playerId",
-  userAuthMiddleware,
-  error.wrap(webApi.removePlayer)
-);
-
-// Server Start
+// Start server
 const PORT = process.env.PORT;
-
-//Starts the server and listens on the specified port.
-app.listen(PORT, () => {
-  utils.logInfo(`::RUNNING:: on port ${PORT}`, "foccacia-server");
+const server = app.listen(PORT, () => {
+  utils.logInfo(`Server running on port ${PORT} (PID: ${process.pid})`, "foccacia-server");
+  utils.logInfo(`Storage: ${DATA_SHEME || 'mem (default)'}`, "foccacia-server");
 });
+
+// Server error handler
+server.on('error', (err) => {
+  utils.logCritical(`Server error: ${err.message}`, "foccacia-server");
+  if (err.code === 'EADDRINUSE') {
+    utils.logCritical(`Port ${PORT} already in use`, "foccacia-server");
+    process.exit(1);
+  }
+});
+
+// Graceful shutdown
+const shutdown = (signal) => {
+  utils.logInfo(`${signal} received: closing HTTP server`, "foccacia-server");
+  server.close(() => {
+    utils.logInfo('HTTP server closed', "foccacia-server");
+    process.exit(0);
+  });
+};
+
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));
