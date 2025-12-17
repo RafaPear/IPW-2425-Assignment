@@ -13,19 +13,6 @@ dotenv.config({ quiet: true });
 
 const DATA_SHEME = process.env.DATA;
 
-// Global error handlers
-const logError = (err, context) => {
-  const details = err instanceof Error ? `${err.name}: ${err.message}` : JSON.stringify(err);
-  utils.logError(`${context}: ${details}`, context);
-  if (err?.stack) utils.logError(`Stack: ${err.stack}`, context);
-};
-
-process.on('unhandledRejection', (reason) => logError(reason, 'unhandledRejection'));
-process.on('uncaughtException', (err, origin) => {
-  utils.logCritical(`Uncaught Exception: ${err.message}`, 'uncaughtException');
-  utils.logCritical(`Origin: ${origin}`, 'uncaughtException');
-  if (err.stack) utils.logCritical(`Stack: ${err.stack}`, 'uncaughtException');
-});
 process.on('exit', (code) => console.log(`\n[EXIT] Process exiting with code: ${code}`));
 process.on('beforeExit', (code) => console.log(`\n[BEFORE EXIT] Process about to exit with code: ${code}`));
 
@@ -57,18 +44,18 @@ async function getData(scheme) {
 
   try {
     if (!process.env.DB_HOST) throw new Error("DB_HOST not defined");
-    
+
     const healthResponse = await fetch(`${process.env.DB_HOST}/_cluster/health`, {
       headers: { 'Content-Type': 'application/json' }
     });
-    
+
     if (!healthResponse.ok) {
       throw new Error(`Health check failed with status ${healthResponse.status}`);
     }
 
     const healthData = await healthResponse.json();
     utils.logInfo(`Database connected - Status: ${healthData.status}`, "getData");
-    
+
     await initializeElasticsearchIndices(process.env.DB_HOST);
     utils.logInfo("Elasticsearch indices initialized", "getData");
     return dbData;
@@ -85,14 +72,14 @@ async function initializeElasticsearchIndices(dbHost) {
       method: 'HEAD',
       headers: { 'Content-Type': 'application/json' }
     });
-    
+
     if (checkResponse.status === 404) {
       const createResponse = await fetch(`${dbHost}/${index}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ mappings: { properties } })
       });
-      
+
       if (!createResponse.ok) {
         throw new Error(`Failed to create index ${index}: ${await createResponse.text()}`);
       }
@@ -107,7 +94,7 @@ async function initializeElasticsearchIndices(dbHost) {
 
 // Initialize data layer and services
 const data = await getData(DATA_SHEME);
-const services = servicesFunction(data);
+const services = await servicesFunction(data);
 const webApi = webapiFunction(services);
 const { initConfigureApp, adminAuthMiddleware, userAuthMiddleware, activateLoggingToFile } = serverUtilsFunction(webApi);
 
@@ -143,8 +130,10 @@ app.delete("/groups/:groupId/:playerId", userAuthMiddleware, error.wrap(webApi.r
 // Start server
 const PORT = process.env.PORT;
 const server = app.listen(PORT, () => {
-  utils.logInfo(`Server running on port ${PORT} (PID: ${process.pid})`, "foccacia-server");
+  utils.logInfo(`::STARTED::`)
+  utils.logInfo(`Server running on port ${PORT}`, "foccacia-server");
   utils.logInfo(`Storage: ${DATA_SHEME || 'mem (default)'}`, "foccacia-server");
+  utils.logInfo(`::LISTENING::`)
 });
 
 // Server error handler

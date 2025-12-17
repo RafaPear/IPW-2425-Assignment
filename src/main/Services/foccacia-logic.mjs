@@ -4,12 +4,12 @@ import utils from "../utils/foccacia-utils.mjs";
 
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN;
 
-export default function servicesFunction(data) {
+export default async function servicesFunction(data) {
 
   // Initialize admin user
   if (utils.isValidString(ADMIN_TOKEN)) {
     try {
-      data.createUser("admin", ADMIN_TOKEN);
+      await data.createUser("admin", ADMIN_TOKEN)
       utils.logInfo("Admin user created successfully", "servicesFunction");
     } catch (err) {
       if (err.code === 409) utils.logInfo("Admin user already exists", "servicesFunction");
@@ -113,7 +113,7 @@ export default function servicesFunction(data) {
     const age = playerDetails.dateOfBirth
       ? new Date(Date.now() - new Date(playerDetails.dateOfBirth)).getUTCFullYear() - 1970
       : null;
-    
+
     if (age === null) errorSheet.InternalServerError(`Invalid player data`, context);
 
     const parsedPlayer = data.playerObjectBuilder(
