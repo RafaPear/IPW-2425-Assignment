@@ -126,16 +126,27 @@ activateLoggingToFile(`./logs/foccacia-${timestamp}.log`);
 const viewsPath = path.join(process.cwd(), 'src', 'main', 'web', 'ui', 'views');
 app.set('views', viewsPath);
 app.set('view engine', 'hbs');
+app.use(express.static("public"))
 
 // WebUI
+// Home
 app.get("/", error.wrap(webUi.home))
+
+// Log In
+app.get("/login", error.wrap(webUi.logIn))
+
+// Competitions
 app.get("/competitions", error.wrap(webUi.getCompetitions))
-app.get("/competitions/:competitionCode/teams", error.wrap(webUi.competitionsList));
-//app.get("/tasks/:taskId", webuiFunction.getTaskById)
+app.get("/competitions/:competitionCode/teams", error.wrap(webUi.getTeams));
+
+// Groups
+app.get("/groups", userAuthMiddleware, error.wrap(webUi.listAllGroups))
+app.get("/groups/:groupId", userAuthMiddleware, error.wrap(webUi.listAllGroups))
 //app.post("/tasks", webuiFunction.createTask)
 //app.post("/tasks/:id/delete", webuiFunction.deleteTask)
 //app.get("/createTask", webuiFunction.createTaskView)
 //app.get("/tasks/:taskId/update", webuiFunction.updateTaskView)
+
 
 // WebAPI
 // Routes - Information

@@ -38,7 +38,7 @@ describe('Foccacia Integration Tests', () => {
       await webApi.createUser(req, res);
       expect(res.statusCode).to.equal(201);
       expect(res.jsonData.username).to.equal('testuser');
-      
+
       const token = res.jsonData.token;
 
       // Verify user exists
@@ -78,32 +78,32 @@ describe('Foccacia Integration Tests', () => {
 
       // Create group
       await services.createGroup('token123', 'My Team', 'Best team', 'PL', 2025);
-      
+
       const groups = await services.listAllGroups('token123');
       expect(groups).to.have.length(1);
       const groupId = groups[0].id;
 
       // Add player to group
       await services.addPlayer('token123', groupId, 3189);
-      
+
       let groupDetails = await services.getGroupDetails('token123', groupId);
       expect(groupDetails.players).to.have.length(1);
 
       // Edit group
       await services.editGroup('token123', groupId, 'Updated Team', 'Updated description');
-      
+
       groupDetails = await services.getGroupDetails('token123', groupId);
       expect(groupDetails.name).to.equal('Updated Team');
 
       // Remove player
       await services.removePlayer('token123', groupId, 3189);
-      
+
       groupDetails = await services.getGroupDetails('token123', groupId);
       expect(groupDetails.players).to.have.length(0);
 
       // Delete group
       await services.deleteGroup('token123', groupId);
-      
+
       const groupsAfter = await services.listAllGroups('token123');
       expect(groupsAfter).to.have.length(0);
     });
@@ -131,7 +131,7 @@ describe('Foccacia Integration Tests', () => {
       memData.createUser('hacker', 'hacker-token');
 
       await services.createGroup('owner-token', 'Private Group', 'desc', 'PL', 2025);
-      
+
       const ownerGroups = await services.listAllGroups('owner-token');
       const groupId = ownerGroups[0].id;
 
@@ -155,7 +155,7 @@ describe('Foccacia Integration Tests', () => {
 
       memData.createUser('user', 'token');
       await services.createGroup('token', 'Team', 'desc', 'PL', 2025);
-      
+
       const groups = await services.listAllGroups('token');
       const groupId = groups[0].id;
 
@@ -171,7 +171,7 @@ describe('Foccacia Integration Tests', () => {
       const player12 = memData.playerObjectBuilder(
         12, 'Player12', 100, 'Team', 'Forward', 'PT', 25
       );
-      
+
       try {
         memData.addPlayerToGroup('token', groupId, player12);
         expect.fail('Should not allow more than 11 players');
@@ -190,7 +190,7 @@ describe('Foccacia Integration Tests', () => {
       });
 
       const competitions = await services.getCompetitions();
-      
+
       expect(competitions).to.be.an('array');
       expect(competitions.length).to.be.greaterThan(0);
       expect(competitions[0]).to.have.property('code');
@@ -205,7 +205,7 @@ describe('Foccacia Integration Tests', () => {
       });
 
       const teams = await services.getTeams('PL', 2025);
-      
+
       expect(teams).to.be.an('array');
       expect(teams.length).to.be.greaterThan(0);
       expect(teams[0]).to.have.property('name');

@@ -1,0 +1,19 @@
+<h1 style="font-size: 100px;">The following teams are available:</h1>
+<table>
+    <thead>
+        <tr>
+            <td>Name</td>
+            <td>Country</td>
+            <td>Players</td>
+        </tr>
+    </thead>
+    <tbody>
+        {{#each teams}}
+            <tr>
+                <td>{{this.name}}</td>
+                <td>{{this.country}}</td>
+                <td>{{this.players}}</td>
+            </tr>
+        {{/each}}
+    </tbody>
+</table>
