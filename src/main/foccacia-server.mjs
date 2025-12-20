@@ -13,7 +13,7 @@ import utils from "./utils/foccacia-utils.mjs";
 
 dotenv.config({ quiet: true });
 
-const DATA_SHEME = process.env.DATA;
+let DATA_SHEME = process.env.DATA;
 
 process.on('exit', (code) => console.log(`\n[EXIT] Process exiting with code: ${code}`));
 process.on('beforeExit', (code) => console.log(`\n[BEFORE EXIT] Process about to exit with code: ${code}`));
@@ -49,14 +49,17 @@ async function getData(scheme) {
 
     if (!DB_HOST) throw new Error("DB_HOST not defined");
 
-    if (DB_HOST.endsWith('/')) throw new Error("DB_HOST should not end with a '/'");
-
     const healthResponse = await fetch(`${DB_HOST}/_cluster/health`, {
       headers: { 'Content-Type': 'application/json' }
     });
 
     if (!healthResponse.ok) {
-      throw new Error(`Health check failed with status ${healthResponse.status}`);
+      const body = await healthResponse.json();
+      const message = body?.error ?? 'Unknown Elasticsearch error';
+
+      throw new Error(
+        `Health check failed (${healthResponse.status}): \n ${message}`
+      );
     }
 
     const healthData = await healthResponse.json();
@@ -66,7 +69,8 @@ async function getData(scheme) {
     utils.logInfo("Elasticsearch indices initialized", "getData");
     return dbData;
   } catch (err) {
-    utils.logWarning(`Database error: ${err.message}. Falling back to memData`);
+    utils.logWarning(`Database error: ${err.message}. \n Falling back to memData`);
+    DATA_SHEME = "mem";
     return memData;
   }
 }
@@ -136,8 +140,8 @@ app.get("/competitions", error.wrap(webUi.getCompetitions))
 app.get("/competitions/:competitionCode/teams", error.wrap(webUi.getTeams));
 
 // Groups
-app.get("/groups", error.wrap(webUi.listAllGroups))
-app.get("/groups/:groupId", error.wrap(webUi.listAllGroups))
+app.get("/groups", userAuthMiddleware, error.wrap(webUi.listAllGroups))
+app.get("/groups/:groupId", userAuthMiddleware, error.wrap(webUi.listAllGroups))
 //app.post("/tasks", webuiFunction.createTask)
 //app.post("/tasks/:id/delete", webuiFunction.deleteTask)
 //app.get("/createTask", webuiFunction.createTaskView)
@@ -170,7 +174,7 @@ const PORT = process.env.PORT;
 const server = app.listen(PORT, () => {
   utils.logInfo(`::STARTED::`)
   utils.logInfo(`Server running on port ${PORT}`, "foccacia-server");
-  utils.logInfo(`Storage: ${DATA_SHEME || 'mem (default)'}`, "foccacia-server");
+  utils.logInfo(`Storage: ${DATA_SHEME}`, "foccacia-server");
   utils.logInfo(`::LISTENING::`)
 });
 

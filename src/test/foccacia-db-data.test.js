@@ -40,6 +40,38 @@ describe('Foccacia DB Data Layer', () => {
       expect(fetchStub.calledTwice).to.be.true;
     });
 
+    it('should not create duplicate user', async () => {
+      fetchStub.resolves({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          hits: {
+            total: { value: 1 },
+            hits: [{
+              _id: 'user123',
+              _source: { username: 'testuser', token: 'token123', groupAmount: 0 }
+            }]
+          }
+        })
+      });
+
+      try {
+        await dbData.createUser('testuser', 'token123');
+        expect.fail('Should throw error');
+      } catch (err) {
+        expect(err).to.exist;
+      }
+    });
+
+    it('should not create user with invalid data', async () => {
+      try {
+        await dbData.createUser('', '');
+        expect.fail('Should throw error');
+      } catch (err) {
+        expect(err).to.exist;
+      }
+    });
+
     it('should handle database errors during user creation', async () => {
       fetchStub.rejects(new Error('Database connection failed'));
 
@@ -75,6 +107,36 @@ describe('Foccacia DB Data Layer', () => {
       await dbData.deleteUser('token123');
 
       expect(fetchStub.calledTwice).to.be.true;
+    });
+
+    it('should not delete non-existent user', async () => {
+      fetchStub.resolves({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          hits: {
+            total: { value: 0 },
+            hits: []
+          }
+        })
+      });
+
+      try {
+        await dbData.deleteUser('nonexistent-token');
+        expect.fail('Should throw error');
+      }
+      catch (err) {
+        expect(err).to.exist;
+      }
+    });
+
+    it('should not delete user with invalid token', async () => {
+      try {
+        await dbData.deleteUser('');
+        expect.fail('Should throw error');
+      } catch (err) {
+        expect(err).to.exist;
+      }
     });
 
     it('should get all users from database', async () => {
@@ -133,7 +195,6 @@ describe('Foccacia DB Data Layer', () => {
           }
         })
       });
-
       // Second call: Update user with new group count
       fetchStub.onSecondCall().resolves({
         ok: true,
@@ -163,6 +224,36 @@ describe('Foccacia DB Data Layer', () => {
       await dbData.createGroup('token123', 'Test Group', 'Description', 'PL', 2025);
 
       expect(fetchStub.called).to.be.true;
+    });
+
+    it('should not create group with invalid data', async () => {
+      try {
+        await dbData.createGroup('', '', '', '', 0);
+        expect.fail('Should throw error');
+      } catch (err) {
+        expect(err).to.exist;
+      }
+    });
+
+    it('should not create group if user not found', async () => {
+      // First call: Find user to update group count
+      fetchStub.resolves({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          hits: {
+            total: { value: 0 },
+            hits: []
+          }
+        })
+      });
+
+      try {
+        await dbData.createGroup('invalid-token', 'Test Group', 'Description', 'PL', 2025);
+        expect.fail('Should throw error');
+      } catch (err) {
+        expect(err).to.exist;
+      }
     });
 
     it('should list all groups for a user', async () => {
@@ -275,138 +366,255 @@ describe('Foccacia DB Data Layer', () => {
 
       expect(fetchStub.called).to.be.true;
     });
-  });
 
-  describe('Player Operations', () => {
-    it('should add player to group in database', async () => {
-      const player = {
-        id: 1,
-        name: 'Test Player',
-        teamId: 100,
-        teamName: 'Test Team',
-        position: 'Forward',
-        nationality: 'PT',
-        age: 25
-      };
-
-      fetchStub.onFirstCall().resolves({
+    it('should not delete non-existent group', async () => {
+      // First call: Find group
+      fetchStub.resolves({
         ok: true,
         status: 200,
         json: async () => ({
           hits: {
-            total: { value: 1 },
-            hits: [{
-              _id: 'group123',
-              _source: {
-                token: 'token123',
-                id: 1,
-                name: 'Group',
-                players: []
-              }
-            }]
+            total: { value: 0 },
+            hits: []
           }
         })
       });
 
-      fetchStub.onSecondCall().resolves({
-        ok: true,
-        status: 200,
-        json: async () => ({ result: 'updated' })
-      });
-
-      await dbData.addPlayerToGroup('token123', 1, player);
-
-      expect(fetchStub.calledTwice).to.be.true;
-    });
-
-    it('should remove player from group in database', async () => {
-      fetchStub.onFirstCall().resolves({
-        ok: true,
-        status: 200,
-        json: async () => ({
-          hits: {
-            total: { value: 1 },
-            hits: [{
-              _id: 'group123',
-              _source: {
-                token: 'token123',
-                id: 1,
-                players: [{ id: 1, name: 'Player' }]
-              }
-            }]
-          }
-        })
-      });
-
-      fetchStub.onSecondCall().resolves({
-        ok: true,
-        status: 200,
-        json: async () => ({ result: 'updated' })
-      });
-
-      await dbData.removePlayerFromGroup('token123', 1, 1);
-
-      expect(fetchStub.calledTwice).to.be.true;
-    });
-  });
-
-  describe('Database Connection Handling', () => {
-    it('should handle connection timeouts', async () => {
-      fetchStub.rejects({ name: 'AbortError', message: 'The operation was aborted' });
-
       try {
-        await dbData.getAllUsers();
+        await dbData.deleteGroup('token123', 999);
         expect.fail('Should throw error');
       } catch (err) {
         expect(err).to.exist;
       }
     });
 
-    it('should handle invalid responses', async () => {
-      fetchStub.resolves({
-        ok: false,
-        status: 500,
-        json: async () => ({ error: 'Internal server error' })
+    describe('Player Operations', () => {
+      it('should add player to group in database', async () => {
+        const player = {
+          id: 1,
+          name: 'Test Player',
+          teamId: 100,
+          teamName: 'Test Team',
+          position: 'Forward',
+          nationality: 'PT',
+          age: 25
+        };
+
+        fetchStub.onFirstCall().resolves({
+          ok: true,
+          status: 200,
+          json: async () => ({
+            hits: {
+              total: { value: 1 },
+              hits: [{
+                _id: 'group123',
+                _source: {
+                  token: 'token123',
+                  id: 1,
+                  name: 'Group',
+                  players: []
+                }
+              }]
+            }
+          })
+        });
+
+        fetchStub.onSecondCall().resolves({
+          ok: true,
+          status: 200,
+          json: async () => ({ result: 'updated' })
+        });
+
+        await dbData.addPlayerToGroup('token123', 1, player);
+
+        expect(fetchStub.calledTwice).to.be.true;
       });
 
-      try {
-        await dbData.getAllUsers();
-        expect.fail('Should throw error');
-      } catch (err) {
-        expect(err).to.exist;
-      }
-    });
+      it('should not add duplicate player to group', async () => {
+        const player = {
+          id: 1,
+          name: 'Test Player',
+          teamId: 100,
+          teamName: 'Test Team',
+          position: 'Forward',
+          nationality: 'PT',
+          age: 25
+        };
 
-    it('should handle malformed JSON responses', async () => {
-      fetchStub.resolves({
-        ok: true,
-        status: 200,
-        json: async () => { throw new Error('Invalid JSON'); }
+        fetchStub.resolves({
+          ok: true,
+          status: 200,
+          json: async () => ({
+            hits: {
+              total: { value: 1 },
+              hits: [{
+                _id: 'group123',
+                _source: {
+                  token: 'token123',
+                  id: 1,
+                  name: 'Group',
+                  players: [player]
+                }
+              }]
+            }
+          })
+        });
+
+        try {
+          await dbData.addPlayerToGroup('token123', 1, player);
+          expect.fail('Should throw error');
+        } catch (err) {
+          expect(err).to.exist;
+        }
       });
 
-      try {
-        await dbData.getAllUsers();
-        expect.fail('Should throw error');
-      } catch (err) {
-        expect(err).to.exist;
-      }
+      it('should not add invalid player to group', async () => {
+        const invalidPlayer = {
+          id: null,
+          name: '',
+          teamId: 100,
+          teamName: 'Test Team',
+          position: 'Forward',
+          nationality: 'PT',
+          age: 25
+        };
+
+        try {
+          await dbData.addPlayerToGroup('token123', 1, invalidPlayer);
+          expect.fail('Should throw error');
+        } catch (err) {
+          expect(err).to.exist;
+        }
+      });
+
+      it('should not add player to non-existent group', async () => {
+        const player = {
+          id: 1,
+          name: 'Test Player',
+          teamId: 100,
+          teamName: 'Test Team',
+          position: 'Forward',
+          nationality: 'PT',
+          age: 25
+        };
+
+        fetchStub.resolves({
+          ok: true,
+          status: 200,
+          json: async () => ({
+            hits: {
+              total: { value: 0 },
+              hits: []
+            }
+          })
+        });
+
+        try {
+          await dbData.addPlayerToGroup('token123', 999, player);
+          expect.fail('Should throw error');
+        } catch (err) {
+          expect(err).to.exist;
+        }
+      });
+
+      it('should not add player with invalid data', async () => {
+        try {
+          await dbData.addPlayerToGroup('', 1, null);
+          expect.fail('Should throw error');
+        } catch (err) {
+          expect(err).to.exist;
+        }
+      });
+
+      it('should remove player from group in database', async () => {
+        fetchStub.onFirstCall().resolves({
+          ok: true,
+          status: 200,
+          json: async () => ({
+            hits: {
+              total: { value: 1 },
+              hits: [{
+                _id: 'group123',
+                _source: {
+                  token: 'token123',
+                  id: 1,
+                  players: [{ id: 1, name: 'Player' }]
+                }
+              }]
+            }
+          })
+        });
+
+        fetchStub.onSecondCall().resolves({
+          ok: true,
+          status: 200,
+          json: async () => ({ result: 'updated' })
+        });
+
+        await dbData.removePlayerFromGroup('token123', 1, 1);
+
+        expect(fetchStub.calledTwice).to.be.true;
+      });
     });
-  });
 
-  describe('Player Object Builder', () => {
-    it('should build valid player object', () => {
-      const player = dbData.playerObjectBuilder(
-        1, 'Player Name', 100, 'Team Name', 'Forward', 'PT', 25
-      );
+    describe('Database Connection Handling', () => {
+      it('should handle connection timeouts', async () => {
+        fetchStub.rejects({ name: 'AbortError', message: 'The operation was aborted' });
 
-      expect(player).to.deep.equal({
-        id: 1,
-        name: 'Player Name',
-        teamId: 100,
-        teamName: 'Team Name',
-        position: 'Forward',
-        nationality: 'PT',
-        age: 25
+        try {
+          await dbData.getAllUsers();
+          expect.fail('Should throw error');
+        } catch (err) {
+          expect(err).to.exist;
+        }
+      });
+
+      it('should handle invalid responses', async () => {
+        fetchStub.resolves({
+          ok: false,
+          status: 500,
+          json: async () => ({ error: 'Internal server error' })
+        });
+
+        try {
+          await dbData.getAllUsers();
+          expect.fail('Should throw error');
+        } catch (err) {
+          expect(err).to.exist;
+        }
+      });
+
+      it('should handle malformed JSON responses', async () => {
+        fetchStub.resolves({
+          ok: true,
+          status: 200,
+          json: async () => { throw new Error('Invalid JSON'); }
+        });
+
+        try {
+          await dbData.getAllUsers();
+          expect.fail('Should throw error');
+        } catch (err) {
+          expect(err).to.exist;
+        }
+      });
+    });
+
+    describe('Player Object Builder', () => {
+      it('should build valid player object', () => {
+        const player = dbData.playerObjectBuilder(
+          1, 'Player Name', 100, 'Team Name', 'Forward', 'PT', 25
+        );
+
+        expect(player).to.deep.equal({
+          id: 1,
+          name: 'Player Name',
+          teamId: 100,
+          teamName: 'Team Name',
+          position: 'Forward',
+          nationality: 'PT',
+          age: 25
+        });
       });
     });
   });

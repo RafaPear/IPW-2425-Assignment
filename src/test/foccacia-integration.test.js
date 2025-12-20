@@ -10,11 +10,11 @@ describe('Foccacia Integration Tests', () => {
   let webApi;
   let fetchStub;
 
-  beforeEach(() => {
+  beforeEach( async () => {
     testData.users.length = 0;
     testData.groups.length = 0;
-    services = servicesFunction(memData);
-    webApi = webapiFunction(services);
+    services = await servicesFunction(memData);
+    webApi = await webapiFunction(services);
     fetchStub = sinon.stub(global, 'fetch');
   });
 
