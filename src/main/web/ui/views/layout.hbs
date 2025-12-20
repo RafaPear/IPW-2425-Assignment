@@ -4,18 +4,25 @@
         <link href="style.css" rel="stylesheet">
     </head>
     <body>
-        <!-- Navigation Bar present in every page -->
+        <!-- Navigation Bar -->
         <div class="grid-container w-100">
             <div class="text-start">
-                <span class="navbar-brand mb-0 h1 ps-3">FOCCACIA</span>
+                <a href="/" class="btn btn-outline-light btn-sm mx-1">FOCCACIA</a>
             </div>
             <div class="text-center">
-                <a href="/" class="btn btn-outline-light btn-sm mx-1">Home</a>
                 <a href="/competitions" class="btn btn-outline-light btn-sm mx-1">Competitions</a>
+                <!-- TODO: <a href="/competitions" class="btn btn-outline-light btn-sm mx-1">Teams</a> -->
                 <a href="/groups" class="btn btn-outline-light btn-sm mx-1">Groups</a>
             </div>
             <div class="text-end">
-                <a href="./logIn" class="btn btn-outline-light btn-sm mx-1">Log In</a>
+                {{#if user}}
+                    <span class="text-white me-2">Hello, {{user.username}}</span>
+                    <form action="/logout" method="POST">
+                        <button type="submit" class="btn btn-outline-light btn-sm mx-1">Log Out</button>
+                    </form>
+                {{else}}
+                    <a href="/logIn" class="btn btn-outline-light btn-sm mx-1">Log In</a>
+                {{/if}}
             </div>
         </div>
         

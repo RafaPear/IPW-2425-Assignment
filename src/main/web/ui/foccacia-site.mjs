@@ -1,13 +1,35 @@
 import utils from "../../utils/foccacia-utils.mjs";
 
 export default function webuiFunction(services) {
-  function home(req, resp) {
-    resp.render("index")
-  }
 
-  function logIn(req, resp) {
-    resp.render("logIn/logIn")
-  }
+    function home(req, resp) {
+        resp.render("index")
+    }
+
+    function getLogIn(req, resp) {
+        resp.render("logIn/logIn")
+    }
+
+    async function postLogin(req, resp){
+        const username = req.body.username
+        const token = req.body.token
+        await services.authUser(token)
+        resp.render("index")
+    }
+        
+    function postLogout(req, resp){
+        req.logout(()=>resp.redirect('/'))
+    }
+
+    function login(req, user){
+        console.log(user)
+        return new Promise((resolve,reject) => {
+            req.login(user, (error, result) =>{
+                if(error) reject(error)
+                else resolve(result)
+            })
+        })
+    }
 
   async function getCompetitions(req, resp) {
     const competitions = await services.getCompetitions()
@@ -24,15 +46,26 @@ export default function webuiFunction(services) {
     }
 
     return {
+        // Home
         home,
-        logIn,
+
+        // Login
+        getLogIn,
+        //postLogin,
+        //postLogout,
+
+        // Competitions
         getCompetitions,
         getTeams,
-        listAllGroups,
+
+        // Users
         //createUser,
         //deleteUser,
         //getAllUsers,
+
+        // Groups
         //createGroup,
+        listAllGroups,
         //editGroup,
         //deleteGroup,
         //getGroupDetails,

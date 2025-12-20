@@ -134,6 +134,8 @@ app.get("/", error.wrap(webUi.home))
 
 // Log In
 app.get("/login", error.wrap(webUi.logIn))
+app.post("/login", error.wrap(webUi.postLogIn))
+//app.post("/logout", authWebUi.postLogout)
 
 // Competitions
 app.get("/competitions", error.wrap(webUi.getCompetitions))
