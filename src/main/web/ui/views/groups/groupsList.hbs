@@ -1,13 +1,23 @@
 {{#if groups}}
     <tr>
         <th>ID</th>
-        <th>Text</th>
+        <th>Name</th>
         <th></th>
     </tr>
     <table>
+        {{#each}}
         <tr>
-            <td>{{groups.id}}</td>
-            <td>{{groups.name}}</td>
-            <td>Edit Group</td>
+            <td><a href="/groups/{{id}}">{{groups.id}} {{groups.name}}</a></td>
+            <!-- TODO: Delete Button for each group
+            <th>
+                <form method="POST" action="/tasks/{{id}}/delete">
+                    <input type="submit" value="Delete" />
+                </form>
+            </th>
+            -->
         </tr>
+        {{/each}}
     </table>
+{{else}}
+    <h1>No groups available.</h1>
+{{/if}}
