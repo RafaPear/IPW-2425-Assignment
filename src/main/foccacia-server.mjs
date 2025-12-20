@@ -1,4 +1,5 @@
 import express from "express";
+import path from 'path';
 import dotenv from "dotenv";
 
 import webapiFunction from "./web/api/foccacia-routes.mjs";
@@ -97,6 +98,7 @@ async function initializeElasticsearchIndices(dbHost) {
 const data = await getData(DATA_SHEME);
 const services = await servicesFunction(data);
 const webApi = webapiFunction(services);
+const webUi = webuiFunction(services);
 const { initConfigureApp, adminAuthMiddleware, userAuthMiddleware, activateLoggingToFile } = serverUtilsFunction(webApi);
 
 // Initialize Express app
@@ -113,12 +115,14 @@ const timestamp = new Date().toISOString().slice(0, 16).replace('T', '_').replac
 activateLoggingToFile(`./logs/foccacia-${timestamp}.log`);
 
 // HandleBars
+const viewsPath = path.join(process.cwd(), 'src', 'main', 'web', 'ui', 'views');
+app.set('views', viewsPath);
 app.set('view engine', 'hbs');
 
 // WebUI
-app.get("/", webuiFunction.home)
-app.get("/competitions", webapiFunction.competitionsList)
-//app.get("/tasks", webuiFunction.getTasks)
+app.get("/", error.wrap(webUi.home))
+app.get("/competitions", error.wrap(webUi.getCompetitions))
+app.get("/competitions/:competitionCode/teams", error.wrap(webUi.competitionsList));
 //app.get("/tasks/:taskId", webuiFunction.getTaskById)
 //app.post("/tasks", webuiFunction.createTask)
 //app.post("/tasks/:id/delete", webuiFunction.deleteTask)

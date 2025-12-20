@@ -3,13 +3,34 @@ export default function webuiFunction(services) {
         resp.render("home")
     }
 
-    async function competitionsList(req, resp) {
+    function logIn(req, resp) {
+        resp.render("logIn")
+    }
+
+    async function getCompetitions(req, resp) {
         const competitions = await services.getCompetitions()
-        resp.render("competitionsList", { competition: competitions })
+        resp.render("competitions/getCompetitions", { competition: competitions })
+    }
+
+    async function getTeams(req, resp) {
+        const teams = await services.getTeams()
+        resp.render("getTeams", { team: teams })
     }
 
     return {
         home,
-        competitionsList
+        logIn,
+        getCompetitions,
+        getTeams,
+        createUser,
+        deleteUser,
+        getAllUsers,
+        createGroup,
+        editGroup,
+        listAllGroups,
+        deleteGroup,
+        getGroupDetails,
+        addPlayer,
+        removePlayer,
     }
 }
