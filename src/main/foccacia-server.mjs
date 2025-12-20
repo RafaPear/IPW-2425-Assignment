@@ -136,8 +136,8 @@ app.get("/competitions", error.wrap(webUi.getCompetitions))
 app.get("/competitions/:competitionCode/teams", error.wrap(webUi.getTeams));
 
 // Groups
-app.get("/groups", error.wrap(webUi.listAllGroups))
-app.get("/groups/:groupId", error.wrap(webUi.listAllGroups))
+app.get("/groups", userAuthMiddleware, error.wrap(webUi.listAllGroups))
+app.get("/groups/:groupId", userAuthMiddleware, error.wrap(webUi.listAllGroups))
 //app.post("/tasks", webuiFunction.createTask)
 //app.post("/tasks/:id/delete", webuiFunction.deleteTask)
 //app.get("/createTask", webuiFunction.createTaskView)

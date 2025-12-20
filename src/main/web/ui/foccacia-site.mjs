@@ -1,3 +1,5 @@
+import utils from "../../utils/foccacia-utils.mjs";
+
 export default function webuiFunction(services) {
     function home(req, resp) {
         resp.render("index")
@@ -18,7 +20,7 @@ export default function webuiFunction(services) {
     }
 
     async function listAllGroups(req, resp) {
-        const groups = await services.listAllGroups()
+        const groups = await services.listAllGroups(utils.parseAuthToken(req))
     }
 
     return {
@@ -26,12 +28,12 @@ export default function webuiFunction(services) {
         logIn,
         getCompetitions,
         getTeams,
+        listAllGroups,
         //createUser,
         //deleteUser,
         //getAllUsers,
         //createGroup,
         //editGroup,
-        //listAllGroups,
         //deleteGroup,
         //getGroupDetails,
         //addPlayer,
