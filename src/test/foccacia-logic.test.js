@@ -6,7 +6,7 @@ import { __test__ } from "../main/error/foccacia-error.mjs";
 import servicesFunction from "../main/Services/foccacia-logic.mjs";
 import { getMock } from "./utils/readJson.js";
 
-const services = servicesFunction(memData);
+const services = await servicesFunction(memData);
 
 describe("Foccacia logic", () => {
     let fetchStub;
