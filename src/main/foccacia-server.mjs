@@ -45,9 +45,13 @@ async function getData(scheme) {
   }
 
   try {
-    if (!process.env.DB_HOST) throw new Error("DB_HOST not defined");
+    const DB_HOST = process.env.DB_HOST;
 
-    const healthResponse = await fetch(`${process.env.DB_HOST}/_cluster/health`, {
+    if (!DB_HOST) throw new Error("DB_HOST not defined");
+
+    if (DB_HOST.endsWith('/')) throw new Error("DB_HOST should not end with a '/'");
+    
+    const healthResponse = await fetch(`${DB_HOST}/_cluster/health`, {
       headers: { 'Content-Type': 'application/json' }
     });
 
@@ -58,7 +62,7 @@ async function getData(scheme) {
     const healthData = await healthResponse.json();
     utils.logInfo(`Database connected - Status: ${healthData.status}`, "getData");
 
-    await initializeElasticsearchIndices(process.env.DB_HOST);
+    await initializeElasticsearchIndices(DB_HOST);
     utils.logInfo("Elasticsearch indices initialized", "getData");
     return dbData;
   } catch (err) {
