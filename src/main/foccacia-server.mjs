@@ -50,7 +50,7 @@ async function getData(scheme) {
     if (!DB_HOST) throw new Error("DB_HOST not defined");
 
     if (DB_HOST.endsWith('/')) throw new Error("DB_HOST should not end with a '/'");
-    
+
     const healthResponse = await fetch(`${DB_HOST}/_cluster/health`, {
       headers: { 'Content-Type': 'application/json' }
     });
@@ -122,6 +122,7 @@ activateLoggingToFile(`./logs/foccacia-${timestamp}.log`);
 const viewsPath = path.join(process.cwd(), 'src', 'main', 'web', 'ui', 'views');
 app.set('views', viewsPath);
 app.set('view engine', 'hbs');
+app.use(express.static("public"))
 
 // WebUI
 app.get("/", error.wrap(webUi.home))
@@ -132,6 +133,7 @@ app.get("/competitions/:competitionCode/teams", error.wrap(webUi.competitionsLis
 //app.post("/tasks/:id/delete", webuiFunction.deleteTask)
 //app.get("/createTask", webuiFunction.createTaskView)
 //app.get("/tasks/:taskId/update", webuiFunction.updateTaskView)
+
 
 // WebAPI
 // Routes - Information
