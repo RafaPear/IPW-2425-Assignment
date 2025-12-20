@@ -127,13 +127,17 @@ The server application consists of the following modules:
    Create a `.env` file with the following variables:
    ```properties
    # Port where the Express application runs
-   PORT=3000
+   PORT=
    # API key for accessing the football data API
-   FOOTBALL_API_KEY=<your_api_key_here>
+   FOOTBALL_API_KEY=
    # Token for admin authentication
-   ADMIN_TOKEN=<your_admin_token_here>
+   ADMIN_TOKEN=
    # Environment setting (development/production)
-   NODE_ENV=development
+   NODE_ENV=
+   # Data sheme to use (db/mem)
+   DATA=
+   # Data Base host
+   DB_HOST=
    ```
 
 3. **Run Unit Tests**:

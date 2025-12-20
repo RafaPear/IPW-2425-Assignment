@@ -2,6 +2,7 @@ import express from "express";
 import dotenv from "dotenv";
 
 import webapiFunction from "./web/api/foccacia-routes.mjs";
+import webuiFunction from "./web/ui/foccacia-site.mjs";
 import servicesFunction from "./Services/foccacia-logic.mjs";
 import serverUtilsFunction from "./foccacia-server-utils.mjs";
 import memData from "./Data/foccacia-mem-data.mjs"
@@ -103,29 +104,47 @@ const app = express();
 app.use(express.json());
 initConfigureApp(app);
 
+// Passport
+//app.use(passport.initialize())
+//app.use(passport.session())
+
 // Setup logging
 const timestamp = new Date().toISOString().slice(0, 16).replace('T', '_').replace(/:/g, '-');
 activateLoggingToFile(`./logs/foccacia-${timestamp}.log`);
 
+// HandleBars
+app.set('view engine', 'hbs');
+
+// WebUI
+app.get("/", webuiFunction.home)
+app.get("/competitions", webapiFunction.competitionsList)
+//app.get("/tasks", webuiFunction.getTasks)
+//app.get("/tasks/:taskId", webuiFunction.getTaskById)
+//app.post("/tasks", webuiFunction.createTask)
+//app.post("/tasks/:id/delete", webuiFunction.deleteTask)
+//app.get("/createTask", webuiFunction.createTaskView)
+//app.get("/tasks/:taskId/update", webuiFunction.updateTaskView)
+
+// WebAPI
 // Routes - Information
-app.get("/competitions", error.wrap(webApi.getCompetitions));
-app.get("/competitions/:competitionCode/teams", error.wrap(webApi.getTeams));
+app.get("/api/competitions", error.wrap(webApi.getCompetitions));
+app.get("/api/competitions/:competitionCode/teams", error.wrap(webApi.getTeams));
 
 // Routes - Users
-app.post("/users", error.wrap(webApi.createUser));
-app.get("/users", adminAuthMiddleware, error.wrap(webApi.getAllUsers));
-app.delete("/users", userAuthMiddleware, error.wrap(webApi.deleteUser));
+app.post("/api/users", error.wrap(webApi.createUser));
+app.get("/api/users", adminAuthMiddleware, error.wrap(webApi.getAllUsers));
+app.delete("/api/users", userAuthMiddleware, error.wrap(webApi.deleteUser));
 
 // Routes - Groups
-app.post("/groups", userAuthMiddleware, error.wrap(webApi.createGroup));
-app.get("/groups", userAuthMiddleware, error.wrap(webApi.listAllGroups));
-app.get("/groups/:groupId", userAuthMiddleware, error.wrap(webApi.getGroupDetails));
-app.put("/groups/:groupId", userAuthMiddleware, error.wrap(webApi.editGroup));
-app.delete("/groups/:groupId", userAuthMiddleware, error.wrap(webApi.deleteGroup));
+app.post("/api/groups", userAuthMiddleware, error.wrap(webApi.createGroup));
+app.get("/api/groups", userAuthMiddleware, error.wrap(webApi.listAllGroups));
+app.get("/api/groups/:groupId", userAuthMiddleware, error.wrap(webApi.getGroupDetails));
+app.put("/api/groups/:groupId", userAuthMiddleware, error.wrap(webApi.editGroup));
+app.delete("/api/groups/:groupId", userAuthMiddleware, error.wrap(webApi.deleteGroup));
 
 // Routes - Players
-app.post("/groups/:groupId/:playerId", userAuthMiddleware, error.wrap(webApi.addPlayer));
-app.delete("/groups/:groupId/:playerId", userAuthMiddleware, error.wrap(webApi.removePlayer));
+app.post("/api/groups/:groupId/:playerId", userAuthMiddleware, error.wrap(webApi.addPlayer));
+app.delete("/api/groups/:groupId/:playerId", userAuthMiddleware, error.wrap(webApi.removePlayer));
 
 // Start server
 const PORT = process.env.PORT;
