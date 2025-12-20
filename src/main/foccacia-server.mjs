@@ -49,7 +49,7 @@ async function getData(scheme) {
 
     if (!DB_HOST) throw new Error("DB_HOST not defined");
 
-    const healthResponse = await fetch(`${DB_HOST}/_cluster/health`, {
+    const healthResponse = await fetch(`${DB_HOST}/_cluster/health?wait_for_status=yellow&timeout=20s`, {
       headers: { 'Content-Type': 'application/json' }
     });
 
