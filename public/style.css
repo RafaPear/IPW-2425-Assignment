@@ -7,7 +7,7 @@
 }
 
 :root {
-  --primary: rgb(163, 38, 11);
+  --primary: #EC5C3C;
   --primary-hover: rgb(140, 32, 9);
 
   --bg: #151515;
@@ -35,8 +35,17 @@ body {
     #121212 60%
   );
   color: var(--text);
-}
 
+background:
+    linear-gradient(
+      rgba(15, 15, 15, .50),
+      rgba(15, 15, 15, 1)
+    ),
+    url("/bg.jpg");
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
 /* NAVBAR */
 
 .grid-container {
@@ -121,11 +130,7 @@ a {
 /* ABOUT CARD */
 
 .about {
-  background: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.05),
-    rgba(255, 255, 255, 0.02)
-  );
+  background: #202020FF;
   border: 1px solid var(--border);
   border-radius: 14px;
   padding: 2rem 2.2rem;
@@ -146,4 +151,68 @@ a {
   font-size: 0.95rem;
   line-height: 1.8;
   color: var(--muted);
+}
+
+.section-title {
+  text-align: center;
+  font-size: 2.2rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  margin-bottom: 2.5rem;
+}
+
+.table-wrapper {
+  max-width: 900px;
+  margin: 0 auto;
+  background: #202020FF;
+  );
+  
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 1);
+}
+
+.styled-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.styled-table thead {
+  background-color: rgba(0, 0, 0, 1);
+}
+
+.styled-table th {
+  text-align: left;
+  padding: 1rem 1.2rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+}
+
+.styled-table td {
+  padding: 0.9rem 1.2rem;
+  font-size: 0.9rem;
+  color: var(--text);
+  border-bottom: 1px solid var(--border);
+}
+
+.styled-table tbody tr {
+  transition: background-color 150ms ease;
+}
+
+.styled-table tbody tr:hover {
+  background-color: rgba(163, 38, 11, 1);
+}
+
+.styled-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.styled-table .code {
+  font-family: monospace;
+  font-size: 0.85rem;
+  color: var(--primary);
 }

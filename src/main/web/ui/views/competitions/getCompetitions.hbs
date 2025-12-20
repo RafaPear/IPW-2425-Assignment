@@ -1,17 +1,20 @@
-<h1 style="font-size: 50px;">The following competitions are available:</h1>
-<table>
+<h1 class="section-title">COMPETITIONS</h1>
+
+<div class="table-wrapper">
+  <table class="styled-table">
     <thead>
-        <tr>
-            <th>Code</th>
-            <th>Name</th>
-        </tr>
+      <tr>
+        <th>Code</th>
+        <th>Name</th>
+      </tr>
     </thead>
     <tbody>
-        {{#each competition}}
-            <tr>
-                <td>{{this.code}}</td>
-                <td>{{this.name}}</td>
-            </tr>
-        {{/each}}
+      {{#each competition}}
+        <tr>
+          <td class="code">{{this.code}}</td>
+          <td>{{this.name}}</td>
+        </tr>
+      {{/each}}
     </tbody>
-</table>
+  </table>
+</div>
