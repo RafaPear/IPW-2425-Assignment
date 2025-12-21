@@ -15,6 +15,7 @@
                 <a href="/groups" class="btn btn-outline-light btn-sm mx-1">Groups</a>
             </div>
             <div class="text-end">
+                <a href="/users" class="btn btn-outline-light btn-sm mx-1">Create User</a>
                 {{#if user}}
                     <span class="text-white me-2">Hello, {{user.username}}</span>
                     <form action="/logout" method="POST">

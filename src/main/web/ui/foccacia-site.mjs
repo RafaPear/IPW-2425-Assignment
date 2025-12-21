@@ -6,8 +6,18 @@ export default function webuiFunction(services) {
         resp.render("index")
     }
 
+    function createUserPage(req, resp) {
+        resp.render("users/createUser")
+    }
+
+    async function createUser(req, resp) {
+        const token = crypto.randomUUID()
+        await services.createUser(req.body.username, token)
+        resp.render("users/createdUser", {token: token})
+    }
+
     function getLogIn(req, resp) {
-        resp.render("logIn/logIn")
+        resp.render("users/logIn")
     }
 
     async function postLogin(req, resp){
@@ -21,16 +31,6 @@ export default function webuiFunction(services) {
         req.logout(()=>resp.redirect('/'))
     }
 
-    function login(req, user){
-        console.log(user)
-        return new Promise((resolve,reject) => {
-            req.login(user, (error, result) =>{
-                if(error) reject(error)
-                else resolve(result)
-            })
-        })
-    }
-
   async function getCompetitions(req, resp) {
     const competitions = await services.getCompetitions()
     resp.render("competitions/getCompetitions", { competition: competitions })
@@ -42,7 +42,9 @@ export default function webuiFunction(services) {
   }
 
     async function listAllGroups(req, resp) {
-        const groups = await services.listAllGroups(utils.parseAuthToken(req))
+        //req.headers.authorization = 
+        //const groups = await services.listAllGroups(utils.parseAuthToken(req))
+        resp.render("groups/groupsList", {groups: groups})
     }
 
     return {
@@ -59,13 +61,14 @@ export default function webuiFunction(services) {
         getTeams,
 
         // Users
-        //createUser,
+        createUserPage,
+        createUser,
         //deleteUser,
         //getAllUsers,
 
         // Groups
-        //createGroup,
         listAllGroups,
+        //createGroup,
         //editGroup,
         //deleteGroup,
         //getGroupDetails,

@@ -112,6 +112,7 @@ const { initConfigureApp, adminAuthMiddleware, userAuthMiddleware, activateLoggi
 // Initialize Express app
 const app = express();
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 initConfigureApp(app);
 
 // Passport
@@ -132,14 +133,16 @@ app.use(express.static("public"))
 // Home
 app.get("/", error.wrap(webUi.home))
 
-// Log In
-app.get("/login", error.wrap(webUi.logIn))
-app.post("/login", error.wrap(webUi.postLogIn))
-//app.post("/logout", authWebUi.postLogout)
-
 // Competitions
 app.get("/competitions", error.wrap(webUi.getCompetitions))
 app.get("/competitions/:competitionCode/teams", error.wrap(webUi.getTeams));
+
+// Users
+app.get("/users", error.wrap(webUi.createUserPage))
+app.post("/users", error.wrap(webUi.createUser))
+//app.get("/login", error.wrap(webUi.logIn))
+//app.post("/login", error.wrap(webUi.postLogIn))
+//app.post("/logout", authWebUi.postLogout)
 
 // Groups
 app.get("/groups", userAuthMiddleware, error.wrap(webUi.listAllGroups))
