@@ -24,20 +24,32 @@ async function fetchDB(req, options = {}) {
     );
   }
 
+  if (["DELETE", "PUT"].includes(options.method)) {
+    const separator = req.includes("?") ? "&" : "?";
+    req += `${separator}refresh=wait_for`;
+  }
+
   const response = await fetch(`${DB_HOST}${req}`, {
     headers: { "Content-Type": "application/json" },
     ...options
   });
 
+  const data = await response.json();
+
   if (!response.ok) {
-    errorSheet.throwError(
-      response.status,
+    const detailedError = data.error?.reason || data.error || "Unknown Elasticsearch Error";
+
+    utils.logError(
+      `Elasticsearch error details: ${detailedError}`,
+    );
+
+    errorSheet.InternalServerError(
       `Database responded with status ${response.status}`,
       "database.fetchDB"
     );
   }
 
-  return response.json();
+  return data;
 }
 
 // ===================================================
