@@ -1,0 +1,33 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <p class="text-uppercase text-secondary fw-semibold small mb-1">Browse</p>
+    <h1 class="fw-bold mb-0" style="letter-spacing: 0.08em;">Competitions</h1>
+  </div>
+  <span class="badge bg-warning text-dark fs-6 px-3">{{competition.length}} total</span>
+</div>
+
+<div class="card fc-surface shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-dark table-hover align-middle mb-0 fc-table">
+      <thead class="text-secondary">
+        <tr>
+          <th scope="col" style="width: 15%;">Code</th>
+          <th scope="col">Name</th>
+          <th scope="col" class="text-end" style="width: 20%;">Teams</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each competition}}
+        <tr>
+          <td class="fw-semibold text-warning">{{this.code}}</td>
+          <td>{{this.name}}</td>
+          <td class="text-end">
+            <a class="btn btn-sm btn-outline-light" href="/competitions/{{this.code}}/teams?season=2023">View teams</a>
+          </td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </div>
+  <div class="card-footer text-secondary small">Click "View teams" to open the 2023 rosters.</div>
+</div>

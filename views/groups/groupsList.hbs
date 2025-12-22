@@ -1,0 +1,38 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <p class="text-uppercase text-secondary fw-semibold small mb-1">Groups</p>
+        <h1 class="fw-bold mb-0" style="letter-spacing: 0.08em;">Your Groups</h1>
+    </div>
+    {{#if groups}}
+        <span class="badge bg-warning text-dark fs-6 px-3">{{groups.length}} total</span>
+    {{/if}}
+</div>
+
+{{#if groups}}
+<div class="card fc-surface shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-dark table-hover align-middle mb-0 fc-table">
+            <thead class="text-secondary">
+                <tr>
+                    <th scope="col" style="width: 15%;">ID</th>
+                    <th scope="col">Name</th>
+                    <th scope="col" class="text-end" style="width: 20%;">Open</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#each groups}}
+                <tr>
+                    <td class="fw-semibold text-warning">{{this.id}}</td>
+                    <td>{{this.name}}</td>
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-outline-light" href="/groups/{{this.id}}">Details</a>
+                    </td>
+                </tr>
+                {{/each}}
+            </tbody>
+        </table>
+    </div>
+</div>
+{{else}}
+    <div class="alert alert-secondary" role="alert">No groups available.</div>
+{{/if}}

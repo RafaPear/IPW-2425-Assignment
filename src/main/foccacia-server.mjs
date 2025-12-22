@@ -1,5 +1,5 @@
 import express from "express";
-import path from 'path';
+import { engine } from "express-handlebars";
 import dotenv from "dotenv";
 
 import webapiFunction from "./web/api/foccacia-routes.mjs";
@@ -124,9 +124,16 @@ const timestamp = new Date().toISOString().slice(0, 16).replace('T', '_').replac
 activateLoggingToFile(`./logs/foccacia-${timestamp}.log`);
 
 // HandleBars
-const viewsPath = path.join(process.cwd(), 'src', 'main', 'web', 'ui', 'views');
-app.set('views', viewsPath);
-app.set('view engine', 'hbs');
+app.engine(
+  "hbs",
+  engine({
+    extname: ".hbs",
+    defaultLayout: "layout",
+    layoutsDir: "views/layouts",
+  })
+);
+
+app.set("view engine", "hbs");
 app.use(express.static("public"))
 
 // WebUI

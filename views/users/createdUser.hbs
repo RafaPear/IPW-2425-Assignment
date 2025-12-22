@@ -1,0 +1,16 @@
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card fc-surface shadow-sm">
+            <div class="card-body">
+                {{#if token}}
+                    <h1 class="h4 fw-bold text-warning">User created</h1>
+                    <p class="mb-2">This is your token:</p>
+                    <div class="alert alert-dark border-secondary text-center fw-semibold">{{token}}</div>
+                    <p class="text-secondary small mb-0">Keep it safe — you'll need it to log in.</p>
+                {{else}}
+                    <div class="alert alert-danger" role="alert">Please try again.</div>
+                {{/if}}
+            </div>
+        </div>
+    </div>
+</div>
