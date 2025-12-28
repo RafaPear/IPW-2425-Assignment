@@ -20,12 +20,10 @@ export default function webuiFunction(services) {
     const username = req.body.username;
     const token = req.body.token;
     try {
-        await services.authUser(token);
         // 2. SET THE COOKIE (The "Sticker")
         resp.cookie('username', req.user.username, { httpOnly: false, secure: false });
         resp.cookie('token', req.user.token, { httpOnly: true, secure: false });
         resp.redirect('/');
-
     } catch (err) {
         // If auth fails, show the login page again with an error
         resp.render("users/logIn", { error: "Invalid Token or Username" });
@@ -62,8 +60,8 @@ export default function webuiFunction(services) {
 
     // Login
     getLogIn,
-    //postLogin,
-    //postLogout,
+    postLogIn,
+    postLogOut,
 
     // Competitions
     getCompetitions,

@@ -156,11 +156,6 @@ const competitionsR = competitionsRouter(error, webUi, webApi);
 const groupsR = groupsRouter(error, webUi, webApi, userAuthMiddleware);
 const apiPlayersR = apiPlayersRouter(error, webApi, userAuthMiddleware);
 
-app.use(homeR);
-app.use(usersR);
-app.use(competitionsR);
-app.use(groupsR);
-app.use(apiPlayersR);
 
 initConfigureApp(app);
 
@@ -171,7 +166,7 @@ app.use(cookieParser());
 app.use((req, res, next) => {
     const token = req.cookies.token; // Read cookie named 'user'
     if (token) {
-        // If cookie exists, make user available to ALL .hbs files
+      // If cookie exists, make user available to ALL .hbs files
         res.locals.token = { token: token };
     }
     next();
@@ -192,19 +187,33 @@ app.use(passport.session());
 passport.serializeUser((user, done) => done(null, user));
 passport.deserializeUser((user, done) => done(null, user));
 
+// Middleware to make user available in templates
+app.use((req, res, next) => {
+    res.locals.user = req.user;
+    next();
+});
+
 // Local Strategy for token-based authentication
 passport.use(new LocalStrategy({
-    usernameField: 'username',
-    passwordField: 'token'
+  passwordField: 'token'
 }, async (username, token, done) => {
-    try {
-        const user = await services.authUser(token);
-        // user = true instead of user object with username and token as properties
-        return done(null, user);
-    } catch (err) {
-        return done(null, false, { message: err.message });
+  try {
+    const userExists = await services.authUser(token);
+    if (userExists) {
+      return done(null, { username: username, token: token })
+    } else {
+      return done(null, false, { message: 'Invalid token' });
     }
+  } catch (err) {
+    return done(null, false, { message: err.message });
+  }
 }));
+
+app.use(homeR);
+app.use(usersR);
+app.use(competitionsR);
+app.use(groupsR);
+app.use(apiPlayersR);
 
 // Setup logging
 const timestamp = new Date()

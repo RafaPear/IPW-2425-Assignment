@@ -6,7 +6,7 @@ export default function usersRouter(error, webUi, webApi, adminAuthMiddleware, u
 
     router.get("/logIn", error.wrap(webUi.getLogIn));
     router.post("/users", error.wrap(webUi.createUser));
-    router.post("/logIn", passport.authenticate('local', { failureRedirect: '/logIn' }), error.wrap(webUi.postLogIn));
+    router.post("/logIn", passport.authenticate('local'), error.wrap(webUi.postLogIn));
     router.post("/logout", error.wrap(webUi.postLogOut));
 
     router.post("/api/users", error.wrap(webApi.createUser));
