@@ -49,8 +49,7 @@ export default function webuiFunction(services) {
   }
 
   async function listAllGroups(req, resp) {
-    //req.headers.authorization = 
-    //const groups = await services.listAllGroups(utils.parseAuthToken(req))
+    const groups = await services.listAllGroups(req.user.token)
     resp.render("groups/groupsList", { groups: groups })
   }
 
