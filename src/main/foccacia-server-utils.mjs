@@ -76,18 +76,11 @@ export default function serverUtilsFunction(webApi) {
     }
   }
 
-  async function userAuthMiddleware(req, res, next) {
-    try {
-      const token = utils.parseAuthToken(req);
-      const authenticated = await webApi.authUser(token);
-      if (authenticated || (ADMIN_TOKEN.length > 0 && token === ADMIN_TOKEN)) {
-        return next();
-      }
-      res.status(401).send("Unauthorized");
-    } catch (err) {
-      utils.logError(`Error in userAuthMiddleware: ${err.message}: ${err.cause}`, "userAuthMiddleware");
-      error.ErrorMap(err, res);
+  function userAuthMiddleware(req, res, next) {
+    if (req.isAuthenticated()) {
+      return next();
     }
+    res.status(401).send("Unauthorized");
   }
 
   return {

@@ -1,20 +1,42 @@
-<div class="row justify-content-center">
-    <div class="col-md-6">
-        <div class="card fc-surface shadow-sm">
-            <div class="card-body">
-                <h1 class="h4 fw-bold mb-3 text-warning">Login</h1>
-                <form action="/login" method="post" class="d-flex flex-column gap-3">
-                    <div>
-                        <label for="textUsername" class="form-label">Username</label>
-                        <input type="text" class="form-control bg-dark text-light border-secondary" id="textUsername" name="username" required>
-                    </div>
-                    <div>
-                        <label for="token" class="form-label">Token</label>
-                        <input type="text" class="form-control bg-dark text-light border-secondary" id="token" name="token" required>
-                    </div>
-                    <button type="submit" class="btn btn-outline-light">Login</button>
-                </form>
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">Log In</h3>
+                </div>
+                <div class="card-body" id="logInBlock">
+                    <form action="/logIn" method="POST" id="logInForm">
+                        <div class="mb-3">
+                            <label for="logInUsername" class="form-label">Username</label>
+                            <input type="text" class="form-control" id="logInUsername" name="username" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="logInToken" class="form-label">Token</label>
+                            <input type="password" class="form-control" id="logInToken" name="token" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Sign In</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-5 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-success text-white">
+                    <h3 class="mb-0">Create User</h3>
+                </div>
+                <div class="card-body" id="createUserBlock"> 
+                    <form action="/users" method="POST" id="createUserForm">
+                        <div class="mb-3">
+                            <label for="newUsername" class="form-label">Choose Username</label>
+                            <input type="text" class="form-control" id="newUsername" name="username" required>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100">Register</button>
+                    </form>
+                </div>
             </div>
         </div>
     </div>
 </div>
+
+<script src="/javascript/auth.js"></script>

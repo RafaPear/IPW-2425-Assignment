@@ -5,30 +5,39 @@ export default function webuiFunction(services) {
   function home(req, resp) {
     resp.render("index")
   }
-
-  function createUserPage(req, resp) {
-    resp.render("users/createUser")
-  }
-
-  async function createUser(req, resp) {
-    const token = crypto.randomUUID()
-    await services.createUser(req.body.username, token)
-    resp.render("users/createdUser", { token: token })
-  }
-
+  
   function getLogIn(req, resp) {
     resp.render("users/logIn")
   }
-
-  async function postLogin(req, resp) {
-    const username = req.body.username
-    const token = req.body.token
-    await services.authUser(token)
-    resp.render("index")
+  
+  async function createUser(req, resp) {
+    const token = crypto.randomUUID()
+    await services.createUser(req.body.username, token)
+    resp.status(201).json({ username: req.body.username, token });
   }
 
-  function postLogout(req, resp) {
-    req.logout(() => resp.redirect('/'))
+  async function postLogIn(req, resp) {
+    const username = req.body.username;
+    const token = req.body.token;
+    try {
+        await services.authUser(token);
+        // 2. SET THE COOKIE (The "Sticker")
+        resp.cookie('username', req.user.username, { httpOnly: false, secure: false });
+        resp.cookie('token', req.user.token, { httpOnly: true, secure: false });
+        resp.redirect('/');
+
+    } catch (err) {
+        // If auth fails, show the login page again with an error
+        resp.render("users/logIn", { error: "Invalid Token or Username" });
+    }
+  }
+
+  function postLogOut(req, resp) {
+    req.logout(() => {
+      resp.clearCookie('username');
+      resp.clearCookie('token');
+      resp.redirect('/');
+    });
   }
 
   async function getCompetitions(req, resp) {
@@ -61,7 +70,6 @@ export default function webuiFunction(services) {
     getTeams,
 
     // Users
-    createUserPage,
     createUser,
     //deleteUser,
     //getAllUsers,

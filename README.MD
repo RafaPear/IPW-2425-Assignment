@@ -138,6 +138,8 @@ The server application consists of the following modules:
    DATA=
    # Data Base host
    DB_HOST=
+   # Secret for passport session
+   SECRET=
    ```
 
 3. **Run Unit Tests**:
