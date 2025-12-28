@@ -1,8 +1,5 @@
 import express from "express";
 import { engine } from "express-handlebars";
-import expressSession from "express-session";
-import passport from "passport";
-import LocalStrategy from "passport-local";
 import cookieParser from 'cookie-parser';
 import dotenv from "dotenv";
 
@@ -14,6 +11,8 @@ import memData from "./Data/foccacia-mem-data.mjs";
 import dbData from "./Data/foccacia-db-data.mjs";
 import error from "./error/foccacia-error.mjs";
 import utils from "./utils/foccacia-utils.mjs";
+
+import configurePassport from "./web/auth/passport-config.mjs";
 
 import homeRouter from "./web/routes/home.mjs";
 import usersRouter from "./web/routes/users.mjs";
@@ -149,13 +148,6 @@ const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Setup routers
-const homeR = homeRouter(error, webUi);
-const usersR = usersRouter(error, webUi, webApi, adminAuthMiddleware, userAuthMiddleware);
-const competitionsR = competitionsRouter(error, webUi, webApi);
-const groupsR = groupsRouter(error, webUi, webApi, userAuthMiddleware);
-const apiPlayersR = apiPlayersRouter(error, webApi, userAuthMiddleware);
-
 
 initConfigureApp(app);
 
@@ -164,50 +156,24 @@ app.use(cookieParser());
 
 // Put in server utils!!
 app.use((req, res, next) => {
-    const token = req.cookies.token; // Read cookie named 'user'
-    if (token) {
-      // If cookie exists, make user available to ALL .hbs files
-        res.locals.token = { token: token };
-    }
-    next();
-});
-
-app.use(
-  expressSession({
-    secret: `${secret}`,
-    resave: true,
-    saveUninitialized: true,
-    cookie: {
-      maxAge: 1000 * 24 * 60 * 60, // Cookie that lasts 1 day.
-    },
-  })
-);
-app.use(passport.initialize());
-app.use(passport.session());
-passport.serializeUser((user, done) => done(null, user));
-passport.deserializeUser((user, done) => done(null, user));
-
-// Middleware to make user available in templates
-app.use((req, res, next) => {
-    res.locals.user = req.user;
-    next();
-});
-
-// Local Strategy for token-based authentication
-passport.use(new LocalStrategy({
-  passwordField: 'token'
-}, async (username, token, done) => {
-  try {
-    const userExists = await services.authUser(token);
-    if (userExists) {
-      return done(null, { username: username, token: token })
-    } else {
-      return done(null, false, { message: 'Invalid token' });
-    }
-  } catch (err) {
-    return done(null, false, { message: err.message });
+  // Token Cookie
+  const token = req.cookies.token;
+  if (token) {
+    // If cookie exists, make token available to ALL .hbs files
+    res.locals.token = { token: token };
   }
-}));
+  next();
+});
+
+// Configure Passport
+configurePassport(app, services, secret);
+
+// Setup routers
+const homeR = homeRouter(error, webUi);
+const usersR = usersRouter(error, webUi, webApi, adminAuthMiddleware, userAuthMiddleware);
+const competitionsR = competitionsRouter(error, webUi, webApi);
+const groupsR = groupsRouter(error, webUi, webApi, userAuthMiddleware);
+const apiPlayersR = apiPlayersRouter(error, webApi, userAuthMiddleware);
 
 app.use(homeR);
 app.use(usersR);
