@@ -12,30 +12,44 @@ Explicação breve para quem não programa: a aplicação tem páginas web norma
 - `GET /api/competitions` — devolve a lista de competições.
 - `GET /api/competitions/:competitionCode/teams?season=YYYY` — devolve equipas e jogadores dessa época.
 
+# API
+
+A aplicacao disponibiliza paginas geradas no servidor e um conjunto restrito de endpoints JSON. A documentacao interativa esta acessivel em `/api-docs`.
+
+## Autenticacao
+- Páginas web: sessao criada apos login em `/logIn`.
+- Endpoints JSON: requerem sessao ativa e cabecalho `Authorization: Bearer <token>` atribuido na criacao do utilizador.
+
+## Endpoints principais
+
+### Competicoes (publico)
+- `GET /api/competitions` — lista de competicoes.
+- `GET /api/competitions/:competitionCode/teams?season=YYYY` — equipas e jogadores da epoca indicada.
+
 ### Utilizadores
-- `POST /api/users` — cria conta e devolve token `{ username, token }`.
-- `DELETE /api/users` — elimina o utilizador autenticado.
+- `POST /api/users` — cria conta e devolve `{ username, token }`.
+- `DELETE /api/users` — remove o utilizador autenticado.
 
-### Grupos (precisa de login e token)
-- `POST /api/groups` — cria grupo com nome, descrição, competição e ano.
-- `GET /api/groups` — lista os grupos do utilizador.
-- `GET /api/groups/:groupId` — mostra detalhes de um grupo.
-- `PUT /api/groups/:groupId` — altera nome ou descrição.
-- `DELETE /api/groups/:groupId` — apaga o grupo.
+### Grupos (requere sessao e token)
+- `POST /api/groups` — cria grupo com nome, descricao, competicao e ano.
+- `GET /api/groups` — devolve grupos do utilizador.
+- `GET /api/groups/:groupId` — detalhe de um grupo.
+- `PUT /api/groups/:groupId` — atualiza nome ou descricao.
+- `DELETE /api/groups/:groupId` — elimina o grupo.
 
-### Jogadores nos grupos (precisa de login e token)
-- `POST /api/groups/:groupId/:playerId` — adiciona um jogador (confirmando que pertence à competição e ano do grupo).
-- `DELETE /api/groups/:groupId/:playerId` — remove o jogador.
+### Jogadores em grupos (requere sessao e token)
+- `POST /api/groups/:groupId/:playerId` — adiciona jogador validando competicao/ano.
+- `DELETE /api/groups/:groupId/:playerId` — remove jogador.
 
-## Se quiser testar por linha de comando
-1. Criar utilizador e guardar o token:
+## Exemplo por linha de comando
+1. Criar utilizador e recolher token:
 ```bash
 TOKEN=$(curl -s -X POST http://localhost:3000/api/users \
   -H 'Content-Type: application/json' \
   -d '{"username":"demo","password":"demo"}' | jq -r .token)
 ```
-2. Faça login na página `/logIn` para obter a sessão.
-3. Criar um grupo:
+2. Efetuar login em `/logIn` para obter a sessao.
+3. Criar grupo:
 ```bash
 curl -X POST http://localhost:3000/api/groups \
   -H "Authorization: Bearer ${TOKEN}" \

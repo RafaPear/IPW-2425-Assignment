@@ -34,7 +34,19 @@ Pensado para quem não é da área: os dados podem ficar apenas em memória (mai
 Quando `DATA=db`, criam-se dois índices: `users` e `groups`.
 
 ### Índice `users`
-Documento exemplo:
+# Design da Base de Dados
+
+Os dados podem residir em memoria (opcao por omissao para desenvolvimento) ou em Elasticsearch (persistencia). Esta secao descreve o modelo usado quando `DATA=db`.
+
+## Modos de armazenamento
+- **Memoria (`DATA=mem`)**: adequado a desenvolvimento rapido; os dados sao descartados ao terminar o servidor.
+- **Elasticsearch (`DATA=db`)**: utiliza o servidor incluido (`./startdb.sh`). O arranque valida a ligacao e, em caso de falha, recua para o modo em memoria para manter disponibilidade.
+
+## Estrutura dos indices Elasticsearch
+Quando `DATA=db`, sao criados dois indices: `users` e `groups`.
+
+### Indice `users`
+Documento ilustrativo:
 ```json
 {
   "username": "joao_silva",
@@ -44,13 +56,13 @@ Documento exemplo:
 }
 ```
 Campos principais:
-- `username` (keyword) — nome único.
-- `token` (keyword) — token associado ao utilizador.
-- `password` (keyword) — password tal como recebida.
-- `groupAmount` (integer) — total de grupos criados.
+- `username` (keyword) — identificador unico do utilizador.
+- `token` (keyword) — token atribuido ao utilizador.
+- `password` (keyword) — password encriptada.
+- `groupAmount` (integer) — numero de grupos criados.
 
-### Índice `groups`
-Documento exemplo:
+### Indice `groups`
+Documento ilustrativo:
 ```json
 {
   "token": "token_utilizador",
@@ -65,16 +77,14 @@ Documento exemplo:
 }
 ```
 Campos principais:
-- `token` (keyword) — identifica o dono do grupo.
+- `token` (keyword) — referencia o proprietario do grupo.
 - `id` (integer) — identificador sequencial por utilizador.
-- `name`, `description` (text) — nome e descrição do grupo.
-- `competition` (keyword) — código da competição (ex.: PL).
-- `year` (integer) — época do grupo.
-- `players` (object, `enabled: false`) — lista guardada tal como recebida (não indexada para pesquisa avançada).
+- `name`, `description` (text) — nome e descricao do grupo.
+- `competition` (keyword) — codigo da competicao (por exemplo, PL).
+- `year` (integer) — epoca desportiva do grupo.
+- `players` (object, `enabled: false`) — lista de jogadores armazenada sem indexacao.
 
 ## Notas operacionais
-- Índices `users` e `groups` criados automaticamente no arranque em modo `DATA=db`.
-- Escritas usam `refresh=wait_for` para ficar pesquisável de imediato.
-- Apagar um índice remove os dados; ao reiniciar, o índice é recriado vazio.
-
-````
+- Os indices `users` e `groups` sao criados automaticamente no arranque em modo `DATA=db`.
+- As escritas utilizam `refresh=wait_for` para disponibilizar de imediato os documentos para leitura.
+- A eliminacao de um indice remove os dados; ao reiniciar, o indice e recriado vazio.

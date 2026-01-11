@@ -1,27 +1,27 @@
-# Resolução de Problemas
+# Resolucao de Problemas
 
-Guia rápido em linguagem simples.
+Guia sintese para diagnostico rapido.
 
-## Arranque
-- A aplicação fecha logo: confirme que o ficheiro `.env` tem `PORT` e `SECRET`. Sem `PORT` não há servidor.
-- Porto 3000 ocupado: `lsof -i :3000` mostra o processo; feche-o ou arranque com `PORT=3001 npm start`.
-- Em modo base de dados dá erro: certifique-se de que correu `./startdb.sh`, que `DB_HOST` está correto e espere cerca de 1 minuto.
+## Arranque da aplicacao
+- Encerramento imediato: confirme no `.env` os valores `PORT` e `SECRET`.
+- Porto 3000 ocupado: `lsof -i :3000` identifica o processo; termine-o ou utilize `PORT=3001 npm start`.
+- Modo base de dados com erro: execute `./startdb.sh`, confirme `DB_HOST` e aguarde cerca de 1 minuto pelo arranque do Elasticsearch.
 
-## Autenticação
-- Não consigo fazer login: crie primeiro um utilizador em **Create User** e depois entre.
-- Resposta 401 nas rotas JSON: além do login, inclua `Authorization: Bearer <token>` e certifique-se de que o cookie de sessão (`connect.sid`) está presente.
+## Autenticacao
+- Impossibilidade de login: crie previamente um utilizador em **Create User** e autentique-se depois.
+- Respostas 401 em rotas JSON: alem do login, inclua `Authorization: Bearer <token>` e garanta a presenca do cookie de sessao (`connect.sid`).
 
-## API de Futebol
-- Falhas ao listar competições/equipas: coloque uma chave válida em `FOOTBALL_API_KEY` e lembre-se do limite de 12 pedidos por minuto; faça pausas se necessário.
+## API de futebol
+- Listagens falham: forneca chave valida em `FOOTBALL_API_KEY` e respeite o limite de 12 pedidos/minuto.
 
 ## Elasticsearch
-- Não liga: tente `curl $DB_HOST` após esperar 30–60 segundos; veja os registos em `elasticsearch-9.2.2/logs/`.
-- Índices em falta: reinicie a aplicação; `users` e `groups` criam-se sozinhos em modo `DATA=db`.
+- Sem ligacao: apos 30–60 s, teste com `curl $DB_HOST` e consulte `elasticsearch-9.2.2/logs/`.
+- Indices ausentes: reinicie a aplicacao; `users` e `groups` sao recriados automaticamente em `DATA=db`.
 
-## Instalação/execução
-- Dependências com erro: `rm -rf node_modules package-lock.json && npm install`.
-- Erros de JSON: reveja os dados enviados; corpo mal formatado causa falhas.
+## Instalacao e execucao
+- Dependencias com erros: `rm -rf node_modules package-lock.json && npm install`.
+- Erros de JSON: valide o corpo enviado; formatos invalidos originam falhas.
 
-## Onde ver pistas
+## Onde recolher indicios
 - Registos: `logs/foccacia-*.log`.
-- Especificação: http://localhost:3000/api-docs para confirmar formatos de pedido/resposta.
+- Especificacao: http://localhost:3000/api-docs para confirmar formatos de pedido/resposta.

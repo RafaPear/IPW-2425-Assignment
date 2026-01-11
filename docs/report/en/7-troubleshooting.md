@@ -1,25 +1,27 @@
 # Troubleshooting
 
+Concise guide for common operational issues.
+
 ## Startup
-- App exits immediately: verify `.env` contains `PORT` and `SECRET`. Without `PORT` the server cannot bind.
-- `EADDRINUSE` on port 3000: run `lsof -i :3000` and stop the conflicting process, or start with `PORT=3001 npm start`.
-- 500 on boot in DB mode: ensure Elasticsearch is running (`./startdb.sh`), `DB_HOST` matches the server URL, and wait 30–60s for it to reach yellow/green.
+- Application exits immediately: confirm `.env` defines `PORT` and `SECRET`.
+- Port 3000 in use: run `lsof -i :3000` to identify the process; stop it or start with `PORT=3001 npm start`.
+- Errors on boot in DB mode: ensure Elasticsearch is running (`./startdb.sh`), verify `DB_HOST`, and allow 30–60 s for startup.
 
 ## Authentication
-- Cannot log in: create a user via the **Create User** page, then log in with the same username/password.
-- API calls return 401: include `Authorization: Bearer <token>` and ensure you carry the session cookie from `/logIn` for routes behind the session middleware.
+- Unable to log in: create a user via **Create User**, then authenticate with the same credentials.
+- 401 on API calls: include `Authorization: Bearer <token>` and ensure the session cookie from `/logIn` is present for protected routes.
 
 ## Football API
-- Competition/team requests fail: set a valid `FOOTBALL_API_KEY` and verify outbound HTTPS access. The client enforces a 12 req/min rate; slow down if you see too many requests errors.
+- Competition/team failures: supply a valid `FOOTBALL_API_KEY` and respect the 12 req/min limit.
 
 ## Elasticsearch
-- `Connection refused`: wait for startup, then check with `curl $DB_HOST`. Inspect logs under `elasticsearch-9.2.2/logs/`.
-- Missing indexes: restart the app; it auto-creates `users` and `groups` when `DATA=db`.
+- Connection refused: wait for initialization, test with `curl $DB_HOST`, and review `elasticsearch-9.2.2/logs/`.
+- Missing indexes: restart the application; `users` and `groups` are auto-created when `DATA=db`.
 
 ## npm install/runtime
-- Dependency issues: `rm -rf node_modules package-lock.json && npm install`.
-- SyntaxError: Unexpected token in JSON: usually a malformed request body; check client payloads.
+- Dependency errors: `rm -rf node_modules package-lock.json && npm install`.
+- JSON SyntaxError: typically malformed request payload; validate client bodies.
 
 ## Where to look
 - Application logs: `logs/foccacia-*.log`.
-- Swagger schema: http://localhost:3000/api-docs for expected payloads.
+- Swagger schema: http://localhost:3000/api-docs for request/response formats.

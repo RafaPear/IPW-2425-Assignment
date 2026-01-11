@@ -1,9 +1,11 @@
 # Database Design
 
-## Elasticsearch Indexes
+Data can reside in memory (default, ephemeral) or in Elasticsearch (persistent). This section describes the Elasticsearch model used when `DATA=db`.
 
-### Users index
-Example document:
+## Elasticsearch indexes
+
+### `users` index
+Illustrative document:
 ```json
 {
   "username": "john_doe",
@@ -12,10 +14,14 @@ Example document:
   "groupAmount": 2
 }
 ```
-Key fields: `username` (keyword), `token` (keyword), `password` (keyword, stored as provided), `groupAmount` (integer).
+Key fields:
+- `username` (keyword) — unique identifier.
+- `token` (keyword) — token issued to the user.
+- `password` (keyword) — stored hash.
+- `groupAmount` (integer) — count of groups created.
 
-### Groups index
-Example document:
+### `groups` index
+Illustrative document:
 ```json
 {
   "token": "user_token",
@@ -29,21 +35,19 @@ Example document:
   ]
 }
 ```
-Key fields: `token` (owner token), `id` (per-user incremental id), `name`/`description` (text), `competition` (keyword code), `year` (integer), `players` (object, `enabled: false` so payload is stored as-is, not indexed).
+Key fields:
+- `token` (keyword) — owner token.
+- `id` (integer) — per-user incremental identifier.
+- `name`, `description` (text) — group metadata.
+- `competition` (keyword) — competition code (for example, PL).
+- `year` (integer) — season.
+- `players` (object, `enabled: false`) — stored payload, not indexed.
 
 ## Data layer modes
-FOCCACIA can run entirely in memory (`DATA=mem`) or persist users/groups in Elasticsearch (`DATA=db`).
+- **In-memory (`DATA=mem`, default)**: suitable for local development and tests; data is lost on restart.
+- **Elasticsearch (`DATA=db`)**: requires `DB_HOST` (use bundled `./startdb.sh`). On startup, [src/main/foccacia-server.mjs](src/main/foccacia-server.mjs) health-checks `DB_HOST` and auto-creates `users` and `groups`. Failure to reach Elasticsearch triggers a fallback to in-memory.
 
-### In-memory mode (default)
-- Enabled when `DATA` is missing or set to `mem`.
-- Users and groups live in process memory; data is lost on restart.
-- Best for local development and tests.
-
-### Elasticsearch mode
-- Enabled with `DATA=db` and `DB_HOST` pointing to an Elasticsearch 9.2 instance (use the bundled `./startdb.sh`).
-- On boot, [src/main/foccacia-server.mjs](src/main/foccacia-server.mjs) health-checks `DB_HOST` and auto-creates `users` and `groups`. If health checks fail, the app falls back to in-memory.
-
-### Operational notes
-- Writes include `refresh=wait_for` to make changes immediately searchable.
-- No migrations; dropping an index wipes its data. Recreating indexes happens automatically on restart.
+## Operational notes
+- Writes use `refresh=wait_for` so new documents are immediately searchable.
+- There are no migrations; dropping an index removes its data. On restart, indexes are recreated empty.
 

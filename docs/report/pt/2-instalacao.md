@@ -1,55 +1,55 @@
-# Instalação e Configuração
+# Instalacao e Configuracao
 
-Guia pensado para quem não tem experiência de desenvolvimento.
+Guia conciso para preparar o ambiente de execucao.
 
-## O que precisa antes de começar
-- **Node.js 20 ou superior** (inclui npm). É o programa que executa o servidor.
-- Um ficheiro **`.env`** na raiz do projeto para guardar as configurações (ver abaixo).
-- **Opcional**: **Java 17+** apenas se quiser guardar dados de forma persistente usando o Elasticsearch incluído. Se não sabe o que é, ignore e use o modo em memória.
+## Requisitos previos
+- **Node.js 20 ou superior** (inclui npm), necessario para executar o servidor.
+- Ficheiro **`.env`** na raiz do projeto com as configuracoes da aplicacao (modelo abaixo).
+- **Opcional**: **Java 17+** apenas se pretender persistir dados em Elasticsearch.
 
-## Criar o ficheiro de configurações (`.env`)
-Copie estes valores e preencha os campos assinalados:
+## Criar o ficheiro `.env`
+Utilize a seguinte base e ajuste os valores indicados:
 
 ```
 # Servidor
 PORT=3000
 NODE_ENV=development
-SECRET=escolha-um-segredo-qualquer
+SECRET=defina-um-segredo
 
 # Dados de futebol (chave da api.football-data.org)
-FOOTBALL_API_KEY=coloque-a-sua-chave-aqui
+FOOTBALL_API_KEY=insira-a-chave
 
 # Armazenamento
-DATA=mem                    # use mem para testes simples
-DB_HOST=http://localhost:9200  # só é usado quando DATA=db
+DATA=mem                       # mem para desenvolvimento rapido
+DB_HOST=http://localhost:9200   # usado apenas quando DATA=db
 ```
 
-Se não tiver chave para a API de futebol, pode deixar `FOOTBALL_API_KEY` em branco para testar a interface; as listas reais não serão carregadas.
+Sem chave `FOOTBALL_API_KEY`, a interface arranca mas nao carrega dados reais da API externa.
 
-## Instalar dependências (uma vez)
+## Instalar dependencias (passo unico)
 ```bash
 npm install
 ```
 
-## Executar de forma simples (dados não persistem)
+## Execucao em modo memoria (nao persistente)
 ```bash
 npm start
 ```
-Abra http://localhost:3000 no navegador. Use **Create User** para criar uma conta e **Log In** para entrar. Os dados apagam-se quando fechar o servidor.
+Abrir http://localhost:3000 e criar utilizador em **Create User**; iniciar sessao em **Log In**. Os dados sao limpos quando o servidor e encerrado.
 
-## Executar com dados guardados (opcional)
-1) Na raiz do projeto, inicie o Elasticsearch e espere cerca de 1 minuto:
+## Execucao com persistencia em Elasticsearch (opcional)
+1) Na raiz do projeto, arrancar o Elasticsearch e aguardar cerca de 1 minuto:
 ```bash
 ./startdb.sh
 ```
-2) No `.env`, coloque `DATA=db` e confirme `DB_HOST`.
-3) Inicie a aplicação:
+2) Definir `DATA=db` e confirmar `DB_HOST` no `.env`.
+3) Iniciar a aplicacao:
 ```bash
 npm start
 ```
-Os índices `users` e `groups` são criados automaticamente.
+Os indices `users` e `groups` sao criados automaticamente.
 
-## Depois de arrancar
-- Documentação interativa em http://localhost:3000/api-docs.
-- Página inicial em http://localhost:3000/.
-- A página http://localhost:3000/groups mostra os grupos do utilizador autenticado (começa vazia). As chamadas JSON a `/api/...` usam sessão (cookie) mais `Authorization: Bearer <token>`.
+## Pos-arranque
+- Documentacao interativa em http://localhost:3000/api-docs.
+- Pagina inicial em http://localhost:3000/.
+- http://localhost:3000/groups lista os grupos do utilizador autenticado; as rotas JSON em `/api/...` exigem sessao ativa e cabecalho `Authorization: Bearer <token>`.
