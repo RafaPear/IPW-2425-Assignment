@@ -8,6 +8,10 @@
     {{/if}}
 </div>
 
+<div>
+    <a href="/groups/create" class="btn btn-outline-light btn-sm">Create Group</a>
+</div>
+
 {{#if groups}}
 <div class="card fc-surface shadow-sm">
     <div class="table-responsive">
@@ -25,7 +29,10 @@
                     <td class="fw-semibold text-warning">{{this.id}}</td>
                     <td>{{this.name}}</td>
                     <td class="text-end">
-                        <a class="btn btn-sm btn-outline-light" href="/groups/{{this.id}}">Details</a>
+                        <a class="btn btn-sm btn-outline-light me-2" href="/groups/{{this.id}}">Details</a>
+                        <form action="/groups/{{this.id}}" method="delete" style="display: inline;">
+                            <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure you want to delete this group?')">Delete</button>
+                        </form>
                     </td>
                 </tr>
                 {{/each}}

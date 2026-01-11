@@ -1,6 +1,21 @@
-<div class="card fc-surface shadow-sm">
-	<div class="card-body">
-		<h1 class="h4 fw-bold mb-3 text-warning">Add Player</h1>
-		<p class="text-secondary mb-0">Form not implemented yet.</p>
+<div class="row justify-content-center">
+	<div class="col-md-7">
+		<div class="card fc-surface shadow-sm">
+			<div class="card-body">
+				<h1 class="h4 fw-bold mb-3 text-warning">Add Player to {{group.name}}</h1>
+				<form action="/groups/{{group.id}}/add-player" method="post" class="d-flex flex-column gap-3">
+					<div>
+						<label class="form-label" for="playerId">Select Player</label>
+						<select class="form-control bg-dark text-light border-secondary" id="playerId" name="playerId" required>
+							<option value="">Choose a player...</option>
+							{{#each players}}
+							<option value="{{this.id}}">{{this.name}}</option>
+							{{/each}}
+						</select>
+					</div>
+					<button type="submit" class="btn btn-outline-light">Add Player</button>
+				</form>
+			</div>
+		</div>
 	</div>
 </div>

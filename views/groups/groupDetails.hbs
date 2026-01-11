@@ -1,0 +1,29 @@
+<div class="card fc-surface shadow-sm">
+	<div class="card-body">
+		<h1 class="h4 fw-bold mb-3 text-warning">Group Details</h1>
+		{{#if group}}
+			<div class="mb-3">
+				<a href="/groups/{{group.id}}/edit" class="btn btn-outline-light me-2">Edit</a>
+				<a href="/groups/{{group.id}}/add-player" class="btn btn-outline-success me-2">Add Player</a>
+				<a href="/groups/{{group.id}}/remove-player" class="btn btn-outline-danger">Remove Player</a>
+			</div>
+			<div class="mb-3">
+				<strong>Name:</strong> {{group.name}}
+			</div>
+			<div class="mb-3">
+				<strong>Description:</strong> {{group.description}}
+			</div>
+			<div class="mb-3">
+				<strong>Competition:</strong> {{group.competition}}
+			</div>
+			<div class="mb-3">
+				<strong>Year:</strong> {{group.year}}
+			</div>
+			<div class="mb-3">
+				<strong>Players:</strong> {{group.players}}
+			</div>
+		{{else}}
+			<p>Group not found.</p>
+		{{/if}}
+	</div>
+</div>

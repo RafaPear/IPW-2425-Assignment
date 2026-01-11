@@ -1,0 +1,30 @@
+<div class="row justify-content-center">
+	<div class="col-md-7">
+		<div class="card fc-surface shadow-sm">
+			<div class="card-body">
+				<h1 class="h4 fw-bold mb-3 text-warning">Edit Group</h1>
+				<form action="/groups/{{group.id}}" method="post" class="d-flex flex-column gap-3">
+					<div>
+						<label class="form-label" for="name">Name</label>
+						<input class="form-control bg-dark text-light border-secondary" id="name" name="name" value="{{group.name}}" required>
+					</div>
+					<div>
+						<label class="form-label" for="description">Description</label>
+						<textarea class="form-control bg-dark text-light border-secondary" id="description" name="description" rows="3" required>{{group.description}}</textarea>
+					</div>
+					<div class="row g-3">
+						<div class="col-md-6">
+							<label class="form-label" for="competition">Competition code</label>
+							<input class="form-control bg-dark text-light border-secondary" id="competition" name="competition" value="{{group.competition}}" required>
+						</div>
+						<div class="col-md-6">
+							<label class="form-label" for="year">Season (year)</label>
+							<input type="number" class="form-control bg-dark text-light border-secondary" id="year" name="year" value="{{group.year}}" min="1900" required>
+						</div>
+					</div>
+					<button type="submit" class="btn btn-outline-light">Update</button>
+				</form>
+			</div>
+		</div>
+	</div>
+</div>
