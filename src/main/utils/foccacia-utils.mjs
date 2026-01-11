@@ -8,10 +8,6 @@ import error from "../error/foccacia-error.mjs";
 import dotenv from "dotenv";
 
 dotenv.config({ quiet: true });
-const ADMIN_TOKEN = process.env.ADMIN_TOKEN;
-if (!ADMIN_TOKEN || ADMIN_TOKEN.length === 0) {
-    console.warn("WARNING: ADMIN_TOKEN is not set. Admin routes will be unsecured.");
-}
 
 /**
  * Validates if a value is a non-empty string.

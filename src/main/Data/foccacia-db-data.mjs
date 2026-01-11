@@ -266,7 +266,7 @@ async function createGroup(token, groupName, description, competition, year) {
 }
 
 /**
- * Validates if a user owns a group or is an admin.
+ * Validates if a user owns a group.
  * 
  * @param {string} token 
  * @param {number} id 
@@ -282,12 +282,7 @@ async function validateGroupOwnership(token, id) {
     body: JSON.stringify({
       query: {
         bool: {
-          must: [{ term: { id } }],
-          should: [
-            { term: { token } },
-            { term: { token: process.env.ADMIN_TOKEN } }
-          ],
-          minimum_should_match: 1
+          must: [{ term: { id } }, { term: { token } }]
         }
       }
     })
@@ -299,7 +294,7 @@ async function validateGroupOwnership(token, id) {
 
   const group = res.hits.hits[0];
 
-  if (group._source.token !== token && token !== process.env.ADMIN_TOKEN) {
+  if (group._source.token !== token) {
     errorSheet.Unauthorized(
       `User is not authorized to modify group ${group._source.name}`,
       "data.validateGroupOwnership"

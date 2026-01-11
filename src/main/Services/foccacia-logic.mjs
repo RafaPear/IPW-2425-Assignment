@@ -2,20 +2,7 @@ import fapi from "../Data/foccacia-fapi-data.mjs";
 import { errorSheet } from "../error/foccacia-error.mjs";
 import utils from "../utils/foccacia-utils.mjs";
 
-const ADMIN_TOKEN = process.env.ADMIN_TOKEN;
-
 export default async function servicesFunction(data) {
-
-  // Initialize admin user
-  if (utils.isValidString(ADMIN_TOKEN)) {
-    try {
-      await data.createUser("admin", ADMIN_TOKEN, "admin")
-      utils.logInfo("Admin user created successfully", "servicesFunction");
-    } catch (err) {
-      if (err.code === 409) utils.logInfo("Admin user already exists", "servicesFunction");
-      else utils.logWarning(`Failed to create admin user: ${err.message || err}`, "servicesFunction");
-    }
-  }
 
   /**
    * Helper function for validation.

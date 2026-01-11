@@ -140,7 +140,7 @@ function createGroup(token, groupName, description, competition, year) {
 }
 
 /**
- * Validates if a user owns a group or is an admin.
+ * Validates if a user owns a group.
  * 
  * @param {string} token 
  * @param {number} id 
@@ -148,8 +148,7 @@ function createGroup(token, groupName, description, competition, year) {
  */
 function validateGroupOwnership(token, id) {
   const groupIndex = groups.findIndex(
-    (g) => g.id === id &&
-      (g.token === token || token === process.env.ADMIN_TOKEN)
+    (g) => g.id === id && g.token === token
   );
   const group = groups[groupIndex];
   if (!utils.isValidString(token)) {
@@ -157,9 +156,6 @@ function validateGroupOwnership(token, id) {
   }
   if (!group) {
     errorSheet.NotFound(`Group not found`, "data.validateGroupOwnership");
-  }
-  if (group.token !== token && token !== process.env.ADMIN_TOKEN) {
-    errorSheet.Unauthorized(`User is not authorized to modify group ${group.name}`, "data.validateGroupOwnership");
   }
   return groupIndex;
 }

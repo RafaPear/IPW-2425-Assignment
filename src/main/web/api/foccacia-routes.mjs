@@ -51,17 +51,6 @@ export default function webapiFunction(services) {
   }
 
   /**
-   * Retrieves all users.
-   *
-   * @param {Object} req - The HTTP request object.
-   * @param {Object} res - The HTTP response object.
-   * @returns {Promise<void>} - A promise that resolves when the response is sent.
-   */
-  async function getAllUsers(req, res) {
-    res.status(200).json(await services.getAllUsers());
-  }
-
-  /**
    * Creates a new group for a user.
    *
    * @param {Object} req - The HTTP request object.
@@ -156,7 +145,6 @@ export default function webapiFunction(services) {
     getTeams,
     createUser,
     deleteUser,
-    getAllUsers,
     createGroup,
     editGroup,
     listAllGroups,

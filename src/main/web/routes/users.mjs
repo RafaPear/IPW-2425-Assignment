@@ -1,7 +1,7 @@
 import { Router } from "express";
 import passport from "passport";
 
-export default function usersRouter(error, webUi, webApi, adminAuthMiddleware, userAuthMiddleware) {
+export default function usersRouter(error, webUi, webApi, userAuthMiddleware) {
     const router = Router();
 
     router.get("/logIn", error.wrap(webUi.getLogIn));
@@ -31,7 +31,6 @@ export default function usersRouter(error, webUi, webApi, adminAuthMiddleware, u
     router.post("/profile/update-password", userAuthMiddleware, error.wrap(webUi.postUpdatePassword));
 
     router.post("/api/users", error.wrap(webApi.createUser));
-    router.get("/api/users", adminAuthMiddleware, error.wrap(webApi.getAllUsers));
     router.delete("/api/users", userAuthMiddleware, error.wrap(webApi.deleteUser));
 
     return router;

@@ -142,7 +142,6 @@ const webApi = webapiFunction(services);
 const webUi = webuiFunction(services);
 const {
   initConfigureApp,
-  adminAuthMiddleware,
   userAuthMiddleware,
   activateLoggingToFile,
 } = serverUtilsFunction(webApi);
@@ -173,7 +172,7 @@ configurePassport(app, services, secret);
 
 // Setup routers
 const homeR = homeRouter(error, webUi);
-const usersR = usersRouter(error, webUi, webApi, adminAuthMiddleware, userAuthMiddleware);
+const usersR = usersRouter(error, webUi, webApi, userAuthMiddleware);
 const competitionsR = competitionsRouter(error, webUi, webApi);
 const groupsR = groupsRouter(error, webUi, webApi, userAuthMiddleware);
 const apiPlayersR = apiPlayersRouter(error, webApi, userAuthMiddleware);

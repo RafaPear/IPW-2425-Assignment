@@ -1,44 +1,66 @@
-// Create a user.
-POST http://localhost:3000/users
+### Criar utilizador (devolve token)
+POST http://localhost:3000/api/users
 Content-Type: application/json
+Accept: application/json
+
 {
-  	"username": "user1"
+	"username": "user1",
+	"password": "palavra-passe-segura"
 }
-###
-// Show all users (Requires admin token from logic).
-GET http://localhost:3000/users
-Authorization: supersecrettoken123
-###
-// Delete a certain user.
-DELETE http://localhost:3000/users
-// Authorization: <insert-token>
-###
-// Create a group to a certain user.
-POST http://localhost:3000/groups
-// Authorization: <insert-token>
+
+### Apagar o utilizador autenticado
+# Precisa de sessão (cookie `connect.sid`) e do token em Bearer
+DELETE http://localhost:3000/api/users
+Authorization: Bearer <token-do-utilizador>
+Cookie: connect.sid=<cookie-da-sessao>
+
+### Criar grupo
+POST http://localhost:3000/api/groups
+Authorization: Bearer <token-do-utilizador>
+Cookie: connect.sid=<cookie-da-sessao>
 Content-Type: application/json
+
 {
-	//description,
-	//competition,
-	//year
+	"name": "Melhor Onze",
+	"description": "Premier League 2025",
+	"competition": "PL",
+	"year": 2025
 }
-### 
-// List all groups from a certain user.
-GET http://localhost:3000/groups
-// Authorization: <insert-token>
-###
-// Get a group's details from a certain user.
-GET http://localhost:3000/groups/1
-// Authorization: <insert-token>
-###
-// Delete a group from a certain user.
-DELETE http://localhost:3000/groups/1
-// Authorization: <insert-token>
-###
-// Add a player to a group from a certain user.
-POST http://localhost:3000/groups/1/1111
-// Authorization: <insert-token>
-###
-// Remove a player from a group from a certain user.
-DELETE http://localhost:3000/groups/1/1111
-// Authorization: <insert-token>
+
+### Listar grupos do utilizador
+GET http://localhost:3000/api/groups
+Authorization: Bearer <token-do-utilizador>
+Cookie: connect.sid=<cookie-da-sessao>
+Accept: application/json
+
+### Detalhes de um grupo
+GET http://localhost:3000/api/groups/1
+Authorization: Bearer <token-do-utilizador>
+Cookie: connect.sid=<cookie-da-sessao>
+Accept: application/json
+
+### Atualizar nome/descrição de um grupo
+PUT http://localhost:3000/api/groups/1
+Authorization: Bearer <token-do-utilizador>
+Cookie: connect.sid=<cookie-da-sessao>
+Content-Type: application/json
+
+{
+	"name": "Onze Atualizado",
+	"description": "Notas do professor"
+}
+
+### Apagar um grupo
+DELETE http://localhost:3000/api/groups/1
+Authorization: Bearer <token-do-utilizador>
+Cookie: connect.sid=<cookie-da-sessao>
+
+### Adicionar jogador a um grupo
+POST http://localhost:3000/api/groups/1/1111
+Authorization: Bearer <token-do-utilizador>
+Cookie: connect.sid=<cookie-da-sessao>
+
+### Remover jogador de um grupo
+DELETE http://localhost:3000/api/groups/1/1111
+Authorization: Bearer <token-do-utilizador>
+Cookie: connect.sid=<cookie-da-sessao>
