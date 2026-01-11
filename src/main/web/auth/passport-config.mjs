@@ -1,0 +1,57 @@
+import passport from "passport";
+import LocalStrategy from "passport-local";
+import expressSession from "express-session";
+
+export default function configurePassport(app, services, secret) {
+    // Session setup
+    app.use(
+        expressSession({
+            secret: `${secret}`,
+            resave: true,
+            saveUninitialized: true,
+            cookie: {
+                maxAge: 1000 * 24 * 60 * 60, // Cookie that lasts 1 day.
+            },
+        })
+    );
+
+    app.use(passport.initialize());
+    app.use(passport.session());
+
+    passport.serializeUser((user, done) => done(null, user.token));
+    passport.deserializeUser(async (token, done) => {
+        try {
+            const user = await services.getUserByToken(token);
+            if (user) {
+                 return done(null, { username: user.username, token: user.token });
+            }
+            return done(null, false);
+        } catch (err) {
+            return done(null, false);
+        }
+    });
+
+    // Local Strategy for username/password authentication
+    passport.use(new LocalStrategy({
+        usernameField: 'username',
+        passwordField: 'password'
+    }, async (username, password, done) => {
+        try {
+            const user = await services.verifyUser(username, password);
+            if (user) {
+                // Ensure we return the essential user info
+                return done(null, { username: user.username, token: user.token });
+            } else {
+                return done(null, false, { message: 'Invalid username or password' });
+            }
+        } catch (err) {
+            return done(null, false, { message: err.message });
+        }
+    }));
+
+    // Middleware to make user available in templates
+    app.use((req, res, next) => {
+        res.locals.user = req.user;
+        next();
+    });
+}

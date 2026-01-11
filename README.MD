@@ -130,14 +130,14 @@ The server application consists of the following modules:
    PORT=
    # API key for accessing the football data API
    FOOTBALL_API_KEY=
-   # Token for admin authentication
-   ADMIN_TOKEN=
    # Environment setting (development/production)
    NODE_ENV=
    # Data sheme to use (db/mem)
    DATA=
    # Data Base host
    DB_HOST=
+   # Secret for passport session
+   SECRET=
    ```
 
 3. **Run Unit Tests**:

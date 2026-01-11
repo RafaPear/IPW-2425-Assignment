@@ -9,8 +9,6 @@ import utils from "./utils/foccacia-utils.mjs";
 
 dotenv.config({ quiet: true });
 
-const ADMIN_TOKEN = process.env.ADMIN_TOKEN || "";
-
 export default function serverUtilsFunction(webApi) {
   function activateLoggingToFile(logFilePath) {
     fs.mkdirSync(logFilePath.replace(/\/[^\/]*$/, ""), { recursive: true });
@@ -63,37 +61,16 @@ export default function serverUtilsFunction(webApi) {
     }
   }
 
-  function adminAuthMiddleware(req, res, next) {
-    try {
-      const token = utils.parseAuthToken(req);
-      if (ADMIN_TOKEN.length == 0 || token !== ADMIN_TOKEN) {
-        return res.status(401).send("Unauthorized");
-      }
-      next();
-    } catch (err) {
-      utils.logError(`Error in adminAuthMiddleware: ${err.message}`, "adminAuthMiddleware");
-      error.ErrorMap(err, res);
+  function userAuthMiddleware(req, res, next) {
+    if (req.isAuthenticated()) {
+      return next();
     }
-  }
-
-  async function userAuthMiddleware(req, res, next) {
-    try {
-      const token = utils.parseAuthToken(req);
-      const authenticated = await webApi.authUser(token);
-      if (authenticated || (ADMIN_TOKEN.length > 0 && token === ADMIN_TOKEN)) {
-        return next();
-      }
-      res.status(401).send("Unauthorized");
-    } catch (err) {
-      utils.logError(`Error in userAuthMiddleware: ${err.message}: ${err.cause}`, "userAuthMiddleware");
-      error.ErrorMap(err, res);
-    }
+    res.redirect('/logIn');
   }
 
   return {
     initConfigureApp,
     activateLoggingToFile,
-    adminAuthMiddleware,
     userAuthMiddleware,
   }
 }

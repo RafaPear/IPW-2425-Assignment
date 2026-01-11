@@ -19,8 +19,6 @@ tags:
     description: Operations about users.
   - name: Groups
     description: Operations about group management.
-  - name: Admin
-    description: Operations that are only possible with the admin token.
 security:
   - bearerAuth: []
 paths:
@@ -111,6 +109,7 @@ paths:
               $ref: '#/components/schemas/User'
             example:
               username: username1
+              password: password123
         required: false
       responses:
         '201':
@@ -123,27 +122,6 @@ paths:
           description: Bad Request
         '409':
           description: Conflict
-        'default':
-          description: Error Format
-          content:
-            application/json:
-                schema:
-                  $ref: '#/components/schemas/Error'
-    get:
-      tags:
-        - Admin
-      summary: Shows all users.
-      description: Shows all users' usernames and their respective tokens.
-      operationId: getUsers
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: Successful Operation
-        '404':
-          description: Content Not Found
-        '500':
-          description: Internal Server Error
         'default':
           description: Error Format
           content:
@@ -458,6 +436,9 @@ components:
         username:
           type: string
           example: username1
+        password:
+          type: string
+          example: password123
         token:
           type: string
           example: 23e92fd3-aec8-4806-b9c9-90f944e062e1

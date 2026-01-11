@@ -41,6 +41,7 @@ async function fetchDB(req, options = {}) {
 
     utils.logError(
       `Elasticsearch error details: ${detailedError}`,
+      "foccacia-db-data.fetchDB"
     );
 
     errorSheet.InternalServerError(
@@ -52,13 +53,16 @@ async function fetchDB(req, options = {}) {
   return data;
 }
 
-// ===================================================
-// POR AMOR A DEUS, NÃO ALTERAR A ORDEM DAS FUNÇÕES
-// ===================================================
-
 // ---------------- User Management ----------------
 
-async function createUser(username, token) {
+/**
+ * Creates a new user in the database.
+ * 
+ * @param {string} username 
+ * @param {string} token 
+ * @param {string} password 
+ */
+async function createUser(username, token, password) {
   if (!utils.isValidString(username) || !utils.isValidString(token)) {
     errorSheet.BadRequest("Invalid username or token", "data.createUser");
   }
@@ -66,7 +70,7 @@ async function createUser(username, token) {
   const existing = await fetchDB(`/users/_search`, {
     method: "POST",
     body: JSON.stringify({
-      query: { term: { username } }
+      query: { term: { "username": username } }
     })
   });
 
@@ -76,10 +80,47 @@ async function createUser(username, token) {
 
   await fetchDB(`/users/_doc/${token}`, {
     method: "PUT",
-    body: JSON.stringify({ username, token, groupAmount: 0 })
+    body: JSON.stringify({ username, token, password, groupAmount: 0 })
   });
 }
 
+/**
+ * Verifies user credentials against the database.
+ * 
+ * @param {string} username 
+ * @param {string} password 
+ * @returns {Promise<Object|null>} User object or null
+ */
+async function checkUserCredentials(username, password) {
+  if (!utils.isValidString(username) || !utils.isValidString(password)) {
+    return null;
+  }
+
+  const res = await fetchDB(`/users/_search`, {
+    method: "POST",
+    body: JSON.stringify({
+      query: { 
+        bool: {
+          must: [
+            { term: { "username": username } },
+            { term: { "password.keyword": password } }
+          ]
+        }
+      }
+    })
+  });
+
+  if (res.hits.total.value > 0) {
+     return res.hits.hits[0]._source;
+  }
+  return null;
+}
+
+/**
+ * Deletes a user from the database.
+ * 
+ * @param {string} token 
+ */
 async function deleteUser(token) {
   if (!utils.isValidString(token)) {
     errorSheet.BadRequest("Invalid token", "data.deleteUser");
@@ -99,6 +140,10 @@ async function deleteUser(token) {
   await fetchDB(`/users/_doc/${token}`, { method: "DELETE" });
 }
 
+/**
+ * Retrieves all users from the database.
+ * @returns {Promise<Array>} List of users
+ */
 async function getAllUsers() {
   const res = await fetchDB(`/users/_search`, {
     method: "POST",
@@ -111,6 +156,12 @@ async function getAllUsers() {
   return res.hits.hits.map(h => h._source);
 }
 
+/**
+ * Checks if a user token exists in the database.
+ * 
+ * @param {string} token 
+ * @returns {Promise<boolean>} True if valid
+ */
 async function checkUserToken(token) {
   if (!utils.isValidString(token)) return false;
 
@@ -124,6 +175,35 @@ async function checkUserToken(token) {
   return res.hits.total.value > 0;
 }
 
+/**
+ * Retrieves a user by their token.
+ * 
+ * @param {string} token 
+ * @returns {Promise<Object|null>} User object or null
+ */
+async function getUserByToken(token) {
+    if (!utils.isValidString(token)) return null;
+
+    const res = await fetchDB(`/users/_search`, {
+        method: "POST",
+        body: JSON.stringify({
+            query: { term: { token } }
+        })
+    });
+
+    if (res.hits.total.value > 0) {
+        return res.hits.hits[0]._source;
+    }
+    return null;
+}
+
+/**
+ * Updates the user's group count.
+ * 
+ * @param {string} token 
+ * @param {number} delta - Amount to change
+ * @returns {Promise<number>} New group amount
+ */
 async function updateUserGroupAmount(token, delta) {
   const res = await fetchDB(`/users/_search`, {
     method: "POST",
@@ -147,7 +227,7 @@ async function updateUserGroupAmount(token, delta) {
     Infinity
   );
 
-  await fetchDB(`/users/_update/${token}`, {
+  await fetchDB(`/users/_update/${token}?refresh=wait_for`, {
     method: "POST",
     body: JSON.stringify({
       doc: { groupAmount: newAmount }
@@ -159,6 +239,15 @@ async function updateUserGroupAmount(token, delta) {
 
 // ---------------- Group Management ----------------
 
+/**
+ * Creates a new group in the database and updates user's group count.
+ * 
+ * @param {string} token 
+ * @param {string} groupName 
+ * @param {string} description 
+ * @param {string} competition 
+ * @param {number} year 
+ */
 async function createGroup(token, groupName, description, competition, year) {
   const id = await updateUserGroupAmount(token, 1);
 
@@ -176,6 +265,13 @@ async function createGroup(token, groupName, description, competition, year) {
   });
 }
 
+/**
+ * Validates if a user owns a group.
+ * 
+ * @param {string} token 
+ * @param {number} id 
+ * @returns {Promise<Object>} Elasticsearch hit object
+ */
 async function validateGroupOwnership(token, id) {
   if (!utils.isValidString(token)) {
     errorSheet.BadRequest(`Invalid token ${token}`, "data.validateGroupOwnership");
@@ -186,12 +282,7 @@ async function validateGroupOwnership(token, id) {
     body: JSON.stringify({
       query: {
         bool: {
-          must: [{ term: { id } }],
-          should: [
-            { term: { token } },
-            { term: { token: process.env.ADMIN_TOKEN } }
-          ],
-          minimum_should_match: 1
+          must: [{ term: { id } }, { term: { token } }]
         }
       }
     })
@@ -203,7 +294,7 @@ async function validateGroupOwnership(token, id) {
 
   const group = res.hits.hits[0];
 
-  if (group._source.token !== token && token !== process.env.ADMIN_TOKEN) {
+  if (group._source.token !== token) {
     errorSheet.Unauthorized(
       `User is not authorized to modify group ${group._source.name}`,
       "data.validateGroupOwnership"
@@ -213,6 +304,12 @@ async function validateGroupOwnership(token, id) {
   return group;
 }
 
+/**
+ * Lists all groups for a user.
+ * 
+ * @param {string} token 
+ * @returns {Promise<Array>} List of groups
+ */
 async function listAllGroups(token) {
   const res = await fetchDB(`/groups/_search`, {
     method: "POST",
@@ -225,11 +322,26 @@ async function listAllGroups(token) {
   return res.hits.hits.map(h => h._source);
 }
 
+/**
+ * Retrieves details of a specific group.
+ * 
+ * @param {string} token 
+ * @param {number} id 
+ * @returns {Promise<Object>} Group details
+ */
 async function getGroupDetails(token, id) {
   const group = await validateGroupOwnership(token, id);
   return group._source;
 }
 
+/**
+ * Edits a group's name or description.
+ * 
+ * @param {string} token 
+ * @param {number} id 
+ * @param {string} newName 
+ * @param {string} newDescription 
+ */
 async function editGroup(token, id, newName, newDescription) {
   const group = await validateGroupOwnership(token, id);
 
@@ -238,13 +350,19 @@ async function editGroup(token, id, newName, newDescription) {
   if (newDescription) updates.description = newDescription;
 
   if (Object.keys(updates).length > 0) {
-    await fetchDB(`/groups/_update/${group._id}`, {
+    await fetchDB(`/groups/_update/${group._id}?refresh=wait_for`, {
       method: "POST",
       body: JSON.stringify({ doc: updates })
     });
   }
 }
 
+/**
+ * Deletes a group and decrements user's group count.
+ * 
+ * @param {string} token 
+ * @param {number} id 
+ */
 async function deleteGroup(token, id) {
   const group = await validateGroupOwnership(token, id);
   await updateUserGroupAmount(token, -1);
@@ -253,6 +371,13 @@ async function deleteGroup(token, id) {
 
 // ---------------- Player Management ----------------
 
+/**
+ * Adds a player to a group if not full and player valid.
+ * 
+ * @param {string} token 
+ * @param {number} id 
+ * @param {Object} player 
+ */
 async function addPlayerToGroup(token, id, player) {
   const group = await validateGroupOwnership(token, id);
 
@@ -265,7 +390,7 @@ async function addPlayerToGroup(token, id, player) {
     );
   }
 
-  await fetchDB(`/groups/_update/${group._id}`, {
+  await fetchDB(`/groups/_update/${group._id}?refresh=wait_for`, {
     method: "POST",
     body: JSON.stringify({
       doc: {
@@ -275,19 +400,32 @@ async function addPlayerToGroup(token, id, player) {
   });
 }
 
-async function removePlayerFromGroup(token, id, playerId) {
+/**
+ * Removes one or more players from a group.
+ * 
+ * @param {string} token 
+ * @param {number} id 
+ * @param {number|Array<number>} playerIds - Single ID or array of IDs
+ */
+async function removePlayerFromGroup(token, id, playerIds) {
   const group = await validateGroupOwnership(token, id);
+  
+  const idsToRemove = Array.isArray(playerIds) ? playerIds : [playerIds];
+  const originalCount = group._source.players.length;
 
-  const players = group._source.players.filter(p => p.id !== playerId);
+  const players = group._source.players.filter(p => !idsToRemove.includes(p.id));
 
-  if (players.length === group._source.players.length) {
+  // Check if anything was actually removed
+  if (players.length === originalCount) {
+    // If we tried to remove specific IDs and none were found
+    const idsString = idsToRemove.join(', ');
     errorSheet.NotFound(
-      `Player with ID ${playerId} not found in group ${id}`,
+      `No matching players found with IDs [${idsString}] in group ${id}`,
       "data.removePlayerFromGroup"
     );
   }
 
-  await fetchDB(`/groups/_update/${group._id}`, {
+  await fetchDB(`/groups/_update/${group._id}?refresh=wait_for`, {
     method: "POST",
     body: JSON.stringify({ doc: { players } })
   });
@@ -295,6 +433,11 @@ async function removePlayerFromGroup(token, id, playerId) {
 
 // ---------------- Player Utils ----------------
 
+/**
+ * Validates a player object and checks if they are already in the group.
+ * @param {Object} player 
+ * @param {Object} group 
+ */
 function validatePlayerInGroup(player, group) {
   if (!utils.isValidPlayer(player)) {
     errorSheet.InternalServerError("Invalid player object", "data.validatePlayerInGroup");
@@ -302,6 +445,11 @@ function validatePlayerInGroup(player, group) {
   validatePlayerIdInGroup(player.id, group);
 }
 
+/**
+ * Checks if a player ID already exists in the group.
+ * @param {number} playerId 
+ * @param {Object} group 
+ */
 function validatePlayerIdInGroup(playerId, group) {
   if (group.players.find(p => p.id === playerId)) {
     errorSheet.Conflict(
@@ -313,6 +461,17 @@ function validatePlayerIdInGroup(playerId, group) {
 
 // ---------------- Builders ----------------
 
+/**
+ * Constructs a player object with validation.
+ * @param {number} playerId 
+ * @param {string} playerName 
+ * @param {number} teamId 
+ * @param {string} teamName 
+ * @param {string} position 
+ * @param {string} nationality 
+ * @param {number} age 
+ * @returns {Object} Player object
+ */
 function playerObjectBuilder(
   playerId,
   playerName,
@@ -355,6 +514,42 @@ function playerObjectBuilder(
   };
 }
 
+/**
+ * Updates a user's password.
+ * 
+ * @param {string} token 
+ * @param {string} oldPassword 
+ * @param {string} newPassword 
+ */
+async function updateUserPassword(token, oldPassword, newPassword) {
+  const res = await fetchDB(`/users/_search`, {
+    method: "POST",
+    body: JSON.stringify({
+      query: { term: { _id: token } }
+    })
+  });
+
+  if (res.hits.total.value === 0) {
+    errorSheet.NotFound(
+      `User with token ${token} not found`,
+      "data.updateUserPassword"
+    );
+  }
+
+  const user = res.hits.hits[0]._source;
+
+  if (user.password !== oldPassword) {
+    errorSheet.Unauthorized("Invalid old password", "data.updateUserPassword");
+  }
+
+  await fetchDB(`/users/_update/${token}?refresh=wait_for`, {
+    method: "POST",
+    body: JSON.stringify({
+      doc: { password: newPassword }
+    })
+  });
+}
+
 // ---------------- Exports ----------------
 
 export const dbData = {
@@ -362,6 +557,9 @@ export const dbData = {
   deleteUser,
   getAllUsers,
   checkUserToken,
+  checkUserCredentials,
+  getUserByToken,
+  updateUserPassword,
 
   createGroup,
   deleteGroup,

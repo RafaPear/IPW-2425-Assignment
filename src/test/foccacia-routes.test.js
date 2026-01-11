@@ -14,7 +14,6 @@ describe('Foccacia Routes', () => {
       getTeams: sinon.stub(),
       createUser: sinon.stub(),
       deleteUser: sinon.stub(),
-      getAllUsers: sinon.stub(),
       createGroup: sinon.stub(),
       editGroup: sinon.stub(),
       listAllGroups: sinon.stub(),
@@ -115,17 +114,8 @@ describe('Foccacia Routes', () => {
   });
 
   describe('getAllUsers', () => {
-    it('should return all users', async () => {
-      const mockUsers = [
-        { username: 'user1', token: 't1' },
-        { username: 'user2', token: 't2' }
-      ];
-      mockServices.getAllUsers.resolves(mockUsers);
-
-      await webApi.getAllUsers(req, res);
-
-      expect(res.statusCode).to.equal(200);
-      expect(res.jsonData).to.deep.equal(mockUsers);
+    it('is removed (admin functionality no longer supported)', () => {
+      expect(webApi.getAllUsers).to.be.undefined;
     });
   });
 

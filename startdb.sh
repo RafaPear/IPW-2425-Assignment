@@ -8,4 +8,10 @@ if [ ! -f "$ELASTIC_DIR/elasticsearch" ]; then
 fi
 
 echo "🚀 A iniciar Elasticsearch..."
+
+# Force usage of local JAVA_HOME if available, fixing "bundled JDK not found" errors
+if [ -n "$JAVA_HOME" ]; then
+  export ES_JAVA_HOME="$JAVA_HOME"
+fi
+
 "$ELASTIC_DIR/elasticsearch"

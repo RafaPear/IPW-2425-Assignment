@@ -1,20 +1,75 @@
-<div class="row justify-content-center">
-    <div class="col-md-6">
-        <div class="card fc-surface shadow-sm">
-            <div class="card-body">
-                <h1 class="h4 fw-bold mb-3 text-warning">Login</h1>
-                <form action="/login" method="post" class="d-flex flex-column gap-3">
-                    <div>
-                        <label for="textUsername" class="form-label">Username</label>
-                        <input type="text" class="form-control bg-dark text-light border-secondary" id="textUsername" name="username" required>
+<div style="min-height: calc(100vh - 120px); display: flex; align-items: center; justify-content: center;">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h1 class="fw-bold" style="letter-spacing: 0.08em; font-size: 2.5rem; margin-bottom: 0.5rem;">FOCCACIA</h1>
+            <p class="text-secondary fw-semibold">Manage Your Best XI Groups</p>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-md-5">
+                <div class="card fc-surface shadow-lg" style="border-radius: var(--radius-lg);">
+                    <div class="card-header">
+                        <h3 class="mb-0 fw-bold" style="color: var(--primary);">Sign In</h3>
                     </div>
-                    <div>
-                        <label for="token" class="form-label">Token</label>
-                        <input type="text" class="form-control bg-dark text-light border-secondary" id="token" name="token" required>
+                    <div class="card-body p-4">
+                        {{#if error}}
+                        <div class="alert alert-danger mb-3" role="alert">
+                            <strong>Error:</strong> {{error}}
+                        </div>
+                        {{/if}}
+                        <form action="/logIn" method="POST" id="logInForm" class="d-flex flex-column gap-3">
+                            <div>
+                                <label for="logInUsername" class="form-label">Username</label>
+                                <input type="text" class="form-control" id="logInUsername" name="username" required autofocus autocomplete="username">
+                            </div>
+                            <div>
+                                <label for="logInPassword" class="form-label">Password</label>
+                                <input type="password" class="form-control" id="logInPassword" name="password" required autocomplete="current-password">
+                            </div>
+                            <button type="submit" class="btn btn-outline-light w-100 fw-bold">Sign In</button>
+                        </form>
                     </div>
-                    <button type="submit" class="btn btn-outline-light">Login</button>
-                </form>
+                </div>
+
+                <div class="text-center mt-4">
+                    <p class="text-secondary mb-0">Don't have an account? <a href="#newUserForm" class="text-warning fw-bold" onclick="document.getElementById('newUserForm').scrollIntoView({behavior: 'smooth'}); return false;">Create one</a></p>
+                </div>
+            </div>
+        </div>
+
+        <hr class="my-5" style="border-color: var(--border); opacity: 0.3;">
+
+        <div class="row justify-content-center">
+            <div class="col-md-5">
+                <div class="card fc-surface shadow-lg" style="border-radius: var(--radius-lg);" id="newUserForm">
+                    <div class="card-header">
+                        <h3 class="mb-0 fw-bold" style="color: var(--primary);">Create Account</h3>
+                    </div>
+                    <div class="card-body p-4" id="createUserBlock">
+                        <form action="/users" method="POST" id="createUserForm" class="d-flex flex-column gap-3">
+                            <div>
+                                <label for="newUsername" class="form-label">Choose Username</label>
+                                <input type="text" class="form-control" id="newUsername" name="username" required placeholder="User" autocomplete="username">
+                            </div>
+                            <div>
+                                <label for="newPassword" class="form-label">Password</label>
+                                <input type="password" class="form-control" id="newPassword" name="password" required placeholder="******" autocomplete="new-password">
+                            </div>
+                            <div>
+                                <label for="confirmPassword" class="form-label">Confirm Password</label>
+                                <input type="password" class="form-control" id="confirmPassword" name="confirmPassword" required placeholder="******" autocomplete="new-password">
+                            </div>
+                            <button type="submit" class="btn btn-outline-light w-100 fw-bold">Register</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="text-center mt-4">
+                    <p class="text-secondary mb-0">Already have an account? <a href="#" class="text-warning fw-bold" onclick="document.getElementById('logInUsername').focus(); return false;">Sign in</a></p>
+                </div>
             </div>
         </div>
     </div>
 </div>
+
+<script src="/javascript/auth.js"></script>

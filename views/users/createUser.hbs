@@ -4,12 +4,22 @@
             <div class="card-body">
                 <h1 class="h4 fw-bold mb-3 text-warning">Create User</h1>
                 <form action="/users" method="post" class="d-flex flex-column gap-3">
-                    <div>
+                     <div>
                         <label for="username" class="form-label">Username</label>
-                        <input type="text" class="form-control bg-dark text-light border-secondary" id="username" name="username" required>
+                        <input type="text" class="form-control bg-dark text-light border-secondary" id="username" name="username" required autocomplete="username">
+                    </div>
+                    <div>
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" class="form-control bg-dark text-light border-secondary" id="password" name="password" required autocomplete="new-password">
                     </div>
                     <button type="submit" class="btn btn-outline-light">Create</button>
                 </form>
+            </div>
+            <div>
+                <tr>
+                    <h2 class="h4 fw-bold mb-3 text-warning">Already registered? Then </h2>
+                    <a href="/logIn">log in</a>
+                </tr>
             </div>
         </div>
     </div>

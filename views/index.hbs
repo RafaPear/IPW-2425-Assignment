@@ -1,15 +1,53 @@
-<div class="text-center mb-4 fc-header">
-    <p class="text-uppercase text-secondary fw-semibold small mb-1">Home</p>
-    <h1 class="fw-bold" style="letter-spacing: 0.08em;">FOCCACIA</h1>
+<div class="text-center mb-5 mt-4">
+    <h1 class="fw-bold" style="letter-spacing: 0.08em; font-size: 3rem; margin-bottom: 0.5rem;">FOCCACIA</h1>
+    <p class="fw-semibold small mb-4">FOotball Complete Clubs API and Chelas Internet App</p>
 </div>
 
-<div class="card fc-surface shadow-lg">
-    <div class="card-body">
-        <h5 class="card-title text-warning" style="letter-spacing: 0.08em;">About</h5>
-        <p class="card-text text-light-50 mb-0">
-            The FOCCACIA (FOotball Complete Clubs API and Chelas Internet App) service is a web-based
-            application that delivers football-related data — competitions, teams, and players — while letting
+<div class="card fc-surface shadow-lg" style="max-width: 900px; margin: 0 auto;">
+    <div class="card-body p-4">
+        <h5 class="card-title fw-bold mb-3" style="letter-spacing: 0.08em; color: var(--primary);">What is FOCCACIA?</h5>
+        <p class="card-text mb-0" style="line-height: 1.8;">
+            FOCCACIA is a web-based application that delivers football-related data — competitions, teams, and players — while letting
             you craft and manage personalized "Best XI" groups from your favorite competitions and seasons.
         </p>
+        
+        <hr class="my-4" style="border-color: var(--border);">
+        
+        <div class="row g-3">
+            <div class="col-md-4 text-center">
+                <div class="mb-2">
+                    <span class="badge bg-warning" style="font-size: 1.2rem; padding: 0.75rem 1rem;">🏆</span>
+                </div>
+                <h6 class="fw-bold">Browse Competitions</h6>
+                <p class="small mb-0" style="color: var(--muted);">Explore top football leagues and their teams</p>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="mb-2">
+                    <span class="badge bg-warning" style="font-size: 1.2rem; padding: 0.75rem 1rem;">⭐</span>
+                </div>
+                <h6 class="fw-bold">Create Your Groups</h6>
+                <p class="small mb-0" style="color: var(--muted);">Build your perfect Best XI from any season</p>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="mb-2">
+                    <span class="badge bg-warning" style="font-size: 1.2rem; padding: 0.75rem 1rem;">👥</span>
+                </div>
+                <h6 class="fw-bold">Manage Collections</h6>
+                <p class="small mb-0" style="color: var(--muted);">Organize players in your personalized groups</p>
+            </div>
+        </div>
+
+        <hr class="my-4" style="border-color: var(--border);">
+        
+        <div class="text-center">
+            {{#if user}}
+                <p class="mb-3">Welcome, <strong style="color: var(--primary);">{{user.username}}</strong>! Ready to create your Best XI?</p>
+                <a href="/competitions" class="btn btn-outline-light me-2">Browse Competitions</a>
+                <a href="/groups" class="btn btn-outline-light">View Groups</a>
+            {{else}}
+                <p class="mb-3" style="color: var(--text-secondary);">Sign in or create an account to get started</p>
+                <a href="/logIn" class="btn btn-outline-light">Sign In / Register</a>
+            {{/if}}
+        </div>
     </div>
 </div>

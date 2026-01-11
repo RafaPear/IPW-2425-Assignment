@@ -34,7 +34,7 @@ export default function webapiFunction(services) {
    */
   async function createUser(req, res) {
     const token = crypto.randomUUID();
-    await services.createUser(req.body.username, token);
+    await services.createUser(req.body.username, token, req.body.password);
     res.status(201).json({ username: req.body.username, token });
   }
 
@@ -48,17 +48,6 @@ export default function webapiFunction(services) {
   async function deleteUser(req, res) {
     await services.deleteUser(utils.parseAuthToken(req));
     res.status(204).end();
-  }
-
-  /**
-   * Retrieves all users.
-   *
-   * @param {Object} req - The HTTP request object.
-   * @param {Object} res - The HTTP response object.
-   * @returns {Promise<void>} - A promise that resolves when the response is sent.
-   */
-  async function getAllUsers(req, res) {
-    res.status(200).json(await services.getAllUsers());
   }
 
   /**
@@ -156,7 +145,6 @@ export default function webapiFunction(services) {
     getTeams,
     createUser,
     deleteUser,
-    getAllUsers,
     createGroup,
     editGroup,
     listAllGroups,

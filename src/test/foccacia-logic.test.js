@@ -13,6 +13,7 @@ describe("Foccacia logic", () => {
 
     beforeEach(() => {
         fetchStub = sinon.stub(global, "fetch");
+        fapi.clearCache();
     });
 
     afterEach(() => {
@@ -109,7 +110,7 @@ describe("Foccacia logic", () => {
             const username = "testuser";
             const tokten = "t1";
 
-            await services.createUser(username, tokten);
+            await services.createUser(username, tokten, "pass1");
 
             const users = memData.getAllUsers();
             expect(users).to.have.length(1);
@@ -120,7 +121,7 @@ describe("Foccacia logic", () => {
 
         it("creating user with empty username throws error", async () => {
             try {
-                await services.createUser("", "t1");
+                await services.createUser("", "t1", "p1");
                 expect.fail("Expected error");
             } catch (err) {
                 if (!__test__.isValidError(err)) {
@@ -135,7 +136,7 @@ describe("Foccacia logic", () => {
 
         it("creating user with invalid useranem throws error", async () => {
             try {
-                await services.createUser(2, "t1");
+                await services.createUser(2, "t1", "p1");
                 expect.fail("Expected error");
             } catch (err) {
                 if (!__test__.isValidError(err)) {
@@ -150,7 +151,7 @@ describe("Foccacia logic", () => {
 
         it("creating user with empty token throws error", async () => {
             try {
-                await services.createUser("testuser", "");
+                await services.createUser("testuser", "", "p1");
                 expect.fail("Expected error");
             } catch (err) {
                 if (!__test__.isValidError(err)) {
@@ -165,7 +166,7 @@ describe("Foccacia logic", () => {
 
         it("creating user with invalid token throws error", async () => {
             try {
-                await services.createUser("testuser", 123);
+                await services.createUser("testuser", 123, "p1");
                 expect.fail("Expected error");
             } catch (err) {
                 if (!__test__.isValidError(err)) {
@@ -182,7 +183,7 @@ describe("Foccacia logic", () => {
     describe("deleteUser", () => {
         beforeEach(() => {
             testData.users.length = 0;
-            memData.createUser("user1", "t1");
+            memData.createUser("user1", "t1", "pass1");
         });
 
         afterEach(() => {
@@ -190,12 +191,14 @@ describe("Foccacia logic", () => {
         });
 
         it("deletes user successfully", async () => {
-            memData.createUser("user2", "t2");
+            memData.createUser("user2", "t2", "pass2");
             await services.deleteUser("t2");
 
             const users = memData.getAllUsers();
             expect(users).to.have.length(1);
-            expect(users[0]).to.deep.equal({ username: "user1", token: "t1", groupAmount: 0 });
+            // check if password exists or ignore it in comparison
+            expect(users[0].username).to.equal("user1");
+            expect(users[0].token).to.equal("t1");
         });
 
         it("deleting user with non-existing token throws error", async () => {
