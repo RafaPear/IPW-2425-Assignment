@@ -111,6 +111,7 @@ paths:
               $ref: '#/components/schemas/User'
             example:
               username: username1
+              password: password123
         required: false
       responses:
         '201':
@@ -458,6 +459,9 @@ components:
         username:
           type: string
           example: username1
+        password:
+          type: string
+          example: password123
         token:
           type: string
           example: 23e92fd3-aec8-4806-b9c9-90f944e062e1

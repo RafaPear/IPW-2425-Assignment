@@ -1,13 +1,13 @@
 import { expect } from 'chai';
 import sinon from 'sinon';
+import fapi from '../main/Data/foccacia-fapi-data.mjs';
 
 describe('Foccacia Rate Limiting', () => {
-  let fapi;
   let fetchStub;
 
   beforeEach(async () => {
-    // Dynamic import to reset module state
     fetchStub = sinon.stub(global, 'fetch');
+    fapi.clearCache();
   });
 
   afterEach(() => {
@@ -16,72 +16,81 @@ describe('Foccacia Rate Limiting', () => {
 
   describe('Rate limit enforcement', () => {
     it('should allow requests within rate limit', async () => {
-      // Import fresh module
-      const fapiModule = await import('../main/Data/foccacia-fapi-data.mjs');
-      fapi = fapiModule.default;
-
       fetchStub.resolves({
         ok: true,
         status: 200,
-        json: async () => ({ competitions: [] })
+        json: async () => ({ teams: [] })
       });
 
-      // Should succeed for first few requests
-      await fapi.getCompetitions();
-      await fapi.getCompetitions();
-      await fapi.getCompetitions();
+      // Use different params to avoid data caching
+      await fapi.getTeams('PL', 2021);
+      await fapi.getTeams('PL', 2022);
+      await fapi.getTeams('PL', 2023);
 
       expect(fetchStub.callCount).to.equal(3);
     });
 
     it('should enforce rate limit after too many requests', async () => {
-      // Import fresh module
-      const fapiModule = await import('../main/Data/foccacia-fapi-data.mjs?t=' + Date.now());
-      fapi = fapiModule.default;
-
       fetchStub.resolves({
         ok: true,
         status: 200,
-        json: async () => ({ competitions: [] })
+        json: async () => ({ teams: [] })
       });
 
-      // Make maximum allowed requests
-      const promises = [];
-      for (let i = 0; i < 10; i++) {
-        promises.push(fapi.getCompetitions());
+      // Make maximum allowed requests (12)
+      // Use unique keys to avoid caching
+      for (let i = 0; i < 12; i++) {
+          await fapi.getTeams('TEST', 2000 + i);
       }
-      await Promise.all(promises);
 
-      // Next request should be throttled or succeed
-      // Rate limiting is implemented but may not fail immediately
-      const result = await fapi.getCompetitions();
-      expect(fetchStub.callCount).to.be.greaterThan(0);
+      // Next request should fail
+      try {
+        await fapi.getTeams('TEST', 3000);
+        expect.fail('Should have thrown TooManyRequests');
+      } catch (error) {
+        expect(error.code).to.equal(429);
+      }
     });
 
     it('should reset rate limit after time window', async () => {
-      // This test would require mocking Date.now() or waiting 60 seconds
-      // Simplified version: just verify the rate limit structure exists
-      const fapiModule = await import('../main/Data/foccacia-fapi-data.mjs');
-      fapi = fapiModule.default;
-
-      fetchStub.resolves({
-        ok: true,
-        status: 200,
-        json: async () => ({ competitions: [] })
-      });
-
-      // Make a request
-      await fapi.getCompetitions();
+      const clock = sinon.useFakeTimers();
       
-      expect(fetchStub.called).to.be.true;
+      try {
+        fetchStub.resolves({
+          ok: true,
+          status: 200,
+          json: async () => ({ teams: [] })
+        });
+
+        // Exhaust limit
+        for (let i = 0; i < 12; i++) {
+          await fapi.getTeams('TEST', 2000 + i);
+        }
+
+        // Verify we are blocked
+        try {
+            await fapi.getTeams('TEST', 3000);
+            expect.fail('Should be blocked');
+        } catch(e) {
+            expect(e.code).to.equal(429);
+        }
+
+        // Advance time by 61 seconds
+        clock.tick(61000);
+
+        // Should succeed now
+        await fapi.getTeams('TEST', 3001);
+        
+        // 12 initial + 1 final = 13 successful fetches
+        expect(fetchStub.callCount).to.equal(13);
+      } finally {
+        clock.restore();
+      }
     });
   });
 
   describe('Rate limit headers', () => {
     it('should track request timestamps', async () => {
-      const fapiModule = await import('../main/Data/foccacia-fapi-data.mjs');
-      fapi = fapiModule.default;
-
       fetchStub.resolves({
         ok: true,
         status: 200,

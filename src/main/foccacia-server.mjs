@@ -22,14 +22,16 @@ import apiPlayersRouter from "./web/routes/apiPlayers.mjs";
 
 dotenv.config({ quiet: true });
 
-let DATA_SHEME = process.env.DATA;
+const serverState = {
+  dataScheme: process.env.DATA
+};
 const secret = process.env.SECRET;
 
 process.on("exit", (code) =>
-  console.log(`\n[EXIT] Process exiting with code: ${code}`)
+  utils.logInfo(`[EXIT] Process exiting with code: ${code}`, "foccacia-server")
 );
 process.on("beforeExit", (code) =>
-  console.log(`\n[BEFORE EXIT] Process about to exit with code: ${code}`)
+  utils.logInfo(`[BEFORE EXIT] Process about to exit with code: ${code}`, "foccacia-server")
 );
 
 // Elasticsearch index mappings
@@ -56,7 +58,8 @@ async function getData(scheme) {
     if (scheme === "mem") utils.logInfo("Using in-memory storage", "getData");
     else
       utils.logWarning(
-        "Undefined data type in '.env'. Falling back to memData"
+        "Undefined data type in '.env'. Falling back to memData",
+        "getData"
       );
     return memData;
   }
@@ -93,9 +96,10 @@ async function getData(scheme) {
     return dbData;
   } catch (err) {
     utils.logWarning(
-      `Database error: ${err.message}. \n Falling back to memData`
+      `Database error: ${err.message}. \n Falling back to memData`,
+      "getData"
     );
-    DATA_SHEME = "mem";
+    serverState.dataScheme = "mem";
     return memData;
   }
 }
@@ -132,7 +136,7 @@ async function initializeElasticsearchIndices(dbHost) {
 }
 
 // Initialize data layer and services
-const data = await getData(DATA_SHEME);
+const data = await getData(serverState.dataScheme);
 const services = await servicesFunction(data);
 const webApi = webapiFunction(services);
 const webUi = webuiFunction(services);
@@ -154,7 +158,6 @@ initConfigureApp(app);
 // Passport
 app.use(cookieParser());
 
-// Put in server utils!!
 app.use((req, res, next) => {
   // Token Cookie
   const token = req.cookies.token;
@@ -196,6 +199,11 @@ app.engine(
     extname: ".hbs",
     defaultLayout: "layout",
     layoutsDir: "views/layouts",
+    helpers: {
+      eq: (a, b) => a === b,
+      add: (a, b) => a + b,
+      contains: (str, substr) => str && str.toString().includes(substr)
+    }
   })
 );
 
@@ -207,7 +215,7 @@ const PORT = process.env.PORT;
 const server = app.listen(PORT, () => {
   utils.logInfo(`::STARTED::`);
   utils.logInfo(`Server running on port ${PORT}`, "foccacia-server");
-  utils.logInfo(`Storage: ${DATA_SHEME}`, "foccacia-server");
+  utils.logInfo(`Storage: ${serverState.dataScheme}`, "foccacia-server");
   utils.logInfo(`::LISTENING::`);
 });
 

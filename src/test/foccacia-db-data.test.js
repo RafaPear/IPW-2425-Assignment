@@ -35,7 +35,7 @@ describe('Foccacia DB Data Layer', () => {
         json: async () => ({ result: 'created', _id: 'user123' })
       });
 
-      await dbData.createUser('testuser', 'token123');
+      await dbData.createUser('testuser', 'token123', 'pass123');
 
       expect(fetchStub.calledTwice).to.be.true;
     });
@@ -56,7 +56,7 @@ describe('Foccacia DB Data Layer', () => {
       });
 
       try {
-        await dbData.createUser('testuser', 'token123');
+        await dbData.createUser('testuser', 'token123', 'pass123');
         expect.fail('Should throw error');
       } catch (err) {
         expect(err).to.exist;
@@ -65,7 +65,7 @@ describe('Foccacia DB Data Layer', () => {
 
     it('should not create user with invalid data', async () => {
       try {
-        await dbData.createUser('', '');
+        await dbData.createUser('', '', '');
         expect.fail('Should throw error');
       } catch (err) {
         expect(err).to.exist;
@@ -76,7 +76,7 @@ describe('Foccacia DB Data Layer', () => {
       fetchStub.rejects(new Error('Database connection failed'));
 
       try {
-        await dbData.createUser('testuser', 'token123');
+        await dbData.createUser('testuser', 'token123', 'pass123');
         expect.fail('Should throw error');
       } catch (err) {
         expect(err).to.exist;

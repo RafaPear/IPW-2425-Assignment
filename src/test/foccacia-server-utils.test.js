@@ -96,60 +96,23 @@ describe('Foccacia Server Utils', () => {
   });
 
   describe('userAuthMiddleware', () => {
-    it('should call next() with valid user token', async () => {
-      req.headers.authorization = 'Bearer user-token';
-      mockWebApi.authUser.resolves(true);
+    it('should call next() with valid user token (session)', async () => {
+      req.isAuthenticated = () => true;
 
       await serverUtils.userAuthMiddleware(req, res, next);
 
-      expect(mockWebApi.authUser.calledWith('user-token')).to.be.true;
       expect(next.calledOnce).to.be.true;
     });
 
-    it('should call next() with admin token', async () => {
-      const testReq = {
-        headers: { authorization: 'Bearer admin-secret' },
-        method: 'GET',
-        url: '/test'
-      };
+    it('should redirect if not authenticated', async () => {
+      req.isAuthenticated = () => false;
       const testRes = {
-        statusCode: 0,
-        status: function(code) { this.statusCode = code; return this; },
-        send: function(data) { return this; }
+        redirect: sinon.stub()
       };
-      const testNext = sinon.stub();
-      mockWebApi.authUser.resolves(false);
 
-      await serverUtils.userAuthMiddleware(testReq, testRes, testNext);
+      await serverUtils.userAuthMiddleware(req, testRes, next);
 
-      expect(testNext.calledOnce).to.be.true;
-    });
-
-    it('should return 401 with invalid token', async () => {
-      req.headers.authorization = 'Bearer invalid-token';
-      mockWebApi.authUser.resolves(false);
-
-      await serverUtils.userAuthMiddleware(req, res, next);
-
-      expect(res.statusCode).to.equal(401);
-      expect(next.called).to.be.false;
-    });
-
-    it('should handle authentication errors', async () => {
-      req.headers.authorization = 'Bearer error-token';
-      mockWebApi.authUser.rejects(new Error('Database error'));
-
-      await serverUtils.userAuthMiddleware(req, res, next);
-
-      expect(res.statusCode).to.not.equal(0);
-    });
-
-    it('should handle missing authorization header', async () => {
-      req.headers = {};
-
-      await serverUtils.userAuthMiddleware(req, res, next);
-
-      expect(res.statusCode).to.not.equal(0);
+      expect(testRes.redirect.calledWith('/logIn')).to.be.true;
     });
   });
 

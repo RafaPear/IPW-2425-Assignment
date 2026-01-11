@@ -34,7 +34,7 @@ export default function webapiFunction(services) {
    */
   async function createUser(req, res) {
     const token = crypto.randomUUID();
-    await services.createUser(req.body.username, token);
+    await services.createUser(req.body.username, token, req.body.password);
     res.status(201).json({ username: req.body.username, token });
   }
 

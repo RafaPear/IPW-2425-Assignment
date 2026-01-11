@@ -1,33 +1,185 @@
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <div>
-    <p class="text-uppercase text-secondary fw-semibold small mb-1">Browse</p>
-    <h1 class="fw-bold mb-0" style="letter-spacing: 0.08em;">Competitions</h1>
-  </div>
-  <span class="badge bg-warning text-dark fs-6 px-3">{{competition.length}} total</span>
+<div class="container py-4">
+    <!-- Header Section -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-5 animate-fade-in-down">
+        <div class="mb-3 mb-md-0">
+            <h1 class="display-5 fw-bold text-white mb-2" style="font-family: 'Inter', sans-serif;">
+                <span class="text-primary">/</span> Competitions
+            </h1>
+            <p class="text-secondary mb-0">Select a league to explore teams and players</p>
+        </div>
+        
+        <form method="GET" class="season-selector-form">
+            <div class="input-group">
+                <span class="input-group-text bg-dark border-secondary text-secondary">
+                    <i class="bi bi-calendar-event me-2"></i> Season
+                </span>
+                <select class="form-select bg-dark text-light border-secondary focus-ring-primary" 
+                        name="season" 
+                        onchange="this.form.submit()" 
+                        style="min-width: 120px; cursor: pointer;">
+                    {{#each availableYears}}
+                    <option value="{{this}}" {{#if (eq this ../currentSeason)}}selected{{/if}}>{{this}} / {{add this 1}}</option>
+                    {{/each}}
+                </select>
+            </div>
+        </form>
+    </div>
+
+    {{#if error}}
+        <div class="alert alert-danger d-flex align-items-center shadow-sm" role="alert">
+            <i class="bi bi-exclamation-triangle-fill fs-4 me-3"></i>
+            <div>
+                <h5 class="alert-heading fw-bold mb-1">Unable to load competitions</h5>
+                <p class="mb-0">{{error}}</p>
+            </div>
+        </div>
+    {{else}}
+        <!-- Grid -->
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-4 g-4">
+            {{#each competition}}
+            <div class="col animate-fade-in-up" style="animation-delay: {{@index}}00ms;">
+                <a href="/competitions/{{this.code}}/teams?season={{../currentSeason}}" class="text-decoration-none card-link-wrapper">
+                    <div class="card h-100 fc-surface border-0 shadow-sm competition-card position-relative overflow-hidden">
+                        
+                        <!-- Card Body -->
+                        <div class="card-body d-flex flex-column align-items-center text-center p-4">
+                            
+                            <!-- Emblem / Code Circle -->
+                            <div class="competition-icon-wrapper mb-4">
+                                {{#if this.emblem}}
+                                    <img src="{{this.emblem}}" alt="{{this.name}}" class="competition-emblem">
+                                {{else}}
+                                    <div class="competition-code-placeholder">
+                                        {{this.code}}
+                                    </div>
+                                {{/if}}
+                            </div>
+
+                            <h3 class="h5 card-title fw-bold text-white mb-1 text-truncate w-100" title="{{this.name}}">{{this.name}}</h3>
+                            
+                            <div class="d-flex align-items-center text-secondary small text-uppercase tracking-wider mb-3">
+                                {{#if this.area.flag}}
+                                    <img src="{{this.area.flag}}" alt="{{this.area.name}}" class="me-2 rounded-1" style="width: 16px; height: 12px; object-fit: cover;">
+                                {{/if}}
+                                {{this.area.name}}
+                            </div>
+
+                            <!-- Action -->
+                            <div class="mt-auto pt-3 w-100">
+                                <span class="btn btn-outline-secondary w-100 stretched-link group-hover-btn">
+                                    View Teams
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <!-- Hover Decoration -->
+                        <div class="card-decoration-line"></div>
+                    </div>
+                </a>
+            </div>
+            {{/each}}
+        </div>
+    {{/if}}
 </div>
 
-<div class="card fc-surface shadow-sm">
-  <div class="table-responsive">
-    <table class="table table-dark table-hover align-middle mb-0 fc-table">
-      <thead class="text-secondary">
-        <tr>
-          <th scope="col" style="width: 15%;">Code</th>
-          <th scope="col">Name</th>
-          <th scope="col" class="text-end" style="width: 20%;">Teams</th>
-        </tr>
-      </thead>
-      <tbody>
-        {{#each competition}}
-        <tr>
-          <td class="fw-semibold text-warning">{{this.code}}</td>
-          <td>{{this.name}}</td>
-          <td class="text-end">
-            <a class="btn btn-sm btn-outline-light" href="/competitions/{{this.code}}/teams?season=2025">View teams</a>
-          </td>
-        </tr>
-        {{/each}}
-      </tbody>
-    </table>
-  </div>
-  <div class="card-footer text-secondary small">Click "View teams" to open the 2025 rosters.</div>
-</div>
+<style>
+    /* Custom Animations */
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .animate-fade-in-up {
+        animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        opacity: 0; /* Starts hidden */
+    }
+
+    /* Card Styles */
+    .competition-card {
+        background: linear-gradient(145deg, var(--bg-card) 0%, rgba(30, 30, 30, 0.8) 100%);
+        transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+        border: 1px solid transparent !important;
+    }
+    
+    .competition-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+        border-color: rgba(255, 107, 107, 0.3) !important;
+        background: linear-gradient(145deg, var(--bg-card) 0%, #252525 100%);
+    }
+
+    /* Emblem/Icon Wrapper */
+    .competition-icon-wrapper {
+        width: 80px;
+        height: 80px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px;
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 16px;
+        transition: all 0.3s ease;
+    }
+    
+    .competition-emblem {
+        max-width: 100%;
+        max-height: 100%;
+        filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
+        transition: transform 0.3s ease;
+    }
+
+    .competition-code-placeholder {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--text-secondary);
+    }
+
+    .competition-card:hover .competition-icon-wrapper {
+        background: rgba(255, 107, 107, 0.1);
+        transform: scale(1.05);
+    }
+
+    .competition-card:hover .competition-emblem {
+        transform: scale(1.1);
+    }
+
+    .competition-card:hover .competition-code-placeholder {
+        color: var(--primary);
+    }
+
+    /* Button Hover Effect inside Card */
+    .group-hover-btn {
+        transition: all 0.2s ease;
+        border-color: var(--border-light);
+        color: var(--text-secondary);
+    }
+
+    .competition-card:hover .group-hover-btn {
+        background-color: var(--primary);
+        border-color: var(--primary);
+        color: white;
+    }
+
+    /* Decoration Line */
+    .card-decoration-line {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 3px;
+        background: var(--primary);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.3s ease;
+    }
+
+    .competition-card:hover .card-decoration-line {
+        transform: scaleX(1);
+    }
+
+    /* Focus Ring for Select */
+    .focus-ring-primary:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 0.25rem rgba(255, 107, 107, 0.25);
+    }
+</style>

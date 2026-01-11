@@ -1,29 +1,64 @@
-<div class="card fc-surface shadow-sm">
+<div class="mb-3">
+	<a href="/groups" class="btn btn-outline-secondary btn-sm">← Back to Groups</a>
+</div>
+
+<div class="card fc-surface shadow-sm mb-3">
 	<div class="card-body">
-		<h1 class="h4 fw-bold mb-3 text-warning">Group Details</h1>
-		{{#if group}}
-			<div class="mb-3">
-				<a href="/groups/{{group.id}}/edit" class="btn btn-outline-light me-2">Edit</a>
-				<a href="/groups/{{group.id}}/add-player" class="btn btn-outline-success me-2">Add Player</a>
-				<a href="/groups/{{group.id}}/remove-player" class="btn btn-outline-danger">Remove Player</a>
+		<div class="d-flex justify-content-between align-items-start mb-3">
+			<div>
+				<h1 class="h3 fw-bold mb-1 text-warning">{{group.name}}</h1>
+				<p class="text-secondary mb-0">{{group.description}}</p>
 			</div>
-			<div class="mb-3">
-				<strong>Name:</strong> {{group.name}}
+			<div class="d-flex gap-2 flex-wrap justify-content-end">
+				<span class="fc-pill">{{group.competition}}</span>
+				<span class="fc-pill">{{group.year}}</span>
 			</div>
-			<div class="mb-3">
-				<strong>Description:</strong> {{group.description}}
-			</div>
-			<div class="mb-3">
-				<strong>Competition:</strong> {{group.competition}}
-			</div>
-			<div class="mb-3">
-				<strong>Year:</strong> {{group.year}}
-			</div>
-			<div class="mb-3">
-				<strong>Players:</strong> {{group.players}}
-			</div>
-		{{else}}
-			<p>Group not found.</p>
-		{{/if}}
+		</div>
+		
+		<div class="mb-3 d-flex gap-2 flex-wrap">
+			<a href="/groups/{{group.id}}/edit" class="btn btn-outline-light btn-sm">Edit</a>
+            {{#if isFull}}
+                <button class="btn btn-outline-secondary btn-sm" disabled title="Group is full (11/11)">+ Add Player (Full)</button>
+            {{else}}
+			    <a href="/groups/{{group.id}}/add-player" class="btn btn-outline-success btn-sm">+ Add Player</a>
+            {{/if}}
+			{{#if group.players}}
+				<a href="/groups/{{group.id}}/remove-player" class="btn btn-outline-danger btn-sm">Remove Player</a>
+			{{/if}}
+		</div>
 	</div>
 </div>
+
+{{#if group.players}}
+	<div class="card fc-surface shadow-sm">
+		<div class="card-header">
+			<h5 class="mb-0 fw-bold">Players ({{group.players.length}})</h5>
+		</div>
+		<div class="card-body">
+			<div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+				{{#each group.players}}
+				<div class="col">
+					<div class="rounded p-3 h-100" style="background: var(--bg-tertiary); border: 1px solid var(--border);">
+						<div class="fw-semibold mb-2">{{this.name}}</div>
+						<div class="small">
+							{{#if this.position}}
+								<div class="mb-1"><span class="text-muted">Position:</span> {{this.position}}</div>
+							{{/if}}
+							{{#if this.nationality}}
+								<div class="mb-1"><span class="text-muted">Nationality:</span> <span class="badge bg-warning">{{this.nationality}}</span></div>
+							{{/if}}
+							{{#if this.age}}
+								<div class="mb-1"><span class="text-muted">Age:</span> {{this.age}}</div>
+							{{/if}}
+						</div>
+					</div>
+				</div>
+				{{/each}}
+			</div>
+		</div>
+	</div>
+{{else}}
+	<div class="alert alert-secondary" role="alert">
+		<strong>No players yet.</strong> <a href="/groups/{{group.id}}/add-player">Add your first player</a> to get started!
+	</div>
+{{/if}}

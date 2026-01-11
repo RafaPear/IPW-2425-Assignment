@@ -1,5 +1,6 @@
 import { expect } from 'chai';
 import sinon from 'sinon';
+import fapi from '../main/Data/foccacia-fapi-data.mjs';
 import memData, { __test__ as testData } from '../main/Data/foccacia-mem-data.mjs';
 import servicesFunction from '../main/Services/foccacia-logic.mjs';
 import webapiFunction from '../main/web/api/foccacia-routes.mjs';
@@ -16,6 +17,7 @@ describe('Foccacia Integration Tests', () => {
     services = await servicesFunction(memData);
     webApi = await webapiFunction(services);
     fetchStub = sinon.stub(global, 'fetch');
+    fapi.clearCache();
   });
 
   afterEach(() => {
@@ -26,7 +28,7 @@ describe('Foccacia Integration Tests', () => {
 
   describe('Complete User Workflow', () => {
     it('should handle complete user lifecycle', async () => {
-      const req = { body: { username: 'testuser' } };
+      const req = { body: { username: 'testuser', password: 'password123' } };
       const res = {
         statusCode: 0,
         jsonData: null,
@@ -74,7 +76,7 @@ describe('Foccacia Integration Tests', () => {
       });
 
       // Create user
-      memData.createUser('groupuser', 'token123');
+      memData.createUser('groupuser', 'token123', 'password');
 
       // Create group
       await services.createGroup('token123', 'My Team', 'Best team', 'PL', 2025);
@@ -111,8 +113,8 @@ describe('Foccacia Integration Tests', () => {
 
   describe('Multi-User Scenarios', () => {
     it('should isolate data between users', async () => {
-      memData.createUser('user1', 'token1');
-      memData.createUser('user2', 'token2');
+      memData.createUser('user1', 'token1', 'password');
+      memData.createUser('user2', 'token2', 'password');
 
       await services.createGroup('token1', 'User1 Group', 'desc', 'PL', 2025);
       await services.createGroup('token2', 'User2 Group', 'desc', 'PD', 2024);
@@ -127,8 +129,8 @@ describe('Foccacia Integration Tests', () => {
     });
 
     it('should prevent cross-user access to groups', async () => {
-      memData.createUser('owner', 'owner-token');
-      memData.createUser('hacker', 'hacker-token');
+      memData.createUser('owner', 'owner-token', 'password');
+      memData.createUser('hacker', 'hacker-token', 'password');
 
       await services.createGroup('owner-token', 'Private Group', 'desc', 'PL', 2025);
 
@@ -153,7 +155,7 @@ describe('Foccacia Integration Tests', () => {
         json: async () => await getMock('./src/test/utils/mockaTeams.json')
       });
 
-      memData.createUser('user', 'token');
+      memData.createUser('user', 'token', 'password');
       await services.createGroup('token', 'Team', 'desc', 'PL', 2025);
 
       const groups = await services.listAllGroups('token');
@@ -231,7 +233,7 @@ describe('Foccacia Integration Tests', () => {
 
   describe('Data Consistency', () => {
     it('should maintain data consistency after multiple operations', async () => {
-      memData.createUser('consistent-user', 'c-token');
+      memData.createUser('consistent-user', 'c-token', 'password');
 
       // Create multiple groups
       await services.createGroup('c-token', 'Group1', 'desc', 'PL', 2025);
@@ -251,7 +253,7 @@ describe('Foccacia Integration Tests', () => {
     });
 
     it('should handle concurrent-like operations', async () => {
-      memData.createUser('concurrent-user', 'concurrent-token');
+      memData.createUser('concurrent-user', 'concurrent-token', 'password');
 
       // Simulate multiple rapid operations
       const promises = [];

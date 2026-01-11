@@ -18,19 +18,31 @@ export default function configurePassport(app, services, secret) {
     app.use(passport.initialize());
     app.use(passport.session());
 
-    passport.serializeUser((user, done) => done(null, user));
-    passport.deserializeUser((user, done) => done(null, user));
-
-    // Local Strategy for token-based authentication
-    passport.use(new LocalStrategy({
-        passwordField: 'token'
-    }, async (username, token, done) => {
+    passport.serializeUser((user, done) => done(null, user.token));
+    passport.deserializeUser(async (token, done) => {
         try {
-            const userExists = await services.authUser(token);
-            if (userExists) {
-                return done(null, { username: username, token: token });
+            const user = await services.getUserByToken(token);
+            if (user) {
+                 return done(null, { username: user.username, token: user.token });
+            }
+            return done(null, false);
+        } catch (err) {
+            return done(null, false);
+        }
+    });
+
+    // Local Strategy for username/password authentication
+    passport.use(new LocalStrategy({
+        usernameField: 'username',
+        passwordField: 'password'
+    }, async (username, password, done) => {
+        try {
+            const user = await services.verifyUser(username, password);
+            if (user) {
+                // Ensure we return the essential user info
+                return done(null, { username: user.username, token: user.token });
             } else {
-                return done(null, false, { message: 'Invalid token' });
+                return done(null, false, { message: 'Invalid username or password' });
             }
         } catch (err) {
             return done(null, false, { message: err.message });

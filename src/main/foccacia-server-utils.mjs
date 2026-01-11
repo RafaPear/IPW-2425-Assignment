@@ -80,7 +80,7 @@ export default function serverUtilsFunction(webApi) {
     if (req.isAuthenticated()) {
       return next();
     }
-    res.status(401).send("Unauthorized");
+    res.redirect('/logIn');
   }
 
   return {

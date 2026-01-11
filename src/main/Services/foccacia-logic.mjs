@@ -9,7 +9,7 @@ export default async function servicesFunction(data) {
   // Initialize admin user
   if (utils.isValidString(ADMIN_TOKEN)) {
     try {
-      await data.createUser("admin", ADMIN_TOKEN)
+      await data.createUser("admin", ADMIN_TOKEN, "admin")
       utils.logInfo("Admin user created successfully", "servicesFunction");
     } catch (err) {
       if (err.code === 409) utils.logInfo("Admin user already exists", "servicesFunction");
@@ -17,41 +17,151 @@ export default async function servicesFunction(data) {
     }
   }
 
-  // Helper function for validation
+  /**
+   * Helper function for validation.
+   * Throws a BadRequest error if condition is false.
+   */
   function validate(condition, message, context) {
     if (!condition) errorSheet.BadRequest(message, context);
   }
 
+  /**
+   * Retrieves all available competitions.
+   * @returns {Promise<Array>} List of competitions
+   */
   async function getCompetitions() {
     return fapi.getCompetitions();
   }
 
+  /**
+   * Retrieves teams for a specific competition and season.
+   * 
+   * @param {string} competitionCode - Competition identifier
+   * @param {number} year - Season year
+   * @returns {Promise<Array>} List of teams
+   */
   async function getTeams(competitionCode, year) {
     validate(utils.isValidString(competitionCode), `Invalid competitionCode ${competitionCode}`, "services.getTeams");
     validate(utils.isValidNumber(year) && year > 0, `Invalid year ${year}`, "services.getTeams");
     return fapi.getTeams(competitionCode, year);
   }
 
-  async function createUser(username, token) {
-    validate(utils.isValidString(token), `Invalid token ${token}`, "services.createUser");
-    validate(utils.isValidString(username), `Invalid user ${username}`, "services.createUser");
-    return data.createUser(username, token);
+  /**
+   * Retrieves specific team details.
+   * 
+   * @param {number} teamId - Team unique identifier
+   * @returns {Promise<Object>} Team details
+   */
+  async function getTeam(teamId) {
+    // teamId might come as string from URL params, convert to number
+    const id = Number(teamId);
+    validate(utils.isValidNumber(id), `Invalid teamId ${teamId}`, "services.getTeam");
+    return fapi.getTeam(id);
   }
 
+  /**
+   * Creates a new user.
+   * 
+   * @param {string} username - User's name
+   * @param {string} token - User's unique token
+   * @param {string} password - User's password
+   * @returns {Promise<Object>} Created user object
+   */
+  async function createUser(username, token, password) {
+    validate(utils.isValidString(token), `Invalid token ${token}`, "services.createUser");
+    validate(utils.isValidString(username), `Invalid user ${username}`, "services.createUser");
+    return data.createUser(username, token, password);
+  }
+
+  /**
+   * Verifies user credentials.
+   * 
+   * @param {string} username 
+   * @param {string} password 
+   * @returns {Promise<Object|null>} User object if verified, null otherwise
+   */
+  async function verifyUser(username, password) {
+      validate(utils.isValidString(username), "Invalid username", "services.verifyUser");
+      validate(utils.isValidString(password), "Invalid password", "services.verifyUser");
+      // This assumes data layer has checkUserCredentials
+      if (data.checkUserCredentials) {
+        return data.checkUserCredentials(username, password);
+      }
+      return null;
+  }
+
+  /**
+   * Retrieves a user by their token.
+   * 
+   * @param {string} token 
+   * @returns {Promise<Object|null>} User object or null
+   */
+  async function getUserByToken(token) {
+      if (data.getUserByToken) {
+          return data.getUserByToken(token);
+      }
+      return null;
+  }
+
+  /**
+   * Updates a user's password.
+   * 
+   * @param {string} token - User's token
+   * @param {string} oldPassword - Current password
+   * @param {string} newPassword - New password
+   * @returns {Promise<void>}
+   */
+  async function updatePassword(token, oldPassword, newPassword) {
+    validate(utils.isValidString(token), `Invalid token`, "services.updatePassword");
+    validate(utils.isValidString(oldPassword), `Invalid old password`, "services.updatePassword");
+    validate(utils.isValidString(newPassword), `Invalid new password`, "services.updatePassword");
+    
+    if (data.updateUserPassword) {
+        return data.updateUserPassword(token, oldPassword, newPassword);
+    }
+    throw new Error("Data layer does not support password update");
+  }
+
+  /**
+   * Deletes a user account.
+   * 
+   * @param {string} token 
+   * @returns {Promise<boolean>} True if deleted
+   */
   async function deleteUser(token) {
     validate(utils.isValidString(token), `Invalid token ${token}`, "services.deleteUser");
     return data.deleteUser(token);
   }
 
+  /**
+   * Retrieves all users (Admin only likely).
+   * @returns {Promise<Array>} List of users
+   */
   function getAllUsers() {
     return data.getAllUsers();
   }
 
+  /**
+   * Authenticates a user based on token.
+   * 
+   * @param {string} token 
+   * @returns {Promise<Object|null>} User object if valid
+   */
   async function authUser(token) {
     validate(utils.isValidString(token), `Invalid token ${token}`, "services.authUser");
     return data.checkUserToken(token);
   }
 
+  /**
+   * Creates a new group.
+   * 
+   * @param {string} token - Creator's token
+   * @param {string} groupName 
+   * @param {string} description 
+   * @param {string} competition 
+   * @param {number} year 
+   * @returns {Promise<Object>} Created group
+   */
   async function createGroup(token, groupName, description, competition, year) {
     const context = "services.createGroup";
     validate(utils.isValidString(token), `Invalid token ${token}`, context);
@@ -62,6 +172,15 @@ export default async function servicesFunction(data) {
     return data.createGroup(token, groupName, description, competition, year);
   }
 
+  /**
+   * Edits an existing group.
+   * 
+   * @param {string} token - Owner's token
+   * @param {number} groupId 
+   * @param {string} newName 
+   * @param {string} newDescription 
+   * @returns {Promise<Object>} Updated group
+   */
   async function editGroup(token, groupId, newName, newDescription) {
     const context = "services.editGroup";
     validate(utils.isValidString(token), `Invalid token ${token}`, context);
@@ -71,6 +190,12 @@ export default async function servicesFunction(data) {
     return data.editGroup(token, groupId, newName, newDescription);
   }
 
+  /**
+   * Lists all groups associated with a user.
+   * 
+   * @param {string} token 
+   * @returns {Promise<Array>} List of groups
+   */
   async function listAllGroups(token) {
     const context = "services.listAllGroups";
     validate(utils.isValidString(token), `Invalid token ${token}`, context);
@@ -79,6 +204,13 @@ export default async function servicesFunction(data) {
     return values;
   }
 
+  /**
+   * Deletes a group.
+   * 
+   * @param {string} token - Owner's token
+   * @param {number} groupId 
+   * @returns {Promise<boolean>} True if deleted
+   */
   async function deleteGroup(token, groupId) {
     const context = "services.deleteGroup";
     validate(utils.isValidString(token), `Invalid token ${token}`, context);
@@ -86,6 +218,13 @@ export default async function servicesFunction(data) {
     return data.deleteGroup(token, groupId);
   }
 
+  /**
+   * Retrieves details of a specific group.
+   * 
+   * @param {string} token 
+   * @param {number} groupId 
+   * @returns {Promise<Object>} Group details
+   */
   async function getGroupDetails(token, groupId) {
     const context = "services.getGroupDetails";
     validate(utils.isValidString(token), `Invalid token ${token}`, context);
@@ -93,6 +232,15 @@ export default async function servicesFunction(data) {
     return data.getGroupDetails(token, groupId);
   }
 
+  /**
+   * Adds a player to a group.
+   * Validates if player exists in the competition.
+   * 
+   * @param {string} token - Creator's token
+   * @param {number} groupId 
+   * @param {number} playerId 
+   * @returns {Promise<Object>} Updated group
+   */
   async function addPlayer(token, groupId, playerId) {
     const context = "services.addPlayer";
     validate(utils.isValidString(token), `Invalid token ${token}`, context);
@@ -129,18 +277,34 @@ export default async function servicesFunction(data) {
     return data.addPlayerToGroup(token, groupId, parsedPlayer);
   }
 
-  async function removePlayer(token, groupId, playerId) {
+  /**
+   * Removes one or more players from a group.
+   * 
+   * @param {string} token - Owner's token
+   * @param {number} groupId 
+   * @param {number|Array<number>} playerIds 
+   * @returns {Promise<Object>} Updated group
+   */
+  async function removePlayer(token, groupId, playerIds) {
     const context = "services.removePlayer";
     validate(utils.isValidString(token), `Invalid token ${token}`, context);
     validate(utils.isValidNumber(groupId), `Invalid groupId ${groupId}`, context);
-    validate(utils.isValidNumber(playerId), `Invalid playerId ${playerId}`, context);
-    return data.removePlayerFromGroup(token, groupId, playerId);
+    
+    const ids = Array.isArray(playerIds) ? playerIds : [playerIds];
+    if (ids.length === 0) errorSheet.BadRequest("No players specified for removal", context);
+    ids.forEach(id => validate(utils.isValidNumber(id), `Invalid playerId ${id}`, context));
+
+    return data.removePlayerFromGroup(token, groupId, playerIds);
   }
 
   return {
     getCompetitions,
     getTeams,
+    getTeam,
     createUser,
+    verifyUser,
+    getUserByToken,
+    updatePassword,
     deleteUser,
     getAllUsers,
     authUser,

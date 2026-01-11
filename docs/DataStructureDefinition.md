@@ -6,6 +6,7 @@ This document outlines the data structures utilized in the Foccacia application'
 ```javascript
 {
     username: String,       // Unique identifier for the user
+    password: String,
     token: String,          // Universally unique identifier for the user (UUID format)
     groupAmount: Number     // Number of groups associated with the user
 }
