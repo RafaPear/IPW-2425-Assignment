@@ -1,52 +1,44 @@
 # Setup and Installation
 
-Concise guide to provision the runtime environment.
+Steps assume the teatcher's Elasticsearch instance is available; the demo data seeding runs as a separate npm script.
 
 ## Prerequisites
 - Node.js 20+ and npm.
-- `.env` file in the repository root (template below).
-- Optional: Java 17+ to enable persistence with the bundled Elasticsearch 9.2.2 (`DATA=db`).
+- `.env` at repository root (template below).
 
-## Environment configuration
-Create `.env` in the project root:
-
+## Create `.env`
 ```
 # Server
 PORT=3000
 NODE_ENV=development
 SECRET=<session-secret>
 
-# Football Data API
+# Football Data API (optional for live data)
 FOOTBALL_API_KEY=<api.football-data.org token>
 
 # Storage
-DATA=mem                       # mem (default) or db
-DB_HOST=http://localhost:9200   # used only when DATA=db
+DATA=db                        # use db for persistent test data
+DB_HOST=http://localhost:9200  # teachers Elasticsearch
 ```
 
-## Install dependencies (one-time)
+## Install dependencies
 ```bash
 npm install
 ```
 
-## Run in in-memory mode (default)
+## Seed demo data (separate script)
+```bash
+npm run createDbData
+```
+Creates a demo user/group and seeds a few sample players without calling the external API. Defaults: username `demo`, password `demo`, token `demo-token`. Override via `SEED_USERNAME`, `SEED_PASSWORD`, `SEED_TOKEN`, `SEED_GROUP`, `SEED_GROUP_DESC` if needed.
+
+## Run tests
+```bash
+npm test
+```
+
+## Start the application
 ```bash
 npm start
 ```
-Open http://localhost:3000. Register in **Create User** and log in via **Log In**; the session cookie is issued after authentication.
-
-## Run with Elasticsearch persistence (optional)
-1) From the repo root, start Elasticsearch and wait 30–60 s for readiness:
-```bash
-./startdb.sh
-```
-2) Set `DATA=db` and confirm `DB_HOST` in `.env`, then start the app:
-```bash
-npm start
-```
-Indexes `users` and `groups` are created automatically with the expected mappings.
-
-## Post-start checks
-- Swagger UI at http://localhost:3000/api-docs.
-- Home page at http://localhost:3000/.
-- After login, http://localhost:3000/groups lists the authenticated user groups (empty initially). JSON routes under `/api/...` require the session cookie plus `Authorization: Bearer <token>`.
+Open http://localhost:3000. Log in with the seeded credentials (or the instructor-provided ones). Swagger UI: http://localhost:3000/api-docs.

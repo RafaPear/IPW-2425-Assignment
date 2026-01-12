@@ -7,10 +7,9 @@ import webapiFunction from "./web/api/foccacia-routes.mjs";
 import webuiFunction from "./web/ui/foccacia-site.mjs";
 import servicesFunction from "./Services/foccacia-logic.mjs";
 import serverUtilsFunction from "./foccacia-server-utils.mjs";
-import memData from "./Data/foccacia-mem-data.mjs";
-import dbData from "./Data/foccacia-db-data.mjs";
 import error from "./error/foccacia-error.mjs";
 import utils from "./utils/foccacia-utils.mjs";
+import loadDataLayer from "./data-bootstrap.mjs";
 
 import configurePassport from "./web/auth/passport-config.mjs";
 
@@ -34,109 +33,9 @@ process.on("beforeExit", (code) =>
   utils.logInfo(`[BEFORE EXIT] Process about to exit with code: ${code}`, "foccacia-server")
 );
 
-// Elasticsearch index mappings
-const INDEX_MAPPINGS = {
-  users: {
-    username: { type: "keyword" },
-    token: { type: "keyword" },
-    groupAmount: { type: "integer" },
-  },
-  groups: {
-    token: { type: "keyword" },
-    id: { type: "integer" },
-    name: { type: "text" },
-    description: { type: "text" },
-    competition: { type: "keyword" },
-    year: { type: "integer" },
-    players: { type: "object", enabled: false },
-  },
-};
-
-// Get data source based on configuration
-async function getData(scheme) {
-  if (scheme !== "db") {
-    if (scheme === "mem") utils.logInfo("Using in-memory storage", "getData");
-    else
-      utils.logWarning(
-        "Undefined data type in '.env'. Falling back to memData",
-        "getData"
-      );
-    return memData;
-  }
-
-  try {
-    const DB_HOST = process.env.DB_HOST;
-
-    if (!DB_HOST) throw new Error("DB_HOST not defined");
-
-    const healthResponse = await fetch(
-      `${DB_HOST}/_cluster/health?wait_for_status=yellow&timeout=20s`,
-      {
-        headers: { "Content-Type": "application/json" },
-      }
-    );
-
-    if (!healthResponse.ok) {
-      const body = await healthResponse.json();
-      const message = body?.error ?? "Unknown Elasticsearch error";
-
-      throw new Error(
-        `Health check failed (${healthResponse.status}): \n ${message}`
-      );
-    }
-
-    const healthData = await healthResponse.json();
-    utils.logInfo(
-      `Database connected - Status: ${healthData.status}`,
-      "getData"
-    );
-
-    await initializeElasticsearchIndices(DB_HOST);
-    utils.logInfo("Elasticsearch indices initialized", "getData");
-    return dbData;
-  } catch (err) {
-    utils.logWarning(
-      `Database error: ${err.message}. \n Falling back to memData`,
-      "getData"
-    );
-    serverState.dataScheme = "mem";
-    return memData;
-  }
-}
-
-// Initialize Elasticsearch indices
-async function initializeElasticsearchIndices(dbHost) {
-  for (const [index, properties] of Object.entries(INDEX_MAPPINGS)) {
-    const checkResponse = await fetch(`${dbHost}/${index}`, {
-      method: "HEAD",
-      headers: { "Content-Type": "application/json" },
-    });
-
-    if (checkResponse.status === 404) {
-      const createResponse = await fetch(`${dbHost}/${index}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mappings: { properties } }),
-      });
-
-      if (!createResponse.ok) {
-        throw new Error(
-          `Failed to create index ${index}: ${await createResponse.text()}`
-        );
-      }
-      utils.logInfo(`Created index: ${index}`, "initElasticsearch");
-    } else if (checkResponse.ok) {
-      utils.logInfo(`Index exists: ${index}`, "initElasticsearch");
-    } else {
-      throw new Error(
-        `Unexpected status ${checkResponse.status} for index ${index}`
-      );
-    }
-  }
-}
-
 // Initialize data layer and services
-const data = await getData(serverState.dataScheme);
+const { data, schemeUsed } = await loadDataLayer(serverState.dataScheme);
+serverState.dataScheme = schemeUsed;
 const services = await servicesFunction(data);
 const webApi = webapiFunction(services);
 const webUi = webuiFunction(services);
