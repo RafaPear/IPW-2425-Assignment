@@ -21,7 +21,6 @@ Campos:
 - `password` - Palavra-passe encriptada (text)
 - `groupAmount` - Número de grupos criados (integer)
 
-````markdown
 # Design da Base de Dados
 
 Pensado para quem não é da área: os dados podem ficar apenas em memória (mais simples) ou em Elasticsearch (para não se perderem ao desligar o servidor).

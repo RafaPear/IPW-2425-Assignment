@@ -1,55 +1,44 @@
-# Instalacao e Configuracao
+# Instalação e Configuração
 
-Guia conciso para preparar o ambiente de execucao.
+Passos assumem que a instância Elasticsearch do docente está disponível; a sementeira de dados de demonstração corre como um script npm separado.
 
-## Requisitos previos
-- **Node.js 20 ou superior** (inclui npm), necessario para executar o servidor.
-- Ficheiro **`.env`** na raiz do projeto com as configuracoes da aplicacao (modelo abaixo).
-- **Opcional**: **Java 17+** apenas se pretender persistir dados em Elasticsearch.
+## Requisitos prévios
+- Node.js 20+ e npm.
+- Ficheiro `.env` na raiz do repositório (modelo abaixo).
 
-## Criar o ficheiro `.env`
-Utilize a seguinte base e ajuste os valores indicados:
-
+## Criar `.env`
 ```
 # Servidor
 PORT=3000
 NODE_ENV=development
-SECRET=defina-um-segredo
+SECRET=<segredo-de-sessão>
 
-# Dados de futebol (chave da api.football-data.org)
-FOOTBALL_API_KEY=insira-a-chave
+# API de Dados de Futebol (opcional para dados reais)
+FOOTBALL_API_KEY=<token api.football-data.org>
 
 # Armazenamento
-DATA=mem                       # mem para desenvolvimento rapido
-DB_HOST=http://localhost:9200   # usado apenas quando DATA=db
+DATA=db                        # use db para dados de teste persistentes
+DB_HOST=http://localhost:9200  # Elasticsearch do docente
 ```
 
-Sem chave `FOOTBALL_API_KEY`, a interface arranca mas nao carrega dados reais da API externa.
-
-## Instalar dependencias (passo unico)
+## Instalar dependências
 ```bash
 npm install
 ```
 
-## Execucao em modo memoria (nao persistente)
+## Semear dados de demonstração (script separado)
+```bash
+npm run createDbData
+```
+Cria um utilizador/grupo de demonstração e adiciona alguns jogadores de exemplo sem chamar a API externa. Valores por defeito: utilizador `demo`, password `demo`, token `demo-token`. Pode alterar via `SEED_USERNAME`, `SEED_PASSWORD`, `SEED_TOKEN`, `SEED_GROUP`, `SEED_GROUP_DESC` se necessário.
+
+## Correr testes
+```bash
+npm test
+```
+
+## Arrancar a aplicação
 ```bash
 npm start
 ```
-Abrir http://localhost:3000 e criar utilizador em **Create User**; iniciar sessao em **Log In**. Os dados sao limpos quando o servidor e encerrado.
-
-## Execucao com persistencia em Elasticsearch (opcional)
-1) Na raiz do projeto, arrancar o Elasticsearch e aguardar cerca de 1 minuto:
-```bash
-./startdb.sh
-```
-2) Definir `DATA=db` e confirmar `DB_HOST` no `.env`.
-3) Iniciar a aplicacao:
-```bash
-npm start
-```
-Os indices `users` e `groups` sao criados automaticamente.
-
-## Pos-arranque
-- Documentacao interativa em http://localhost:3000/api-docs.
-- Pagina inicial em http://localhost:3000/.
-- http://localhost:3000/groups lista os grupos do utilizador autenticado; as rotas JSON em `/api/...` exigem sessao ativa e cabecalho `Authorization: Bearer <token>`.
+Abrir http://localhost:3000. Iniciar sessão com as credenciais semeadas (ou as fornecidas pelo docente). Swagger UI: http://localhost:3000/api-docs.
