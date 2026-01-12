@@ -10,7 +10,7 @@ Armazena informações de conta de utilizador.
 {
   "username": "joao_silva",
   "token": "token_unico",
-  "password": "palavra_passe_encriptada",
+  "password": "palavra_passe_em_texto",
   "groupAmount": 2
 }
 ```
@@ -18,7 +18,7 @@ Armazena informações de conta de utilizador.
 Campos:
 - `username` - Nome único de utilizador (keyword)
 - `token` - Token de sessão (keyword)
-- `password` - Palavra-passe encriptada (text)
+- `password` - Palavra-passe armazenada (texto simples neste trabalho) (text)
 - `groupAmount` - Número de grupos criados (integer)
 
 # Design da Base de Dados
@@ -50,15 +50,15 @@ Documento ilustrativo:
 {
   "username": "joao_silva",
   "token": "token_unico",
-  "password": "palavra_passe_encriptada",
+  "password": "palavra_passe_em_texto",
   "groupAmount": 2
 }
 ```
 Campos principais:
-- `username` (keyword) — identificador unico do utilizador.
-- `token` (keyword) — token atribuido ao utilizador.
-- `password` (keyword) — password encriptada.
-- `groupAmount` (integer) — numero de grupos criados.
+- `username` (keyword) — identificador único do utilizador.
+- `token` (keyword) — token atribuído ao utilizador.
+- `password` (keyword) — password armazenada (texto simples neste trabalho).
+- `groupAmount` (integer) — número de grupos criados.
 
 ### Indice `groups`
 Documento ilustrativo:
@@ -96,7 +96,7 @@ A aplicação utiliza estruturas de dados consistentes em ambos os modos de arma
 ```
 {
     username: "string",       // Identificador único do utilizador
-    password: "string",       // Palavra-passe do utilizador
+    password: "string",       // Palavra-passe do utilizador (texto simples neste trabalho)
     token: "string",          // Identificador universalmente único (formato UUID)
     groupAmount: 0            // Número de grupos associados ao utilizador
 }
@@ -129,4 +129,3 @@ A aplicação utiliza estruturas de dados consistentes em ambos os modos de arma
 ```
 
 Estas estruturas garantem consistência entre as implementações da camada de dados e facilitam a mudança entre os modos de armazenamento em memória e base de dados.
-

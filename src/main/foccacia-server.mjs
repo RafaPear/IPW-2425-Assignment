@@ -42,7 +42,7 @@ const {
   initConfigureApp,
   userAuthMiddleware,
   activateLoggingToFile,
-} = serverUtilsFunction(webApi);
+} = serverUtilsFunction();
 
 // Initialize Express app
 const app = express();

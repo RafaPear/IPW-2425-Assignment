@@ -10,14 +10,14 @@ Example document:
 {
   "username": "john_doe",
   "token": "unique_token",
-  "password": "hashed_password",
+  "password": "plain_password",
   "groupAmount": 2
 }
 ```
 Key fields:
 - `username` (keyword) — unique identifier.
 - `token` (keyword) — token issued to the user.
-- `password` (keyword) — stored hash.
+- `password` (keyword) — stored password (plain text for this assignment).
 - `groupAmount` (integer) — count of groups created.
 
 ### `groups` index
@@ -59,7 +59,7 @@ The application uses consistent data structures across both memory and Elasticse
 ```
 {
     username: "string",       // Unique identifier for the user
-    password: "string",       // User password (stored as-is in memory, should be hashed in production)
+    password: "string",       // User password (stored in plain text for this assignment)
     token: "string",          // Universally unique identifier for the user (UUID format)
     groupAmount: 0            // Number of groups associated with the user
 }
@@ -92,4 +92,3 @@ The application uses consistent data structures across both memory and Elasticse
 ```
 
 These structures ensure consistency between the data layer implementations and facilitate easy switching between memory and database storage modes.
-
