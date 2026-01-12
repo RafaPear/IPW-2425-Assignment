@@ -3,7 +3,8 @@
 ## Overview
 
 FOCCACIA is a web application developed as part of the **Internet Programming/Introduction to Web Programming** course
-at **Instituto Superior de Engenharia de Lisboa**. The application provides a RESTful API and a web user interface for managing football
+at **Instituto Superior de Engenharia de Lisboa**. The application provides a RESTful API and a web user interface for
+managing football
 competitions, teams, and user-created "Best XI" groups. It integrates with
 the [football-data.org API](https://api.football-data.org/v4/) to fetch real-world football data.
 
@@ -79,15 +80,15 @@ The server application consists of the following modules:
 - **`src/main/foccacia-server.mjs`**: Entry point; configures Express, middleware, routes, and starts the server.
 - **`src/main/config/app-config.mjs`**: Application configuration and environment variables.
 - **`src/main/Data/`**: Data access layer implementations.
-  - `foccacia-db-data.mjs`: Elasticsearch persistence.
-  - `foccacia-fapi-data.mjs`: Football API integration with caching.
-  - `foccacia-mem-data.mjs`: In-memory storage.
+    - `foccacia-db-data.mjs`: Elasticsearch persistence.
+    - `foccacia-fapi-data.mjs`: Football API integration with caching.
+    - `foccacia-mem-data.mjs`: In-memory storage.
 - **`src/main/Services/foccacia-logic.mjs`**: Business logic for groups, users, and validations.
 - **`src/main/web/`**: Web layer.
-  - `api/`: REST API routes.
-  - `auth/`: Authentication routes and Passport configuration.
-  - `routes/`: General web routes.
-  - `ui/`: UI handlers for rendering pages.
+    - `api/`: REST API routes.
+    - `auth/`: Authentication routes and Passport configuration.
+    - `routes/`: General web routes.
+    - `ui/`: UI handlers for rendering pages.
 - **`src/main/error/foccacia-error.mjs`**: Error handling utilities.
 - **`src/main/utils/foccacia-utils.mjs`**: General utilities and logging.
 - **`views/`**: Handlebars templates for server-side rendering.
@@ -152,21 +153,26 @@ The server application consists of the following modules:
 
    ```
 
-3. **Run Unit Tests**:
+3. **Populate db if needed**:
+    ```bash
+    npm run createDbData
+    ```
+
+4. **Run Unit Tests**:
    ```bash
    npm test
    ```
 
-4. **Start the Server**:
+5. **Start the Server**:
    ```bash
    npm start
    ```
 
-5. **Access the Web UI**:
+6. **Access the Web UI**:
     - Open a browser and navigate to `http://localhost:<PORT>` (replace <PORT> with the value from your .env file).
     - Register a new user or log in to manage groups and explore competitions.
 
-6. **Test the API**:
+7. **Test the API**:
     - Use the REST Client file `docs/http/foccacia-api-requests.http` to test the API.
     - Include the Bearer token from user registration in API requests.
 
