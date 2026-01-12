@@ -89,6 +89,7 @@ describe('Foccacia Routes', () => {
   describe('createUser', () => {
     it('should create user with generated token', async () => {
       req.body.username = 'testuser';
+      req.body.password = 'testpassword';
       mockServices.createUser.resolves();
 
       await webApi.createUser(req, res);

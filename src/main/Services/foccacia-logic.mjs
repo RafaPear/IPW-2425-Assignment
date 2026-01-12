@@ -28,8 +28,8 @@ export default async function servicesFunction(data) {
    * @returns {Promise<Array>} List of teams
    */
   async function getTeams(competitionCode, year) {
-    validate(utils.isValidString(competitionCode), `Invalid competitionCode ${competitionCode}`, "services.getTeams");
-    validate(utils.isValidNumber(year) && year > 0, `Invalid year ${year}`, "services.getTeams");
+    validate(utils.isValidString(competitionCode), `Invalid competition code: expected non-empty string, received ${competitionCode}`, "services.getTeams");
+    validate(utils.isValidNumber(year) && year > 0, `Invalid year: expected positive number, received ${year}`, "services.getTeams");
     return fapi.getTeams(competitionCode, year);
   }
 
@@ -42,7 +42,7 @@ export default async function servicesFunction(data) {
   async function getTeam(teamId) {
     // teamId might come as string from URL params, convert to number
     const id = Number(teamId);
-    validate(utils.isValidNumber(id), `Invalid teamId ${teamId}`, "services.getTeam");
+    validate(utils.isValidNumber(id), `Invalid team ID: expected number, received ${teamId}`, "services.getTeam");
     return fapi.getTeam(id);
   }
 
@@ -55,8 +55,8 @@ export default async function servicesFunction(data) {
    * @returns {Promise<Object>} Created user object
    */
   async function createUser(username, token, password) {
-    validate(utils.isValidString(token), `Invalid token ${token}`, "services.createUser");
-    validate(utils.isValidString(username), `Invalid user ${username}`, "services.createUser");
+    validate(utils.isValidString(token), `Invalid token: expected non-empty string, received ${token}`, "services.createUser");
+    validate(utils.isValidString(username), `Invalid username: expected non-empty string, received ${username}`, "services.createUser");
     return data.createUser(username, token, password);
   }
 
@@ -68,8 +68,8 @@ export default async function servicesFunction(data) {
    * @returns {Promise<Object|null>} User object if verified, null otherwise
    */
   async function verifyUser(username, password) {
-      validate(utils.isValidString(username), "Invalid username", "services.verifyUser");
-      validate(utils.isValidString(password), "Invalid password", "services.verifyUser");
+      validate(utils.isValidString(username), "Invalid username: expected non-empty string", "services.verifyUser");
+      validate(utils.isValidString(password), "Invalid password: expected non-empty string", "services.verifyUser");
       // This assumes data layer has checkUserCredentials
       if (data.checkUserCredentials) {
         return data.checkUserCredentials(username, password);

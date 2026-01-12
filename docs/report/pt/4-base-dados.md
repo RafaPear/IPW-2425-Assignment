@@ -87,3 +87,46 @@ Campos principais:
 - Os indices `users` e `groups` sao criados automaticamente no arranque em modo `DATA=db`.
 - As escritas utilizam `refresh=wait_for` para disponibilizar de imediato os documentos para leitura.
 - A eliminacao de um indice remove os dados; ao reiniciar, o indice e recriado vazio.
+
+## Definições de Estruturas de Dados
+
+A aplicação utiliza estruturas de dados consistentes em ambos os modos de armazenamento (memória e Elasticsearch).
+
+### Estrutura de Dados de Utilizador
+```
+{
+    username: "string",       // Identificador único do utilizador
+    password: "string",       // Palavra-passe do utilizador
+    token: "string",          // Identificador universalmente único (formato UUID)
+    groupAmount: 0            // Número de grupos associados ao utilizador
+}
+```
+
+### Estrutura de Dados de Jogador
+```
+{
+    id: 0,                    // Identificador único do jogador
+    name: "string",           // Nome completo do jogador
+    teamId: 0,                // Identificador da equipa associada
+    teamName: "string",       // Nome da equipa
+    position: "string",       // Posição do jogador (ex: Avançado, Médio)
+    nationality: "string",    // Nacionalidade do jogador
+    age: 0                    // Idade do jogador
+}
+```
+
+### Estrutura de Dados de Grupo
+```
+{
+    token: "string",          // Token do utilizador associado ao grupo (proprietário)
+    id: 0,                    // Identificador único do grupo (incremental por utilizador)
+    name: "string",           // Nome do grupo
+    description: "string",    // Descrição do grupo
+    competition: "string",    // ID da competição associada ao grupo (ex: "PL")
+    year: 0,                  // Ano da época da competição
+    players: []               // Array de Estruturas de Dados de Jogador
+}
+```
+
+Estas estruturas garantem consistência entre as implementações da camada de dados e facilitam a mudança entre os modos de armazenamento em memória e base de dados.
+

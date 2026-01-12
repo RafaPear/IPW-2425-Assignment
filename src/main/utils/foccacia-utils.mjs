@@ -9,6 +9,10 @@ import dotenv from "dotenv";
 
 dotenv.config({ quiet: true });
 
+// Constants
+const USERNAME_MAX_LENGTH = 30;
+const USERNAME_REGEX = /^[a-zA-Z0-9_ ]+$/;
+
 /**
  * Validates if a value is a non-empty string.
  *
@@ -36,11 +40,10 @@ function isValidNumber(value) {
  * @returns {boolean} - True if the username is valid, false otherwise.
  */
 function isUsernameValid(username) {
-    const regex = /^[a-zA-Z0-9_ ]+$/;
     return (
         isValidString(username) &&
-        username.length <= 30 &&
-        regex.test(username)
+        username.length <= USERNAME_MAX_LENGTH &&
+        USERNAME_REGEX.test(username)
     );
 }
 

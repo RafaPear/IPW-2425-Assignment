@@ -1,20 +1,26 @@
 import fs from "fs";
 import yaml from "js-yaml";
-import express from "express";
 import swaggerUi from "swagger-ui-express";
 import dotenv from "dotenv";
-
-import error from "./error/foccacia-error.mjs";
 import utils from "./utils/foccacia-utils.mjs";
 
 dotenv.config({ quiet: true });
 
-export default function serverUtilsFunction(webApi) {
+export default function serverUtilsFunction() {
   function activateLoggingToFile(logFilePath) {
     fs.mkdirSync(logFilePath.replace(/\/[^\/]*$/, ""), { recursive: true });
     if (!fs.existsSync(logFilePath)) fs.writeFileSync(logFilePath, "");
     
     const logStream = fs.createWriteStream(logFilePath, { flags: "a" });
+
+    /**
+     * Creates a logger wrapper that logs to both file and console.
+     * This is a higher-order function that returns a new function wrapping the original logger.
+     *
+     * @param {string} level - Log level (INFO, WARNING, ERROR, CRITICAL)
+     * @param {Function} originalFn - Original logging function to wrap
+     * @returns {Function} Wrapped logger function that logs to file and calls original
+     */
     const wrapLogger = (level, originalFn) => (message, context = "") => {
       logStream.write(`[${level}] [${new Date().toISOString()}] [${context}] ${message}\n`);
       originalFn(message, context);
@@ -27,7 +33,7 @@ export default function serverUtilsFunction(webApi) {
   }
 
   function initConfigureApp(app) {
-    app.use((err, req, res, next) => {
+    app.use((err, req, res, _next) => {
       if (err instanceof SyntaxError && err.status === 400 && "body" in err) {
         return res.status(400).json({
           error: "Invalid JSON format",

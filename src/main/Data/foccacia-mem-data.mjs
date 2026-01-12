@@ -63,11 +63,7 @@ function getAllUsers() {
  * @returns {boolean} True if valid
  */
 function checkUserToken(token) {
-  const user = users.find((u) => u.token === token);
-  if (!user) {
-    return false;
-  }
-  return true;
+  return users.some((u) => u.token === token);
 }
 
 /**
@@ -247,17 +243,9 @@ function removePlayerFromGroup(token, id, playerIds) {
 
   const idsToRemove = Array.isArray(playerIds) ? playerIds : [playerIds];
   
-  // Track missed IDs for error reporting
-  const notFoundIds = [];
-  
   // Create a new player list filtering out the ones to remove
   const initialCount = groupsToEdit.players.length;
-  groupsToEdit.players = groupsToEdit.players.filter(p => {
-    if (idsToRemove.includes(p.id)) {
-      return false; // Remove this player
-    }
-    return true; // Keep this player
-  });
+  groupsToEdit.players = groupsToEdit.players.filter(p => !idsToRemove.includes(p.id));
 
   // Check if we removed the expected number of players
   const removedCount = initialCount - groupsToEdit.players.length;

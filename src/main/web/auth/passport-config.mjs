@@ -2,6 +2,9 @@ import passport from "passport";
 import LocalStrategy from "passport-local";
 import expressSession from "express-session";
 
+// Constants
+const ONE_DAY_IN_MS = 1000 * 60 * 60 * 24;
+
 export default function configurePassport(app, services) {
     // Session setup
     app.use(
@@ -10,7 +13,7 @@ export default function configurePassport(app, services) {
             resave: true,
             saveUninitialized: true,
             cookie: {
-                maxAge: 1000 * 60 * 60 * 24, // Cookie that lasts 1 day (ms * s * m * h)
+                maxAge: ONE_DAY_IN_MS, // Cookie that lasts 1 day
             },
         })
     );
