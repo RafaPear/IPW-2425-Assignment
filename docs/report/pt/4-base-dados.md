@@ -1,25 +1,3 @@
-# Design da Base de Dados
-
-## Índices Elasticsearch
-
-### Índice de Utilizadores
-
-Armazena informações de conta de utilizador.
-
-```json
-{
-  "username": "joao_silva",
-  "token": "token_unico",
-  "password": "palavra_passe_em_texto",
-  "groupAmount": 2
-}
-```
-
-Campos:
-- `username` - Nome único de utilizador (keyword)
-- `token` - Token de sessão (keyword)
-- `password` - Palavra-passe armazenada (texto simples neste trabalho) (text)
-- `groupAmount` - Número de grupos criados (integer)
 
 # Design da Base de Dados
 
@@ -27,19 +5,10 @@ Pensado para quem não é da área: os dados podem ficar apenas em memória (mai
 
 ## Modos de armazenamento
 - **Memória (`DATA=mem`, por omissão)**: rápido para testes locais; os dados desaparecem quando o servidor pára.
-- **Elasticsearch (`DATA=db`)**: usa o servidor incluído (`./startdb.sh`). No arranque, o servidor confirma a ligação; se falhar, muda automaticamente para memória.
+- **Elasticsearch (`DATA=db`)**: no arranque, o servidor confirma a ligação; se falhar, muda automaticamente para memória.
 
 ## Estrutura em Elasticsearch
 Quando `DATA=db`, criam-se dois índices: `users` e `groups`.
-
-### Índice `users`
-# Design da Base de Dados
-
-Os dados podem residir em memoria (opcao por omissao para desenvolvimento) ou em Elasticsearch (persistencia). Esta secao descreve o modelo usado quando `DATA=db`.
-
-## Modos de armazenamento
-- **Memoria (`DATA=mem`)**: adequado a desenvolvimento rapido; os dados sao descartados ao terminar o servidor.
-- **Elasticsearch (`DATA=db`)**: utiliza o servidor incluido (`./startdb.sh`). O arranque valida a ligacao e, em caso de falha, recua para o modo em memoria para manter disponibilidade.
 
 ## Estrutura dos indices Elasticsearch
 Quando `DATA=db`, sao criados dois indices: `users` e `groups`.
