@@ -1,6 +1,6 @@
 # Instalação e Configuração
 
-Passos assumem que a instância Elasticsearch do docente está disponível; a sementeira de dados de demonstração corre como um script npm separado.
+Os seguintes passos assumem que a instância do ElasticSearch esteja a correr; os dados de demonstração correm com um script npm separado.
 
 ## Requisitos prévios
 - Node.js 20+ e npm.
@@ -17,8 +17,10 @@ SECRET=<segredo-de-sessão>
 FOOTBALL_API_KEY=<token api.football-data.org>
 
 # Armazenamento
-DATA=db                        # use db para dados de teste persistentes
-DB_HOST=http://localhost:9200  # Elasticsearch do docente
+# db -> base de dados do Elasticsearch
+# mem -> memória
+DATA=db                       
+DB_HOST=http://localhost:9200  # Elasticsearch
 ```
 
 ## Instalar dependências
@@ -37,8 +39,10 @@ Cria um utilizador/grupo de demonstração e adiciona alguns jogadores de exempl
 npm test
 ```
 
-## Arrancar a aplicação
+## Executar a aplicação
 ```bash
 npm start
 ```
-Abrir http://localhost:3000. Iniciar sessão com as credenciais semeadas (ou as fornecidas pelo docente). Swagger UI: http://localhost:3000/api-docs.
+Abrir http://localhost:3000. Iniciar sessão com as credenciais. 
+
+Swagger UI: http://localhost:3000/api-docs.
