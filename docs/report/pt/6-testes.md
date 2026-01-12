@@ -20,4 +20,4 @@ Recomendações:
 - Filtragem opcional: `npm test -- --grep "logic"`.
 
 ## Resultados esperados
-- Listagem das suites com sucesso/erro. Nao há relatorio de cobertura configurado.
+- Listagem das suites com sucesso/erro.
