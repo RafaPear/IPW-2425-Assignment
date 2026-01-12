@@ -2,11 +2,11 @@
 
 ## Overview
 
-FOCCACIA is a web application developed as part of the **Internet Programming/Introduction to Web Programming** course at **Instituto Superior de Engenharia de Lisboa**. The application provides a RESTful API for managing football competitions, teams, and user-created "Best XI" groups. It integrates with the [API Football](http://api.football-data.org/v4/) to fetch real-world football data.
+FOCCACIA is a web application developed as part of the **Internet Programming/Introduction to Web Programming** course at **Instituto Superior de Engenharia de Lisboa**. The application provides a RESTful API for managing football competitions, teams, and user-created "Best XI" groups. It integrates with the [football-data.org API](https://api.football-data.org/v4/) to fetch real-world football data.
 
 This project is part of the **Winter Semester of 2025/2026 – 2nd Practical Assignment (Part 1)**.
 
-![FOCCACIA Diagram](docs/foccacia-diagram.png)
+![FOCCACIA Diagram](docs/foccacia-diagram.drawio)
 
 ---
 
@@ -46,7 +46,7 @@ The FOCCACIA application supports the following features:
 - **Technology Stack**:
   - **Node.js**: Backend development.
   - **Express**: HTTP request handling.
-  - **Fetch API**: HTTP requests to API Football.
+  - **Fetch API**: HTTP requests to football-data.org.
 
 - **Data Storage**:
   - Groups and users are stored in memory for this phase.
@@ -56,7 +56,7 @@ The FOCCACIA application supports the following features:
   - OpenAPI/Swagger documentation.
 
 - **Rate Limits**:
-  - Comply with API Football's rate limits.
+  - Comply with football-data.org's rate limits.
 
 ---
 
@@ -111,7 +111,7 @@ The server application consists of the following modules:
   - Describes all API endpoints, request/response formats, and authentication requirements.
 
 - **REST Client Requests**:
-  - File: `docs/foccacia-api-requests.http`
+  - Folder: [requests](requests)
   - Contains HTTP requests for testing the API using the REST Client plugin in Visual Studio Code.
 
 ---
@@ -132,12 +132,11 @@ The server application consists of the following modules:
    FOOTBALL_API_KEY=
    # Environment setting (development/production)
    NODE_ENV=
-   # Data sheme to use (db/mem)
+   # Data scheme to use (db/mem)
    DATA=
-   # Data Base host
+   # Database host (Elasticsearch)
    DB_HOST=
-   # Secret for passport session
-   SECRET=
+
    ```
 
 3. **Run Unit Tests**:
@@ -192,7 +191,7 @@ The server application consists of the following modules:
 
 ## Resources
 
-- [API Football Documentation](https://www.api-football.com/documentation)
+- [football-data.org Documentation](https://www.football-data.org/documentation)
 - [Node.js Documentation](https://nodejs.org/en/docs/)
 - [Express Documentation](https://expressjs.com/)
 

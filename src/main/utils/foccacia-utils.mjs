@@ -26,7 +26,7 @@ function isValidString(value) {
  * @returns {boolean} - True if the value is a valid number, false otherwise.
  */
 function isValidNumber(value) {
-    return value && typeof value === "number" && !isNaN(value) && isFinite(value);
+    return typeof value === "number" && !isNaN(value) && isFinite(value);
 }
 
 /**
@@ -84,11 +84,11 @@ function clamp(value, min, max) {
 function parseAuthToken(req) {
     const raw = req.headers.authorization;
     if (!raw || !raw.startsWith("Bearer ")) {
-        throw error.BadRequest("Authorization header is missing or invalid", "utils.parseAuthToken");
+        error.BadRequest("Authorization header is missing or invalid", "utils.parseAuthToken");
     }
     const token = raw.replace("Bearer ", "").trim();
     if (!isValidString(token)) {
-        throw error.BadRequest("Parsed token is invalid", "utils.parseAuthToken");
+        error.BadRequest("Parsed token is invalid", "utils.parseAuthToken");
     }
     return token;
 }

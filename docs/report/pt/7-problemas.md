@@ -3,7 +3,7 @@
 Guia sintese para diagnostico rapido.
 
 ## Arranque da aplicacao
-- Encerramento imediato: confirme no `.env` os valores `PORT` e `SECRET`.
+- Encerramento imediato: confirme no `.env` o valor `PORT`.
 - Porto 3000 ocupado: `lsof -i :3000` identifica o processo; termine-o ou utilize `PORT=3001 npm start`.
 - Modo base de dados com erro: execute `./startdb.sh`, confirme `DB_HOST` e aguarde cerca de 1 minuto pelo arranque do Elasticsearch.
 

@@ -24,7 +24,6 @@ dotenv.config({ quiet: true });
 const serverState = {
   dataScheme: process.env.DATA
 };
-const secret = process.env.SECRET;
 
 process.on("exit", (code) =>
   utils.logInfo(`[EXIT] Process exiting with code: ${code}`, "foccacia-server")
@@ -67,7 +66,7 @@ app.use((req, res, next) => {
 });
 
 // Configure Passport
-configurePassport(app, services, secret);
+configurePassport(app, services);
 
 // Setup routers
 const homeR = homeRouter(error, webUi);

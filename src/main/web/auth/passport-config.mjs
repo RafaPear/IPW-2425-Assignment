@@ -2,15 +2,15 @@ import passport from "passport";
 import LocalStrategy from "passport-local";
 import expressSession from "express-session";
 
-export default function configurePassport(app, services, secret) {
+export default function configurePassport(app, services) {
     // Session setup
     app.use(
         expressSession({
-            secret: `${secret}`,
+            secret: 'foccacia-session-secret',
             resave: true,
             saveUninitialized: true,
             cookie: {
-                maxAge: 1000 * 24 * 60 * 60, // Cookie that lasts 1 day.
+                maxAge: 1000 * 60 * 60 * 24, // Cookie that lasts 1 day (ms * s * m * h)
             },
         })
     );

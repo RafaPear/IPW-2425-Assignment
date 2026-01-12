@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import utils from "../../utils/foccacia-utils.mjs";
 
 export default function webapiFunction(services) {

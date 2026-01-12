@@ -2,10 +2,10 @@
 
 Data can reside in memory (default, ephemeral) or in Elasticsearch (persistent). This section describes the Elasticsearch model used when `DATA=db`.
 
-## Elasticsearch indexes
+## Elasticsearch indices
 
 ### `users` index
-Illustrative document:
+Example document:
 ```json
 {
   "username": "john_doe",
@@ -21,7 +21,7 @@ Key fields:
 - `groupAmount` (integer) — count of groups created.
 
 ### `groups` index
-Illustrative document:
+Example document:
 ```json
 {
   "token": "user_token",
@@ -41,7 +41,7 @@ Key fields:
 - `name`, `description` (text) — group metadata.
 - `competition` (keyword) — competition code (for example, PL).
 - `year` (integer) — season.
-- `players` (object, `enabled: false`) — stored payload, not indexed.
+- `players` (object, `enabled: false`) — payload stored but not indexed (indexing disabled).
 
 ## Data layer modes
 - **In-memory (`DATA=mem`, default)**: suitable for local development and tests; data is lost on restart.
@@ -49,5 +49,4 @@ Key fields:
 
 ## Operational notes
 - Writes use `refresh=wait_for` so new documents are immediately searchable.
-- There are no migrations; dropping an index removes its data. On restart, indexes are recreated empty.
-
+- There are no migrations; dropping an index removes its data. On restart, indices are recreated empty.

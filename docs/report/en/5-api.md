@@ -7,6 +7,8 @@ Base path: http://localhost:3000 (Swagger at `/api-docs`). JSON endpoints live u
 - Bearer token: JSON routes also require `Authorization: Bearer <user-token>`, issued at user creation.
 - Public: competition and team listings do not require authentication.
 
+See Swagger for request/response schemas and examples.
+
 ## REST endpoints
 
 ### Competitions (public)
@@ -15,16 +17,7 @@ Base path: http://localhost:3000 (Swagger at `/api-docs`). JSON endpoints live u
 
 ### Users
 - `POST /api/users` — create account `{ username, password }`; returns `{ username, token }`.
-- `DELETE /api/users` — deletes the authenticated user (requires session cookie and bearer token).
-
-### Groups (authenticated)
-Session middleware applies; obtain a session via `/logIn` and include the bearer token header.
-- `POST /api/groups` — create group. Body: `{ name, description, competition, year }`.
-- `GET /api/groups` — list caller groups.
-- `GET /api/groups/:groupId` — group details.
-- `PUT /api/groups/:groupId` — update name/description. Body: `{ name?, description? }`.
-- `DELETE /api/groups/:groupId` — delete group.
-
+- `DELETE /api/users` — delete the authenticated user (requires session cookie and bearer token).
 ### Players within groups (authenticated)
 - `POST /api/groups/:groupId/:playerId` — add player (validates competition/season alignment).
 - `DELETE /api/groups/:groupId/:playerId` — remove player.

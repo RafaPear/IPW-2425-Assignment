@@ -11,7 +11,6 @@ Passos assumem que a instância Elasticsearch do docente está disponível; a se
 # Servidor
 PORT=3000
 NODE_ENV=development
-SECRET=<segredo-de-sessao>
 
 # API de Dados de Futebol (opcional para dados reais)
 FOOTBALL_API_KEY=<token api.football-data.org>

@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import utils from "../../utils/foccacia-utils.mjs";
 
 export default function webuiFunction(services) {
@@ -44,10 +45,11 @@ export default function webuiFunction(services) {
       // We don't need to return token to user anymore since they use password
       resp.status(201).json({ username: username, message: "User created successfully" });
     } catch (err) {
-      if (err.message.includes('Conflict') || err.message.includes('409')) {
+      const errorMsg = err.cause || err.message || '';
+      if (err.message === 'Conflict' || errorMsg.includes('exists') || errorMsg.includes('409')) {
         return resp.status(409).json({ error: 'Username already exists' });
       }
-      return resp.status(400).json({ error: err.message || 'Failed to create user' });
+      return resp.status(400).json({ error: err.cause || err.message || 'Failed to create user' });
     }
   }
 
@@ -288,7 +290,7 @@ export default function webuiFunction(services) {
   async function getEditGroup(req, resp) {
     const group = await services.getGroupDetails(req.user.token, parseInt(req.params.groupId));
     const competitions = await services.getCompetitions();
-    const availableYears = [2023, 2024, 2025, 2026];
+    const availableYears = getAvailableYears();
     resp.render("groups/editGroup", { group, competitions, availableYears });
   }
 
@@ -298,8 +300,8 @@ export default function webuiFunction(services) {
    * @param {Object} resp 
    */
   async function editGroup(req, resp) {
-    const { name, description, competition, year } = req.body;
-    await services.editGroup(req.user.token, parseInt(req.params.groupId), name, description, competition, parseInt(year));
+    const { name, description } = req.body;
+    await services.editGroup(req.user.token, parseInt(req.params.groupId), name, description);
     resp.redirect('/groups');
   }
 
