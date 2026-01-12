@@ -3,13 +3,13 @@
 ## Overview
 
 FOCCACIA is a web application developed as part of the **Internet Programming/Introduction to Web Programming** course
-at **Instituto Superior de Engenharia de Lisboa**. The application provides a RESTful API for managing football
+at **Instituto Superior de Engenharia de Lisboa**. The application provides a RESTful API and a web user interface for managing football
 competitions, teams, and user-created "Best XI" groups. It integrates with
 the [football-data.org API](https://api.football-data.org/v4/) to fetch real-world football data.
 
 This project is part of the **Winter Semester of 2025/2026 – 2nd Practical Assignment (Part 1)**.
 
-![FOCCACIA Diagram](docs/foccacia-diagram.drawio)
+![FOCCACIA Diagram](docs/foccacia-diagram.png)
 
 ---
 
@@ -48,19 +48,25 @@ The FOCCACIA application supports the following features:
 ## Non-Functional Requirements
 
 - **Technology Stack**:
-    - **Node.js**: Backend development.
-    - **Express**: HTTP request handling.
+    - **Node.js (ES modules)**: Backend development with Express 5.
+    - **Handlebars**: Server-side rendering for the web UI.
+    - **Bootstrap 5.3.3 and Bootstrap Icons 1.11.3**: UI styling and icons.
+    - **Passport**: Authentication with local strategy for sessions and bearer tokens for API.
     - **Fetch API**: HTTP requests to football-data.org.
 
 - **Data Storage**:
-    - Groups and users are stored in memory for this phase.
+    - Groups and users are stored in memory (default) or Elasticsearch 9.2 for persistence.
+
+- **Web UI**:
+    - Server-rendered pages using Handlebars templates.
+    - Responsive design with Bootstrap.
 
 - **API Design**:
     - RESTful principles with JSON responses.
     - OpenAPI/Swagger documentation.
 
 - **Rate Limits**:
-    - Comply with football-data.org's rate limits.
+    - Comply with football-data.org's rate limits (12 requests/minute) with in-memory caching.
 
 ---
 
@@ -70,21 +76,24 @@ The server application consists of the following modules:
 
 ![Module Hierarchy](docs/foccacia-module-hierarchy.png)
 
-1. **`foccacia-server.mjs`**:
-    - Entry point of the application.
-    - Configures and starts the web server.
-
-2. **`foccacia-web-api.mjs`**:
-    - Implements the HTTP routes for the REST API.
-
-3. **`foccacia-services.mjs`**:
-    - Contains the business logic for the application's features.
-
-4. **`fapi-teams-data.mjs`**:
-    - Handles data retrieval from the API Football.
-
-5. **`foccacia-data-mem.mjs`**:
-    - Manages in-memory storage for groups and users.
+- **`src/main/foccacia-server.mjs`**: Entry point; configures Express, middleware, routes, and starts the server.
+- **`src/main/config/app-config.mjs`**: Application configuration and environment variables.
+- **`src/main/Data/`**: Data access layer implementations.
+  - `foccacia-db-data.mjs`: Elasticsearch persistence.
+  - `foccacia-fapi-data.mjs`: Football API integration with caching.
+  - `foccacia-mem-data.mjs`: In-memory storage.
+- **`src/main/Services/foccacia-logic.mjs`**: Business logic for groups, users, and validations.
+- **`src/main/web/`**: Web layer.
+  - `api/`: REST API routes.
+  - `auth/`: Authentication routes and Passport configuration.
+  - `routes/`: General web routes.
+  - `ui/`: UI handlers for rendering pages.
+- **`src/main/error/foccacia-error.mjs`**: Error handling utilities.
+- **`src/main/utils/foccacia-utils.mjs`**: General utilities and logging.
+- **`views/`**: Handlebars templates for server-side rendering.
+- **`public/`**: Static assets (CSS, JS, images).
+- **`test/`**: Unit and integration tests with Mocha and Chai.
+- **`docs/`**: Documentation, API specs, and diagrams.
 
 ---
 
@@ -153,8 +162,13 @@ The server application consists of the following modules:
    npm start
    ```
 
-5. **Test the API**:
-    - Use the REST Client file `docs/foccacia-api-requests.http` to test the API.
+5. **Access the Web UI**:
+    - Open a browser and navigate to `http://localhost:<PORT>` (replace <PORT> with the value from your .env file).
+    - Register a new user or log in to manage groups and explore competitions.
+
+6. **Test the API**:
+    - Use the REST Client file `docs/http/foccacia-api-requests.http` to test the API.
+    - Include the Bearer token from user registration in API requests.
 
 ---
 
@@ -203,6 +217,9 @@ The server application consists of the following modules:
 
 ## Authors
 
+- **Rafael Pereira** (52880)
+- **Ian Frunze** (52867)
+- **Tito Silva** (53118)
 - **Group Name**: LEIC2526i-IPW32D-G01
 - **Course**: Internet Programming/Introduction to Web Programming
 - **Institution**: Instituto Superior de Engenharia de Lisboa
