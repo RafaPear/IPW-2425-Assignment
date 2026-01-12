@@ -7,7 +7,7 @@ at **Instituto Superior de Engenharia de Lisboa**. The application provides a RE
 competitions, teams, and user-created "Best XI" groups. It integrates with
 the [football-data.org API](https://api.football-data.org/v4/) to fetch real-world football data.
 
-This project is part of the **Winter Semester of 2025/2026 – 2nd Practical Assignment (Part 1)**.
+This project is part of the **Winter Semester of 2025/2026 – 2nd Practical Assignment (Part 3)**.
 
 ![FOCCACIA Diagram](docs/foccacia-diagram.png)
 
