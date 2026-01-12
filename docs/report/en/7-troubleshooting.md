@@ -6,7 +6,7 @@ Concise guide for common operational issues.
 
 - Application exits immediately: confirm `.env` defines `PORT`.
 - Port 3000 in use: run `lsof -i :3000` to identify the process; stop it or start with `PORT=3001 npm start`.
-- Errors on boot in DB mode: ensure Elasticsearch is running (`./startdb.sh`), verify `DB_HOST`, and allow 30–60 s for
+- Errors on boot in DB mode: ensure Elasticsearch is running, verify `DB_HOST`, and allow 30–60 s for
   startup.
 
 ## Authentication

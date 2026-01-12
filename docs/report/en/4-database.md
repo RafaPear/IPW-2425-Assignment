@@ -55,7 +55,7 @@ Key fields:
 ## Data layer modes
 
 - **In-memory (`DATA=mem`, default)**: suitable for local development and tests; data is lost on restart.
-- **Elasticsearch (`DATA=db`)**: requires `DB_HOST` (use bundled `./startdb.sh`). On
+- **Elasticsearch (`DATA=db`)**: requires `DB_HOST`. On
   startup, [src/main/foccacia-server.mjs](../../../src/main/foccacia-server.mjs) health-checks `DB_HOST` and
   auto-creates `users` and `groups`. Failure to reach Elasticsearch triggers a fallback to in-memory.
 

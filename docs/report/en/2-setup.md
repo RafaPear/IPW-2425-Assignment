@@ -1,6 +1,6 @@
 # Setup and Installation
 
-These steps assume the instructor-provided Elasticsearch instance is available. Demo data seeding runs via a separate
+These steps assume the teacher-provided Elasticsearch instance is available. Demo data seeding runs via a separate
 npm script.
 
 ## Prerequisites
@@ -23,7 +23,7 @@ FOOTBALL_API_KEY=<api.football-data.org token>
 DATA=mem
 # To enable persistence with Elasticsearch, set:
 # DATA=db
-DB_HOST=http://localhost:9200  # instructor-provided Elasticsearch
+DB_HOST=http://localhost:9200  # teacher-provided Elasticsearch
 ```
 
 ## Install dependencies
@@ -54,5 +54,5 @@ npm test
 npm start
 ```
 
-Open http://localhost:3000. Log in with the seeded credentials (or instructor-provided ones). Swagger
+Open http://localhost:3000. Log in with the seeded credentials (or teacher-provided ones). Swagger
 UI: http://localhost:3000/api-docs.

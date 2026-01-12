@@ -54,7 +54,7 @@ Campos principais:
 ## Modos da camada de dados
 
 - **Em memória (`DATA=mem`, por defeito)**: adequado para desenvolvimento local e testes; os dados são perdidos no reinício.
-- **Elasticsearch (`DATA=db`)**: requer `DB_HOST` (utilize o `./startdb.sh` incluído). No arranque, [src/main/foccacia-server.mjs](../../../src/main/foccacia-server.mjs) verifica a saúde de `DB_HOST` e cria automaticamente `users` e `groups`. A falha em alcançar o Elasticsearch desencadeia uma reversão para memória.
+- **Elasticsearch (`DATA=db`)**: requer `DB_HOST`). No arranque, [src/main/foccacia-server.mjs](../../../src/main/foccacia-server.mjs) verifica a saúde de `DB_HOST` e cria automaticamente `users` e `groups`. A falha em alcançar o Elasticsearch desencadeia uma reversão para memória.
 
 ## Notas operacionais
 
