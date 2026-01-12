@@ -1,10 +1,9 @@
 import dotenv from "dotenv";
-import { errorSheet } from "../error/foccacia-error.mjs";
+import {errorSheet} from "../error/foccacia-error.mjs";
 
-dotenv.config({ quiet: true });
+dotenv.config({quiet: true});
 
 const API_KEY = process.env.FOOTBALL_API_KEY;
-const isDev = process.env.NODE_ENV === "development";
 
 const requestsPerMinute = 12;
 const lastRequestTimestamps = [];
@@ -28,22 +27,22 @@ const apiConfig = {
     baseUrl: "http://api.football-data.org/v4/",
 
     endPoints: {
-        competitions: ({ competitionCode }) => {
+        competitions: ({competitionCode}) => {
             return competitionCode ? `competitions/${competitionCode}/` : "competitions/"
         },
 
-        teams: function ({ competitionCode, year }) {
+        teams: function ({competitionCode, year}) {
             if (!competitionCode) {
                 errorSheet.BadRequest("<competitionCode> parameter is required.", "apiConfig.endPoints.teams");
             }
             if (!year) {
                 errorSheet.BadRequest("<year> parameter is required.", "apiConfig.endPoints.teams");
             }
-            const base = apiConfig.endPoints.competitions({ competitionCode })
+            const base = apiConfig.endPoints.competitions({competitionCode})
             return `${base}teams?season=${year}`
         },
-        
-        team: function ({ id }) {
+
+        team: function ({id}) {
             if (!id) {
                 errorSheet.BadRequest("<id> parameter is required.", "apiConfig.endPoints.team");
             }
@@ -78,7 +77,7 @@ function updateRateLimit() {
 /**
  * Fetches the list of available competitions from the external API.
  * Uses in-memory caching to reduce API calls.
- * 
+ *
  * @returns {Promise<Array<{code: string, name: string}>>} List of competitions
  */
 async function getCompetitions() {
@@ -113,13 +112,13 @@ async function getCompetitions() {
 
     cacheState.competitions = simplifiedData;
     cacheState.lastCompetitionsFetch = Date.now();
-    
+
     return simplifiedData;
 }
 
 /**
  * Fetches teams for a specific competition and season.
- * 
+ *
  * @param {string} competitionCode - The unique code of the competition
  * @param {number} year - The season year
  * @returns {Promise<Array>} List of teams with their players
@@ -130,7 +129,7 @@ async function getTeams(competitionCode, year) {
         return teamsCache.get(cacheKey).data;
     }
 
-    const url = apiConfig.buildURL("teams", { competitionCode, year });
+    const url = apiConfig.buildURL("teams", {competitionCode, year});
     checkRateLimit();
     const response = await fetch(url, {
         headers: {
@@ -168,7 +167,7 @@ async function getTeams(competitionCode, year) {
             position: player.position,
             dateOfBirth: player.dateOfBirth,
             nationality: player.nationality,
-            currentTeam: { id: team.id, name: team.name },
+            currentTeam: {id: team.id, name: team.name},
         })).sort((a, b) => a.name.localeCompare(b.name)),
     })).sort((a, b) => a.name.localeCompare(b.name));
 
@@ -182,12 +181,12 @@ async function getTeams(competitionCode, year) {
 
 /**
  * Fetches details for a specific team.
- * 
+ *
  * @param {number} teamId - The unique ID of the team
  * @returns {Promise<Object>} Team details with squad
  */
 async function getTeam(teamId) {
-    const url = apiConfig.buildURL("team", { id: teamId });
+    const url = apiConfig.buildURL("team", {id: teamId});
     checkRateLimit();
     const response = await fetch(url, {
         headers: {
@@ -196,7 +195,7 @@ async function getTeam(teamId) {
     });
     updateRateLimit();
     const dataJson = await response.json();
-    
+
     if (!response.ok) {
         errorSheet.throwError(
             response.status,
@@ -259,4 +258,4 @@ export const fapi = {
 };
 
 export default fapi;
-export { apiConfig };
+export {apiConfig};

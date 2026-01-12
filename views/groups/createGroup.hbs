@@ -1,43 +1,44 @@
 <div class="row justify-content-center">
-	<div class="col-md-7">
-		<div class="mb-3">
-			<a href="/groups" class="btn btn-outline-secondary btn-sm">← Back to Groups</a>
-		</div>
-		<div class="card fc-surface shadow-sm">
-			<div class="card-header">
-				<h1 class="h4 fw-bold mb-0">Create Group</h1>
-			</div>
-			<div class="card-body">
-				<form action="/groups" method="post" class="d-flex flex-column gap-3">
-					<div>
-						<label class="form-label" for="name">Name</label>
-						<input class="form-control" id="name" name="name" required placeholder="e.g., My Elite XI">
-					</div>
-					<div>
-						<label class="form-label" for="description">Description</label>
-						<textarea class="form-control" id="description" name="description" rows="3" required placeholder="Describe your group..."></textarea>
-					</div>
-					<div>
-						<label class="form-label" for="competition">Competition</label>
-						<select class="form-select" id="competition" name="competition" required>
-							<option value="">Select a competition...</option>
-							{{#each competitions}}
-							<option value="{{this.code}}">{{this.name}} ({{this.code}})</option>
-							{{/each}}
-						</select>
-					</div>
-					<div>
-						<label class="form-label" for="year">Season (Year)</label>
-						<select class="form-select" id="year" name="year" required>
-							<option value="">Select a season...</option>
-							{{#each availableYears}}
-							<option value="{{this}}">{{this}}</option>
-							{{/each}}
-						</select>
-					</div>
-					<button type="submit" class="btn btn-outline-light">Create</button>
-				</form>
-			</div>
-		</div>
-	</div>
+    <div class="col-md-7">
+        <div class="mb-3">
+            <a href="/groups" class="btn btn-outline-secondary btn-sm">← Back to Groups</a>
+        </div>
+        <div class="card fc-surface shadow-sm">
+            <div class="card-header">
+                <h1 class="h4 fw-bold mb-0">Create Group</h1>
+            </div>
+            <div class="card-body">
+                <form action="/groups" method="post" class="d-flex flex-column gap-3">
+                    <div>
+                        <label class="form-label" for="name">Name</label>
+                        <input class="form-control" id="name" name="name" required placeholder="e.g., My Elite XI">
+                    </div>
+                    <div>
+                        <label class="form-label" for="description">Description</label>
+                        <textarea class="form-control" id="description" name="description" rows="3" required
+                                  placeholder="Describe your group..."></textarea>
+                    </div>
+                    <div>
+                        <label class="form-label" for="competition">Competition</label>
+                        <select class="form-select" id="competition" name="competition" required>
+                            <option value="">Select a competition...</option>
+                            {{#each competitions}}
+                                <option value="{{this.code}}">{{this.name}} ({{this.code}})</option>
+                            {{/each}}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label" for="year">Season (Year)</label>
+                        <select class="form-select" id="year" name="year" required>
+                            <option value="">Select a season...</option>
+                            {{#each availableYears}}
+                                <option value="{{this}}">{{this}}</option>
+                            {{/each}}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-outline-light">Create</button>
+                </form>
+            </div>
+        </div>
+    </div>
 </div>

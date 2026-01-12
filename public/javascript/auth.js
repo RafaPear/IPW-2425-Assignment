@@ -2,17 +2,17 @@
 document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('createUserForm');
     if (form) {
-        form.addEventListener('submit', async function(event) {
+        form.addEventListener('submit', async function (event) {
             // Stops the browser from reloading the page
             event.preventDefault();
             const usernameValue = document.getElementById('newUsername').value;
             const passwordValue = document.getElementById('newPassword').value;
             const confirmPasswordValue = document.getElementById('confirmPassword').value;
-            
+
             // Clear any previous errors
             const errorDiv = document.getElementById('registrationError');
             if (errorDiv) errorDiv.remove();
-            
+
             if (!usernameValue.trim()) {
                 showError('Please enter a username');
                 return;
@@ -25,21 +25,21 @@ document.addEventListener('DOMContentLoaded', () => {
                 showError('Passwords do not match');
                 return;
             }
-            
+
             try {
                 const response = await fetch('/users', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'
                     },
-                    body: JSON.stringify({ 
+                    body: JSON.stringify({
                         username: usernameValue,
                         password: passwordValue,
                         confirmPassword: confirmPasswordValue
                     })
                 });
                 const data = await response.json();
-                
+
                 if (response.ok) {
                     // Overwrite the HTML
                     const block = document.getElementById('createUserBlock');

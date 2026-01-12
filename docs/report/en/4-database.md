@@ -1,11 +1,14 @@
 # Database Design
 
-Data can reside in memory (default, ephemeral) or in Elasticsearch (persistent). This section describes the Elasticsearch model used when `DATA=db`.
+Data can reside in memory (default, ephemeral) or in Elasticsearch (persistent). This section describes the
+Elasticsearch model used when `DATA=db`.
 
 ## Elasticsearch indices
 
 ### `users` index
+
 Example document:
+
 ```json
 {
   "username": "john_doe",
@@ -14,14 +17,18 @@ Example document:
   "groupAmount": 2
 }
 ```
+
 Key fields:
+
 - `username` (keyword) — unique identifier.
 - `token` (keyword) — token issued to the user.
 - `password` (keyword) — stored password (plain text for this assignment).
 - `groupAmount` (integer) — count of groups created.
 
 ### `groups` index
+
 Example document:
+
 ```json
 {
   "token": "user_token",
@@ -35,7 +42,9 @@ Example document:
   ]
 }
 ```
+
 Key fields:
+
 - `token` (keyword) — owner token.
 - `id` (integer) — per-user incremental identifier.
 - `name`, `description` (text) — group metadata.
@@ -44,10 +53,14 @@ Key fields:
 - `players` (object, `enabled: false`) — payload stored but not indexed (indexing disabled).
 
 ## Data layer modes
+
 - **In-memory (`DATA=mem`, default)**: suitable for local development and tests; data is lost on restart.
-- **Elasticsearch (`DATA=db`)**: requires `DB_HOST` (use bundled `./startdb.sh`). On startup, [src/main/foccacia-server.mjs](../../../src/main/foccacia-server.mjs) health-checks `DB_HOST` and auto-creates `users` and `groups`. Failure to reach Elasticsearch triggers a fallback to in-memory.
+- **Elasticsearch (`DATA=db`)**: requires `DB_HOST` (use bundled `./startdb.sh`). On
+  startup, [src/main/foccacia-server.mjs](../../../src/main/foccacia-server.mjs) health-checks `DB_HOST` and
+  auto-creates `users` and `groups`. Failure to reach Elasticsearch triggers a fallback to in-memory.
 
 ## Operational notes
+
 - Writes use `refresh=wait_for` so new documents are immediately searchable.
 - There are no migrations; dropping an index removes its data. On restart, indices are recreated empty.
 
@@ -56,6 +69,7 @@ Key fields:
 The application uses consistent data structures across both memory and Elasticsearch storage modes.
 
 ### User Data Structure
+
 ```
 {
     username: "string",       // Unique identifier for the user
@@ -66,6 +80,7 @@ The application uses consistent data structures across both memory and Elasticse
 ```
 
 ### Player Data Structure
+
 ```
 {
     id: 0,                    // Unique player identifier
@@ -79,6 +94,7 @@ The application uses consistent data structures across both memory and Elasticse
 ```
 
 ### Group Data Structure
+
 ```
 {
     token: "string",          // User token associated with the group (owner)
@@ -91,4 +107,5 @@ The application uses consistent data structures across both memory and Elasticse
 }
 ```
 
-These structures ensure consistency between the data layer implementations and facilitate easy switching between memory and database storage modes.
+These structures ensure consistency between the data layer implementations and facilitate easy switching between memory
+and database storage modes.

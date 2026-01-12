@@ -1,4 +1,5 @@
 import utils from "../utils/foccacia-utils.mjs";
+
 /**
  * File that contains error functions, with each throwing an error
  * with an internal message and code, and an optional cause.
@@ -23,7 +24,7 @@ const NotImplemented = (cause, method) => throwError(501, "Not Implemented", cau
  * @returns {Object} - The constructed error object.
  */
 function buildError(code, message, cause, method) {
-    return { code, message, cause, method: method || null };
+    return {code, message, cause, method: method || null};
 }
 
 /**
@@ -47,7 +48,7 @@ function throwError(code, message, cause, method) {
  */
 function ErrorMap(error, res, fallbackError = buildError(500, "Internal Server Error", "")) {
     const err = isValidError(error) ? error : fallbackError;
-    return res.status(err.code).json({ error: err.message, cause: err.cause });
+    return res.status(err.code).json({error: err.message, cause: err.cause});
 }
 
 /**
@@ -88,9 +89,7 @@ function getErrorOrigin(error) {
     const fullPath = fileMatch[1];
 
     // Extract only the file name + line + column
-    const fileName = fullPath.split("/").pop().split("\\").pop();
-
-    return fileName;
+    return fullPath.split("/").pop().split("\\").pop();
 }
 
 /**
@@ -98,7 +97,7 @@ function getErrorOrigin(error) {
  * @param {Object} req - The HTTP request object.
  * @param {Object} err - The error object.
  */
-const logNodeError = (req, err) => 
+const logNodeError = (req, err) =>
     utils.logCritical(`Error in ${req.method} ${req.url}: ${err.message}: ${err.cause}`, getErrorOrigin(err));
 
 /**
@@ -106,7 +105,7 @@ const logNodeError = (req, err) =>
  * @param {Object} req - The HTTP request object.
  * @param {Object} err - The error object.
  */
-const logFapiError = (req, err) => 
+const logFapiError = (req, err) =>
     utils.logError(`Error in ${req.method} ${req.url}: ${err.message}: ${err.cause}`, err.method);
 
 /**

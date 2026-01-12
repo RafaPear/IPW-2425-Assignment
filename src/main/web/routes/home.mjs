@@ -1,4 +1,4 @@
-import { Router } from "express";
+import {Router} from "express";
 
 export default function homeRouter(error, webUi) {
     const router = Router();

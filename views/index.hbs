@@ -5,14 +5,16 @@
 
 <div class="card fc-surface shadow-lg" style="max-width: 900px; margin: 0 auto;">
     <div class="card-body p-4">
-        <h5 class="card-title fw-bold mb-3" style="letter-spacing: 0.08em; color: var(--primary);">What is FOCCACIA?</h5>
+        <h5 class="card-title fw-bold mb-3" style="letter-spacing: 0.08em; color: var(--primary);">What is
+            FOCCACIA?</h5>
         <p class="card-text mb-0" style="line-height: 1.8;">
-            FOCCACIA is a web-based application that delivers football-related data — competitions, teams, and players — while letting
+            FOCCACIA is a web-based application that delivers football-related data — competitions, teams, and players —
+            while letting
             you craft and manage personalized "Best XI" groups from your favorite competitions and seasons.
         </p>
-        
+
         <hr class="my-4" style="border-color: var(--border);">
-        
+
         <div class="row g-3">
             <div class="col-md-4 text-center">
                 <div class="mb-2">
@@ -38,10 +40,11 @@
         </div>
 
         <hr class="my-4" style="border-color: var(--border);">
-        
+
         <div class="text-center">
             {{#if user}}
-                <p class="mb-3">Welcome, <strong style="color: var(--primary);">{{user.username}}</strong>! Ready to create your Best XI?</p>
+                <p class="mb-3">Welcome, <strong style="color: var(--primary);">{{user.username}}</strong>! Ready to
+                    create your Best XI?</p>
                 <a href="/competitions" class="btn btn-outline-light me-2">Browse Competitions</a>
                 <a href="/groups" class="btn btn-outline-light">View Groups</a>
             {{else}}

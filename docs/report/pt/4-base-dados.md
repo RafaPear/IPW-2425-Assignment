@@ -1,20 +1,13 @@
-
 # Design da Base de Dados
 
-Pensado para quem não é da área: os dados podem ficar apenas em memória (mais simples) ou em Elasticsearch (para não se perderem ao desligar o servidor).
+Os dados podem residir em memória (por defeito, efémero) ou em Elasticsearch (persistente). Esta secção descreve o modelo Elasticsearch utilizado quando `DATA=db`.
 
-## Modos de armazenamento
-- **Memória (`DATA=mem`, por omissão)**: rápido para testes locais; os dados desaparecem quando o servidor pára.
-- **Elasticsearch (`DATA=db`)**: no arranque, o servidor confirma a ligação; se falhar, muda automaticamente para memória.
+## Índices Elasticsearch
 
-## Estrutura em Elasticsearch
-Quando `DATA=db`, criam-se dois índices: `users` e `groups`.
+### Índice `users`
 
-## Estrutura dos indices Elasticsearch
-Quando `DATA=db`, sao criados dois indices: `users` e `groups`.
-
-### Indice `users`
 Documento ilustrativo:
+
 ```json
 {
   "username": "joao_silva",
@@ -23,14 +16,18 @@ Documento ilustrativo:
   "groupAmount": 2
 }
 ```
+
 Campos principais:
-- `username` (keyword) — identificador único do utilizador.
-- `token` (keyword) — token atribuído ao utilizador.
-- `password` (keyword) — password armazenada (texto simples neste trabalho).
+
+- `username` (keyword) — identificador único.
+- `token` (keyword) — token emitido ao utilizador.
+- `password` (keyword) — palavra-passe armazenada (texto simples neste trabalho).
 - `groupAmount` (integer) — número de grupos criados.
 
-### Indice `groups`
+### Índice `groups`
+
 Documento ilustrativo:
+
 ```json
 {
   "token": "token_utilizador",
@@ -40,28 +37,36 @@ Documento ilustrativo:
   "competition": "PL",
   "year": 2025,
   "players": [
-    { "id": 3189, "name": "Jogador", "teamId": 100, "teamName": "Team", "position": "Forward", "nationality": "PT", "age": 25 }
+    { "id": 123, "name": "João Silva", "teamId": 10, "teamName": "Demo FC", "position": "Forward", "nationality": "PT", "age": 25 }
   ]
 }
 ```
+
 Campos principais:
-- `token` (keyword) — referencia o proprietario do grupo.
-- `id` (integer) — identificador sequencial por utilizador.
-- `name`, `description` (text) — nome e descricao do grupo.
-- `competition` (keyword) — codigo da competicao (por exemplo, PL).
-- `year` (integer) — epoca desportiva do grupo.
-- `players` (object, `enabled: false`) — lista de jogadores armazenada sem indexacao.
+
+- `token` (keyword) — token do proprietário.
+- `id` (integer) — identificador incremental por utilizador.
+- `name`, `description` (text) — metadados do grupo.
+- `competition` (keyword) — código da competição (por exemplo, PL).
+- `year` (integer) — época.
+- `players` (object, `enabled: false`) — payload armazenado mas não indexado (indexação desactivada).
+
+## Modos da camada de dados
+
+- **Em memória (`DATA=mem`, por defeito)**: adequado para desenvolvimento local e testes; os dados são perdidos no reinício.
+- **Elasticsearch (`DATA=db`)**: requer `DB_HOST` (utilize o `./startdb.sh` incluído). No arranque, [src/main/foccacia-server.mjs](../../../src/main/foccacia-server.mjs) verifica a saúde de `DB_HOST` e cria automaticamente `users` e `groups`. A falha em alcançar o Elasticsearch desencadeia uma reversão para memória.
 
 ## Notas operacionais
-- Os indices `users` e `groups` sao criados automaticamente no arranque em modo `DATA=db`.
-- As escritas utilizam `refresh=wait_for` para disponibilizar de imediato os documentos para leitura.
-- A eliminacao de um indice remove os dados; ao reiniciar, o indice e recriado vazio.
+
+- As escritas utilizam `refresh=wait_for` para que os novos documentos sejam imediatamente pesquisáveis.
+- Não existem migrações; eliminar um índice remove os seus dados. No reinício, os índices são recriados vazios.
 
 ## Definições de Estruturas de Dados
 
 A aplicação utiliza estruturas de dados consistentes em ambos os modos de armazenamento (memória e Elasticsearch).
 
 ### Estrutura de Dados de Utilizador
+
 ```
 {
     username: "string",       // Identificador único do utilizador
@@ -72,6 +77,7 @@ A aplicação utiliza estruturas de dados consistentes em ambos os modos de arma
 ```
 
 ### Estrutura de Dados de Jogador
+
 ```
 {
     id: 0,                    // Identificador único do jogador
@@ -85,6 +91,7 @@ A aplicação utiliza estruturas de dados consistentes em ambos os modos de arma
 ```
 
 ### Estrutura de Dados de Grupo
+
 ```
 {
     token: "string",          // Token do utilizador associado ao grupo (proprietário)
@@ -97,4 +104,5 @@ A aplicação utiliza estruturas de dados consistentes em ambos os modos de arma
 }
 ```
 
-Estas estruturas garantem consistência entre as implementações da camada de dados e facilitam a mudança entre os modos de armazenamento em memória e base de dados.
+Estas estruturas garantem consistência entre as implementações da camada de dados e facilitam a mudança entre os modos
+de armazenamento em memória e base de dados.

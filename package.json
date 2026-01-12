@@ -23,7 +23,8 @@
   "devDependencies": {
     "chai": "^6.2.0",
     "mocha": "^11.7.4",
-    "sinon": "^21.0.0"
+    "sinon": "^21.0.0",
+    "supertest": "^7.0.0"
   },
   "dependencies": {
     "cookie-parser": "^1.4.7",

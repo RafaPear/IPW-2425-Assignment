@@ -1,41 +1,25 @@
 <div class="row justify-content-center">
-	<div class="col-md-7">
-		<div class="mb-3">
-			<a href="/groups/{{group.id}}" class="btn btn-outline-secondary btn-sm">← Back to Group</a>
-		</div>
-		<div class="card fc-surface shadow-sm">
-			<div class="card-body">
-				<h1 class="h4 fw-bold mb-3 text-warning">Edit Group</h1>
-				<form action="/groups/{{group.id}}" method="post" class="d-flex flex-column gap-3">
-					<div>
-						<label class="form-label" for="name">Name</label>
-						<input class="form-control bg-dark text-light border-secondary" id="name" name="name" value="{{group.name}}" required>
-					</div>
-					<div>
-						<label class="form-label" for="description">Description</label>
-						<textarea class="form-control bg-dark text-light border-secondary" id="description" name="description" rows="3" required>{{group.description}}</textarea>
-					</div>
-					<div>
-						<label class="form-label" for="competition">Competition</label>
-						<select class="form-select bg-dark text-light border-secondary" id="competition" name="competition" required>
-							<option value="">Select a competition...</option>
-							{{#each competitions}}
-							<option value="{{this.code}}" {{#if (eq this.code ../group.competition)}}selected{{/if}}>{{this.name}} ({{this.code}})</option>
-							{{/each}}
-						</select>
-					</div>
-					<div>
-						<label class="form-label" for="year">Season (Year)</label>
-						<select class="form-select bg-dark text-light border-secondary" id="year" name="year" required>
-							<option value="">Select a season...</option>
-							{{#each availableYears}}
-							<option value="{{this}}" {{#if (eq this ../group.year)}}selected{{/if}}>{{this}}</option>
-							{{/each}}
-						</select>
-					</div>
-					<button type="submit" class="btn btn-outline-light">Update</button>
-				</form>
-			</div>
-		</div>
-	</div>
+    <div class="col-md-7">
+        <div class="mb-3">
+            <a href="/groups/{{group.id}}" class="btn btn-outline-secondary btn-sm">← Back to Group</a>
+        </div>
+        <div class="card fc-surface shadow-sm">
+            <div class="card-body">
+                <h1 class="h4 fw-bold mb-3 text-warning">Edit Group</h1>
+                <form action="/groups/{{group.id}}" method="post" class="d-flex flex-column gap-3">
+                    <div>
+                        <label class="form-label" for="name">Name</label>
+                        <input class="form-control bg-dark text-light border-secondary" id="name" name="name"
+                               value="{{group.name}}" required>
+                    </div>
+                    <div>
+                        <label class="form-label" for="description">Description</label>
+                        <textarea class="form-control bg-dark text-light border-secondary" id="description"
+                                  name="description" rows="3" required>{{group.description}}</textarea>
+                    </div>
+                    <button type="submit" class="btn btn-outline-light">Update</button>
+                </form>
+            </div>
+        </div>
+    </div>
 </div>

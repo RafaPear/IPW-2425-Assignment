@@ -13,18 +13,20 @@
                     </div>
                     <div class="card-body p-4">
                         {{#if error}}
-                        <div class="alert alert-danger mb-3" role="alert">
-                            <strong>Error:</strong> {{error}}
-                        </div>
+                            <div class="alert alert-danger mb-3" role="alert">
+                                <strong>Error:</strong> {{error}}
+                            </div>
                         {{/if}}
                         <form action="/logIn" method="POST" id="logInForm" class="d-flex flex-column gap-3">
                             <div>
                                 <label for="logInUsername" class="form-label">Username</label>
-                                <input type="text" class="form-control" id="logInUsername" name="username" required autofocus autocomplete="username">
+                                <input type="text" class="form-control" id="logInUsername" name="username" required
+                                       autofocus autocomplete="username">
                             </div>
                             <div>
                                 <label for="logInPassword" class="form-label">Password</label>
-                                <input type="password" class="form-control" id="logInPassword" name="password" required autocomplete="current-password">
+                                <input type="password" class="form-control" id="logInPassword" name="password" required
+                                       autocomplete="current-password">
                             </div>
                             <button type="submit" class="btn btn-outline-light w-100 fw-bold">Sign In</button>
                         </form>
@@ -32,7 +34,10 @@
                 </div>
 
                 <div class="text-center mt-4">
-                    <p class="text-secondary mb-0">Don't have an account? <a href="#newUserForm" class="text-warning fw-bold" onclick="document.getElementById('newUserForm').scrollIntoView({behavior: 'smooth'}); return false;">Create one</a></p>
+                    <p class="text-secondary mb-0">Don't have an account? <a href="#newUserForm"
+                                                                             class="text-warning fw-bold"
+                                                                             onclick="document.getElementById('newUserForm').scrollIntoView({behavior: 'smooth'}); return false;">Create
+                        one</a></p>
                 </div>
             </div>
         </div>
@@ -49,15 +54,18 @@
                         <form action="/users" method="POST" id="createUserForm" class="d-flex flex-column gap-3">
                             <div>
                                 <label for="newUsername" class="form-label">Choose Username</label>
-                                <input type="text" class="form-control" id="newUsername" name="username" required placeholder="User" autocomplete="username">
+                                <input type="text" class="form-control" id="newUsername" name="username" required
+                                       placeholder="User" autocomplete="username">
                             </div>
                             <div>
                                 <label for="newPassword" class="form-label">Password</label>
-                                <input type="password" class="form-control" id="newPassword" name="password" required placeholder="******" autocomplete="new-password">
+                                <input type="password" class="form-control" id="newPassword" name="password" required
+                                       placeholder="******" autocomplete="new-password">
                             </div>
                             <div>
                                 <label for="confirmPassword" class="form-label">Confirm Password</label>
-                                <input type="password" class="form-control" id="confirmPassword" name="confirmPassword" required placeholder="******" autocomplete="new-password">
+                                <input type="password" class="form-control" id="confirmPassword" name="confirmPassword"
+                                       required placeholder="******" autocomplete="new-password">
                             </div>
                             <button type="submit" class="btn btn-outline-light w-100 fw-bold">Register</button>
                         </form>
@@ -65,7 +73,9 @@
                 </div>
 
                 <div class="text-center mt-4">
-                    <p class="text-secondary mb-0">Already have an account? <a href="#" class="text-warning fw-bold" onclick="document.getElementById('logInUsername').focus(); return false;">Sign in</a></p>
+                    <p class="text-secondary mb-0">Already have an account? <a href="#" class="text-warning fw-bold"
+                                                                               onclick="document.getElementById('logInUsername').focus(); return false;">Sign
+                        in</a></p>
                 </div>
             </div>
         </div>

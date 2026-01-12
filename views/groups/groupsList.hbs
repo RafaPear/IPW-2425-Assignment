@@ -13,44 +13,71 @@
 </div>
 
 {{#if groups}}
-<div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
-    {{#each groups}}
-    <div class="col">
-        <div class="card h-100 fc-surface shadow-sm border-secondary">
-            <div class="card-body d-flex flex-column gap-2">
-                <div>
-                    <h5 class="fw-bold mb-1">{{this.name}}</h5>
-                    <p class="small mb-2" style="color: var(--text-secondary);">{{this.description}}</p>
-                    <div class="d-flex gap-2 flex-wrap mb-2">
-                        <span class="fc-pill">{{this.competition}}</span>
-                        <span class="fc-pill">{{this.year}}</span>
-                        <span class="fc-pill accent">{{this.players.length}} players</span>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+        {{#each groups}}
+            <div class="col">
+                <div class="card h-100 fc-surface shadow-sm border-secondary">
+                    <div class="card-body d-flex flex-column gap-2">
+                        <div>
+                            <h5 class="fw-bold mb-1">{{this.name}}</h5>
+                            <p class="small mb-2" style="color: var(--text-secondary);">{{this.description}}</p>
+                            <div class="d-flex gap-2 flex-wrap mb-2">
+                                <span class="fc-pill">{{this.competition}}</span>
+                                <span class="fc-pill">{{this.year}}</span>
+                                <span class="fc-pill accent">{{this.players.length}} players</span>
+                            </div>
+                        </div>
+                        <div class="mt-auto d-flex gap-2">
+                            <a class="btn btn-sm btn-outline-light flex-grow-1" href="/groups/{{this.id}}">Details</a>
+                            <form id="delete-form-{{this.id}}" method="POST" action="/groups/{{this.id}}/delete">
+                                <button type="button" class="btn btn-sm btn-outline-danger"
+                                        onclick="confirmDelete('{{this.name}}', {{this.id}})">Delete
+                                </button>
+                            </form>
+                        </div>
                     </div>
                 </div>
-                <div class="mt-auto d-flex gap-2">
-                    <a class="btn btn-sm btn-outline-light flex-grow-1" href="/groups/{{this.id}}">Details</a>
-                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteGroup({{this.id}}, '{{this.name}}')">Delete</button>
-                </div>
             </div>
-        </div>
+        {{/each}}
     </div>
-    {{/each}}
-</div>
 {{else}}
     <div class="alert alert-secondary" role="alert">
         <strong>No groups yet.</strong> Create your first group to get started!
     </div>
 {{/if}}
 
+{{#if token}}
+    <script>
+        window.BEARER_TOKEN = "{{token.token}}";
+    </script>
+{{/if}}
+
 <script>
-function deleteGroup(id, name) {
-    if (confirm(`Are you sure you want to delete "${name}"?`)) {
-        const form = document.createElement('form');
-        form.method = 'POST';
-        form.action = `/groups/${id}`;
-        form.innerHTML = '<input type="hidden" name="_method" value="DELETE">';
-        document.body.appendChild(form);
-        form.submit();
+    function confirmDelete(name, id) {
+        if (!confirm('Are you sure you want to delete "' + name + '"?')) return;
+
+        // If token is available, try DELETE via API (optional feature)
+        if (window.BEARER_TOKEN) {
+            fetch('/api/groups/' + id, {
+                method: 'DELETE',
+                headers: {'Authorization': 'Bearer ' + window.BEARER_TOKEN}
+            }).then(resp => {
+                if (resp.status === 204) {
+                    window.location.reload();
+                    return;
+                }
+                // Fallback if API call fails
+                const form = document.getElementById('delete-form-' + id);
+                if (form) form.submit();
+            }).catch(() => {
+                const form = document.getElementById('delete-form-' + id);
+                if (form) form.submit();
+            });
+            return;
+        }
+
+        // Fallback: POST form (server will handle deletion)
+        const form = document.getElementById('delete-form-' + id);
+        if (form) form.submit();
     }
-}
 </script>

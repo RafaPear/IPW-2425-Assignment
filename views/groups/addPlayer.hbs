@@ -9,11 +9,12 @@
 
         <div class="card fc-surface border-0 mb-4">
             <div class="card-body p-4">
-                <div class="d-flex align-items-center justify-content-between mb-4 pb-3 border-bottom" style="border-color: var(--border) !important;">
+                <div class="d-flex align-items-center justify-content-between mb-4 pb-3 border-bottom"
+                     style="border-color: var(--border) !important;">
                     <div>
                         <h2 class="h5 fw-bold mb-1">{{group.name}}</h2>
                         <div class="text-muted small">
-                            <span class="badge bg-secondary text-white">{{group.competition}}</span> 
+                            <span class="badge bg-secondary text-white">{{group.competition}}</span>
                             <span class="ms-1">{{group.year}}</span>
                         </div>
                     </div>
@@ -21,60 +22,69 @@
 
                 <!-- Search Box -->
                 <div class="form-group mb-4 position-relative">
-                    <input type="text" class="form-control form-control-lg ps-4" id="playerSearch" 
-                           placeholder="Search by name, team or position..." 
+                    <label for="playerSearch" class="form-label visually-hidden">Search players</label>
+                    <input type="text" class="form-control form-control-lg ps-4" id="playerSearch"
+                           placeholder="Search by name, team or position..."
                            autocomplete="off"
                            style="background: var(--bg-tertiary); border: 1px solid var(--border); color: var(--text);">
                 </div>
 
                 <form action="/groups/{{group.id}}/add-player" method="post" id="addPlayerForm">
                     <div id="selectedPlayersContainer"></div>
-                    
+
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <label class="form-label text-uppercase small fw-bold text-muted mb-0">Available Players</label>
                         <small class="text-muted"><span id="playerCount">0</span> found</small>
                     </div>
 
                     <!-- Custom Player List -->
-                    <div class="player-list-container mb-4" style="height: 400px; overflow-y: auto; background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: 8px;">
+                    <div class="player-list-container mb-4"
+                         style="height: 400px; overflow-y: auto; background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: 8px;">
                         <div id="playerListContent">
                             {{#each teams}}
                                 <div class="team-group">
-                                    <div class="team-header sticky-top px-3 py-2 fw-bold small text-uppercase" 
+                                    <div class="team-header sticky-top px-3 py-2 fw-bold small text-uppercase"
                                          style="background: var(--bg-secondary); color: var(--primary); border-bottom: 1px solid var(--border);">
                                         {{this.name}}
                                     </div>
                                     <div class="team-players">
                                         {{#each this.players}}
-                                        <div class="player-item px-3 py-3 border-bottom position-relative cursor-pointer" 
-                                             role="button"
-                                             style="border-color: var(--border) !important; transition: background 0.2s;"
-                                             onclick="togglePlayerSelection(this, '{{this.id}}')"
-                                             data-name="{{this.name}}" 
-                                             data-position="{{this.position}}" 
-                                             data-team="{{../this.name}}"
-                                             data-nationality="{{this.nationality}}">
-                                            
-                                            <div class="d-flex justify-content-between align-items-center">
-                                                <div>
-                                                    <div class="fw-bold text-white mb-1">{{this.name}}</div>
-                                                    <div class="small text-muted d-flex gap-2">
-                                                        <span class="badge bg-dark border border-secondary">{{this.position}}</span>
-                                                        <span>{{this.nationality}}</span>
+                                            <div class="player-item px-3 py-3 border-bottom position-relative cursor-pointer"
+                                                 role="button"
+                                                 style="border-color: var(--border) !important; transition: background 0.2s;"
+                                                 onclick="togglePlayerSelection(this, '{{this.id}}')"
+                                                 data-name="{{this.name}}"
+                                                 data-position="{{this.position}}"
+                                                 data-team="{{../this.name}}"
+                                                 data-nationality="{{this.nationality}}">
+
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <div>
+                                                        <div class="fw-bold text-white mb-1">{{this.name}}</div>
+                                                        <div class="small text-muted d-flex gap-2">
+                                                            <span class="badge bg-dark border border-secondary">{{this.position}}</span>
+                                                            <span>{{this.nationality}}</span>
+                                                        </div>
                                                     </div>
-                                                </div>
-                                                <div class="selection-check" style="opacity: 0; transform: scale(0.8); transition: all 0.2s;">
-                                                    <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center" style="width: 24px; height: 24px;">
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                                    <div class="selection-check"
+                                                         style="opacity: 0; transform: scale(0.8); transition: all 0.2s;">
+                                                        <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center"
+                                                             style="width: 24px; height: 24px;">
+                                                            <svg xmlns="http://www.w3.org/2000/svg" width="14"
+                                                                 height="14" viewBox="0 0 24 24" fill="none"
+                                                                 stroke="white" stroke-width="3" stroke-linecap="round"
+                                                                 stroke-linejoin="round">
+                                                                <polyline points="20 6 9 17 4 12"></polyline>
+                                                            </svg>
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>
-                                        </div>
                                         {{/each}}
                                     </div>
                                 </div>
                             {{/each}}
-                            
+
                             <!-- No Results State -->
                             <div id="noResults" class="d-none text-center p-5">
                                 <p class="text-muted mb-0">No players found matching your search.</p>
@@ -102,26 +112,21 @@
     .player-item:hover {
         background-color: rgba(255, 255, 255, 0.03);
     }
-    .player-item.selected {
-        background-color: rgba(255, 107, 107, 0.1) !important; /* var(--primary) with opacity */
-        border-right: 3px solid var(--primary);
-    }
-    .player-item.selected .selection-check {
-        opacity: 1 !important;
-        transform: scale(1) !important;
-    }
-    
+
     /* Scrollbar styling for the list */
     .player-list-container::-webkit-scrollbar {
         width: 8px;
     }
+
     .player-list-container::-webkit-scrollbar-track {
         background: var(--bg-tertiary);
     }
+
     .player-list-container::-webkit-scrollbar-thumb {
-        background: var(--border-light); 
+        background: var(--border-light);
         border-radius: 4px;
     }
+
     .player-list-container::-webkit-scrollbar-thumb:hover {
         background: #555;
     }
@@ -136,7 +141,7 @@
     const noResultsEl = document.getElementById('noResults');
     const selectionSummary = document.getElementById('selectionSummary');
     const selectedCountEl = document.getElementById('selectedCount');
-    
+
     // Limits
     const MAX_PLAYERS = 11;
     const currentGroupCount = {{#if group.players}}{{group.players.length}}{{else}}0{{/if}}; // Injected from server
@@ -144,7 +149,7 @@
 
     // Set to store selected player IDs
     const selectedPlayerIds = new Set();
-    
+
     // Initial check
     if (maxSelectable <= 0) {
         alert("This group is already full (11/11 players). You cannot add more players.");
@@ -156,16 +161,16 @@
     updateCount();
 
     // Selection Logic
-    window.togglePlayerSelection = function(element, id) {
+    window.togglePlayerSelection = function (element, id) {
         if (selectedPlayerIds.has(id)) {
             // Deselect
             selectedPlayerIds.delete(id);
             element.classList.remove('selected');
-            
+
             // Remove hidden input
             const input = document.getElementById(`input-${id}`);
             if (input) input.remove();
-            
+
         } else {
             // Check limit
             if (selectedPlayerIds.size >= maxSelectable) {
@@ -176,7 +181,7 @@
             // Select
             selectedPlayerIds.add(id);
             element.classList.add('selected');
-            
+
             // Add hidden input
             const input = document.createElement('input');
             input.type = 'hidden';
@@ -185,14 +190,14 @@
             input.id = `input-${id}`;
             selectedPlayersContainer.appendChild(input);
         }
-        
+
         updateSelectionUI();
     };
-    
+
     function updateSelectionUI() {
         const count = selectedPlayerIds.size;
         selectedCountEl.textContent = count;
-        
+
         if (count > 0) {
             selectionSummary.classList.remove('d-none');
         } else {
@@ -214,7 +219,7 @@
     }
 
     // Search Logic
-    searchInput.addEventListener('input', function(e) {
+    searchInput.addEventListener('input', function (e) {
         const term = e.target.value.toLowerCase().trim();
         let totalVisible = 0;
 
@@ -226,9 +231,9 @@
                 const name = (player.dataset.name || '').toLowerCase();
                 const team = (player.dataset.team || '').toLowerCase();
                 const position = (player.dataset.position || '').toLowerCase();
-                
+
                 const matches = !term || name.includes(term) || team.includes(term) || position.includes(term);
-                
+
                 player.style.display = matches ? 'block' : 'none';
                 if (matches) groupVisibleCount++;
             });
@@ -239,7 +244,7 @@
         });
 
         playerCountEl.textContent = totalVisible;
-        
+
         // Show "No Results" message if needed
         if (totalVisible === 0) {
             noResultsEl.classList.remove('d-none');
@@ -249,6 +254,6 @@
     });
 
     function updateCount() {
-       playerCountEl.textContent = playerItems.length;
+        playerCountEl.textContent = playerItems.length;
     }
 </script>

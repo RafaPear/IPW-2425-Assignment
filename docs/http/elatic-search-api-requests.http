@@ -1,0 +1,104 @@
+### Notas
+# Ficheiro de apoio para testar Elasticsearch quando DATA=db.
+# Pode ser usado com o plugin REST Client do VS Code.
+
+### Criar índice de utilizadores
+PUT http://localhost:9200/users
+Content-Type: application/json
+
+{
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0
+  },
+  "mappings": {
+    "properties": {
+      "username": {
+        "type": "keyword"
+      },
+      "token": {
+        "type": "keyword"
+      },
+      "password": {
+        "type": "keyword"
+      },
+      "groupAmount": {
+        "type": "integer"
+      }
+    }
+  }
+}
+
+### Inserir utilizador de exemplo
+POST http://localhost:9200/users/_doc?refresh=wait_for
+Content-Type: application/json
+
+{
+  "username": "username1",
+  "token": "23e92fd3-aec8-4806-b9c9-90f944e062e1",
+  "password": "admin",
+  "groupAmount": 0
+}
+
+### Procurar utilizadores
+GET http://localhost:9200/users/_search?q=username:username1
+
+### Apagar índice de utilizadores (atenção: remove todos os dados)
+DELETE http://localhost:9200/users
+
+### Criar índice de grupos
+PUT http://localhost:9200/groups
+Content-Type: application/json
+
+{
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0
+  },
+  "mappings": {
+    "properties": {
+      "token": {
+        "type": "keyword"
+      },
+      "id": {
+        "type": "integer"
+      },
+      "name": {
+        "type": "text"
+      },
+      "description": {
+        "type": "text"
+      },
+      "competition": {
+        "type": "keyword"
+      },
+      "year": {
+        "type": "integer"
+      },
+      "players": {
+        "type": "object",
+        "enabled": false
+      }
+    }
+  }
+}
+
+### Inserir grupo de exemplo
+POST http://localhost:9200/groups/_doc?refresh=wait_for
+Content-Type: application/json
+
+{
+  "token": "23e92fd3-aec8-4806-b9c9-90f944e062e1",
+  "id": 1,
+  "name": "Exemplo",
+  "description": "Grupo de teste",
+  "competition": "PL",
+  "year": 2025,
+  "players": []
+}
+
+### Procurar grupos
+GET http://localhost:9200/groups/_search?q=token:23e92fd3-aec8-4806-b9c9-90f944e062e1
+
+### Apagar índice de grupos (atenção: remove todos os dados)
+DELETE http://localhost:9200/groups

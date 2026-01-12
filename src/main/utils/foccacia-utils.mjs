@@ -7,7 +7,7 @@
 import error from "../error/foccacia-error.mjs";
 import dotenv from "dotenv";
 
-dotenv.config({ quiet: true });
+dotenv.config({quiet: true});
 
 // Constants
 const USERNAME_MAX_LENGTH = 30;
@@ -87,11 +87,11 @@ function clamp(value, min, max) {
 function parseAuthToken(req) {
     const raw = req.headers.authorization;
     if (!raw || !raw.startsWith("Bearer ")) {
-        error.BadRequest("Authorization header is missing or invalid", "utils.parseAuthToken");
+        error.Unauthorized("Authorization header is missing or invalid", "utils.parseAuthToken");
     }
     const token = raw.replace("Bearer ", "").trim();
     if (!isValidString(token)) {
-        error.BadRequest("Parsed token is invalid", "utils.parseAuthToken");
+        error.Unauthorized("Parsed token is invalid", "utils.parseAuthToken");
     }
     return token;
 }
@@ -99,37 +99,72 @@ function parseAuthToken(req) {
 /**
  * Logs a warning message.
  * @param {string} message - The warning message to log.
- * @param {string} [method=null] - The method where the warning occurred.
+ * @param {string} [method=''] - The method where the warning occurred.
  */
-function logWarning(message, method = null) {
+function logWarning(message, method = '') {
     console.warn(`[WARNING]${method ? ` (${method})` : ''} ${method ? '- ' : ''}${message}`);
 }
 
 /**
  * Logs an informational message.
  * @param {string} message - The informational message to log.
- * @param {string} [method=null] - The method where the log occurred.
+ * @param {string} [method=''] - The method where the log occurred.
  */
-function logInfo(message, method = null) {
+function logInfo(message, method = '') {
     console.log(`[INFO]${method ? ` (${method})` : ''} ${method ? '- ' : ''}${message}`);
 }
 
 /**
  * Logs an error message.
  * @param {string} message - The error message to log.
- * @param {string} [method=null] - The method where the error occurred.
+ * @param {string} [method=''] - The method where the error occurred.
  */
-function logError(message, method = null) {
+function logError(message, method = '') {
     console.error(`[ERROR]${method ? ` (${method})` : ''} ${method ? '- ' : ''}${message}`);
 }
 
 /**
  * Logs a critical error message.
  * @param {string} message - The critical error message to log.
- * @param {string} [method=null] - The method where the critical error occurred.
+ * @param {string} [method=''] - The method where the critical error occurred.
  */
-function logCritical(message, method = null) {
+function logCritical(message, method = '') {
     console.error(`[CRITICAL]${method ? ` (${method})` : ''} ${method ? '- ' : ''}${message}`);
+}
+
+/**
+ * Validates a player object for builder functions.
+ * @param {number} playerId
+ * @param {string} playerName
+ * @param {number} teamId
+ * @param {string} teamName
+ * @param {string} position
+ * @param {string} nationality
+ * @param {number} age
+ * @param {Object} errorSheet - Error handler object
+ */
+function validatePlayerFields(playerId, playerName, teamId, teamName, position, nationality, age, errorSheet) {
+    if (typeof playerId !== "number" || playerId <= 0) {
+        errorSheet.InternalServerError(`Invalid playerId ${playerId}`, "data.playerObjectBuilder");
+    }
+    if (!isValidString(playerName)) {
+        errorSheet.InternalServerError(`Invalid playerName ${playerName}`, "data.playerObjectBuilder");
+    }
+    if (typeof teamId !== "number" || teamId <= 0) {
+        errorSheet.InternalServerError(`Invalid teamId ${teamId}`, "data.playerObjectBuilder");
+    }
+    if (!isValidString(teamName)) {
+        errorSheet.InternalServerError(`Invalid teamName ${teamName}`, "data.playerObjectBuilder");
+    }
+    if (!isValidString(position)) {
+        errorSheet.InternalServerError(`Invalid position ${position}`, "data.playerObjectBuilder");
+    }
+    if (!isValidString(nationality)) {
+        errorSheet.InternalServerError(`Invalid nationality ${nationality}`, "data.playerObjectBuilder");
+    }
+    if (typeof age !== "number" || age <= 0) {
+        errorSheet.InternalServerError(`Invalid age ${age}`, "data.playerObjectBuilder");
+    }
 }
 
 export const utils = {
@@ -143,6 +178,7 @@ export const utils = {
     logInfo,
     logError,
     logCritical,
+    validatePlayerFields,
 };
 
 export default utils;

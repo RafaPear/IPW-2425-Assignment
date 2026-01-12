@@ -4,11 +4,11 @@ info:
   description: The FOCCACIA (FOotball Complete Clubs API and Chelas Internet App) service is a web-based application that aims to deliver football-related data, such as competitions, teams, and players, while also allowing users to create and manage their personalized "Best XI" groups — collections of their favorite players from specific competitions and seasons.
   version: 1.0.0
 servers:
-  - url: http://localhost:{port}
+  - url: http://localhost:{port}/api
     variables:
       port:
         default: "3000"
-  - url: http://community.ddns.net:{port}
+  - url: http://community.ddns.net:{port}/api
     variables:
       port:
         default: "3000"
@@ -20,7 +20,7 @@ tags:
   - name: Groups
     description: Operations about group management.
 security:
-  - bearerAuth: []
+  - bearerAuth: [ ]
 paths:
   /competitions:
     get:
@@ -30,7 +30,7 @@ paths:
       description: Gets all available competitions.
       operationId: getCompetitions
       security:
-        - bearerAuth: []
+        - bearerAuth: [ ]
       responses:
         '200':
           description: Successful Operation
@@ -48,8 +48,8 @@ paths:
           description: Error Format
           content:
             application/json:
-                schema:
-                  $ref: '#/components/schemas/Error'
+              schema:
+                $ref: '#/components/schemas/Error'
   /competitions/{competitionCode}/teams:
     get:
       tags:
@@ -58,7 +58,7 @@ paths:
       description: Get all teams for a specific competition and season. For each team, returns the team name, country, and the name and position of all its players.
       operationId: getTeamsByCompetition
       security:
-        - bearerAuth: []
+        - bearerAuth: [ ]
       parameters:
         - name: competitionCode
           in: path
@@ -91,8 +91,8 @@ paths:
           description: Error Format
           content:
             application/json:
-                schema:
-                  $ref: '#/components/schemas/Error'
+              schema:
+                $ref: '#/components/schemas/Error'
   /users:
     post:
       tags:
@@ -101,7 +101,7 @@ paths:
       description: Creates a new user, given their username. Returns the new user object with the username and token (UUID).
       operationId: createUser
       security:
-        - bearerAuth: []
+        - bearerAuth: [ ]
       requestBody:
         content:
           application/json:
@@ -126,8 +126,8 @@ paths:
           description: Error Format
           content:
             application/json:
-                schema:
-                  $ref: '#/components/schemas/Error'
+              schema:
+                $ref: '#/components/schemas/Error'
     delete:
       tags:
         - Users
@@ -135,21 +135,21 @@ paths:
       description: Deletes a user.
       operationId: deleteUser
       security:
-        - bearerAuth: []
-      parameters: []
+        - bearerAuth: [ ]
+      parameters: [ ]
       responses:
         '204':
           description: No Content
-        '400':
-          description: Bad Request
+        '401':
+          description: Unauthorized
         '404':
           description: Content Not Found
         'default':
           description: Error Format
           content:
             application/json:
-                schema:
-                  $ref: '#/components/schemas/Error'
+              schema:
+                $ref: '#/components/schemas/Error'
   /groups:
     post:
       tags:
@@ -158,7 +158,7 @@ paths:
       description: Creates a group by providing its name, description, competition, and year.
       operationId: createGroup
       security:
-        - bearerAuth: []
+        - bearerAuth: [ ]
       requestBody:
         content:
           application/json:
@@ -174,12 +174,14 @@ paths:
                 $ref: '#/components/schemas/Group'
         '400':
           description: Bad Request
+        '401':
+          description: Unauthorized
         'default':
           description: Error Format
           content:
             application/json:
-                schema:
-                  $ref: '#/components/schemas/Error'
+              schema:
+                $ref: '#/components/schemas/Error'
     get:
       tags:
         - Groups
@@ -187,7 +189,7 @@ paths:
       description: List all groups of the user.
       operationId: listAllGroups
       security:
-        - bearerAuth: []
+        - bearerAuth: [ ]
       responses:
         '200':
           description: Successful Operation
@@ -205,8 +207,8 @@ paths:
           description: Error Format
           content:
             application/json:
-                schema:
-                  $ref: '#/components/schemas/Error'
+              schema:
+                $ref: '#/components/schemas/Error'
   /groups/{groupId}:
     get:
       tags:
@@ -215,7 +217,7 @@ paths:
       description: Get a group's details.
       operationId: getGroupDetails
       security:
-        - bearerAuth: []
+        - bearerAuth: [ ]
       parameters:
         - name: groupId
           in: path
@@ -233,14 +235,16 @@ paths:
                 $ref: '#/components/schemas/GroupDetails'
         '400':
           description: Bad Request
+        '401':
+          description: Unauthorized
         '404':
           description: Content Not Found
         'default':
           description: Error Format
           content:
             application/json:
-                schema:
-                  $ref: '#/components/schemas/Error'
+              schema:
+                $ref: '#/components/schemas/Error'
     put:
       tags:
         - Groups
@@ -248,7 +252,7 @@ paths:
       description: Edits a group by changing its name and its description.
       operationId: editGroup
       security:
-        - bearerAuth: []
+        - bearerAuth: [ ]
       parameters:
         - name: groupId
           in: path
@@ -282,8 +286,8 @@ paths:
           description: Error Format
           content:
             application/json:
-                schema:
-                  $ref: '#/components/schemas/Error'
+              schema:
+                $ref: '#/components/schemas/Error'
     delete:
       tags:
         - Groups
@@ -291,7 +295,7 @@ paths:
       description: Delete a group by ID.
       operationId: deleteGroup
       security:
-        - bearerAuth: []
+        - bearerAuth: [ ]
       parameters:
         - name: groupId
           in: path
@@ -311,8 +315,8 @@ paths:
           description: Error Format
           content:
             application/json:
-                schema:
-                  $ref: '#/components/schemas/Error'
+              schema:
+                $ref: '#/components/schemas/Error'
   /groups/{groupId}/{playerId}:
     post:
       tags:
@@ -321,7 +325,7 @@ paths:
       description: Add a player to a certain group by ID.
       operationId: addPlayer
       security:
-        - bearerAuth: []
+        - bearerAuth: [ ]
       parameters:
         - name: groupId
           in: path
@@ -342,6 +346,8 @@ paths:
           description: Successful Operation
         '400':
           description: Bad Request
+        '401':
+          description: Unauthorized
         '404':
           description: Content Not Found
         '409':
@@ -352,8 +358,8 @@ paths:
           description: Error Format
           content:
             application/json:
-                schema:
-                  $ref: '#/components/schemas/Error'
+              schema:
+                $ref: '#/components/schemas/Error'
     delete:
       tags:
         - Groups
@@ -361,7 +367,7 @@ paths:
       description: Remove a player from a certain group by ID.
       operationId: removePlayer
       security:
-        - bearerAuth: []
+        - bearerAuth: [ ]
       parameters:
         - name: groupId
           in: path
@@ -392,8 +398,8 @@ paths:
           description: Error Format
           content:
             application/json:
-                schema:
-                  $ref: '#/components/schemas/Error'
+              schema:
+                $ref: '#/components/schemas/Error'
 components:
   securitySchemes:
     bearerAuth:

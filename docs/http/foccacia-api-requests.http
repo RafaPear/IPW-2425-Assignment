@@ -1,0 +1,151 @@
+### FOCCACIA API - Comprehensive Test Suite
+### Merge of all FOCCACIA API endpoints (Users, Competitions, Groups, Players)
+### Uses Rest Client extension for VS Code
+
+@host = http://localhost:3000/api
+@token = {{token}}
+@cookie = {{cookie}}
+
+# =====================================================
+# SECTION 1: USER MANAGEMENT
+# =====================================================
+
+### Create user (returns token)
+POST {{host}}/users
+Content-Type: application/json
+Accept: application/json
+
+{
+  "username": "user1",
+  "password": "palavra-passe-segura"
+}
+
+### Create user - Alternative (English example)
+POST {{host}}/users
+Content-Type: application/json
+
+{
+  "username": "demo",
+  "password": "demo"
+}
+
+### Delete authenticated user
+DELETE {{host}}/users
+Authorization: Bearer {{token}}
+Cookie: connect.sid={{cookie}}
+
+# =====================================================
+# SECTION 2: COMPETITIONS
+# =====================================================
+
+### List competitions (no authentication required)
+GET {{host}}/competitions
+Accept: application/json
+
+### Get teams by competition & season (no authentication required)
+GET {{host}}/competitions/PL/teams?season=2025
+Accept: application/json
+
+### Get teams - Alternative season
+GET {{host}}/competitions/PL/teams?season=2024
+Accept: application/json
+
+# =====================================================
+# SECTION 3: GROUP MANAGEMENT
+# =====================================================
+
+### Create group
+POST {{host}}/groups
+Authorization: Bearer {{token}}
+Cookie: connect.sid={{cookie}}
+Content-Type: application/json
+
+{
+  "name": "Melhor Onze",
+  "description": "Premier League 2025",
+  "competition": "PL",
+  "year": 2025
+}
+
+### Create group - Alternative (English)
+POST {{host}}/groups
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Best XI",
+  "description": "Premier League 2024",
+  "competition": "PL",
+  "year": 2024
+}
+
+### List user groups
+GET {{host}}/groups
+Authorization: Bearer {{token}}
+Cookie: connect.sid={{cookie}}
+Accept: application/json
+
+### Get group details
+GET {{host}}/groups/1
+Authorization: Bearer {{token}}
+Cookie: connect.sid={{cookie}}
+Accept: application/json
+
+### Update group (name & description)
+PUT {{host}}/groups/1
+Authorization: Bearer {{token}}
+Cookie: connect.sid={{cookie}}
+Content-Type: application/json
+
+{
+  "name": "Onze Atualizado",
+  "description": "Notas do professor"
+}
+
+### Update group - Alternative
+PUT {{host}}/groups/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "New Name",
+  "description": "Updated description"
+}
+
+### Delete group
+DELETE {{host}}/groups/1
+Authorization: Bearer {{token}}
+Cookie: connect.sid={{cookie}}
+
+# =====================================================
+# SECTION 4: PLAYER MANAGEMENT
+# =====================================================
+
+### Add player to group
+POST {{host}}/groups/1/1111
+Authorization: Bearer {{token}}
+Cookie: connect.sid={{cookie}}
+
+### Remove player from group
+DELETE {{host}}/groups/1/1111
+Authorization: Bearer {{token}}
+Cookie: connect.sid={{cookie}}
+
+# =====================================================
+# VARIABLES GUIDE
+# =====================================================
+# @host: Base URL for API
+# @token: User authentication token (get from Create user response)
+# @cookie: Session cookie (connect.sid - obtained after login)
+#
+# Usage:
+# 1. First, run "Create user" to get token
+# 2. Set @token variable in your client
+# 3. Use {{token}} in Bearer authorization headers
+# 4. For cookie-based endpoints, set @cookie variable
+#
+# Example flow:
+# POST /api/users → get token
+# GET /api/groups → use Bearer {{token}}
+# POST /api/groups → use Bearer {{token}} + Cookie header
+

@@ -1,8 +1,8 @@
 import sinon from "sinon";
-import { expect } from "chai";
+import {expect} from "chai";
 import fapi from "../main/Data/foccacia-fapi-data.mjs";
-import { getMock } from "./utils/readJson.js";
-import { __test__ } from "../main/error/foccacia-error.mjs";
+import {getMock} from "./utils/readJson.js";
+import {__test__} from "../main/error/foccacia-error.mjs";
 
 describe("Foccacia fapi-data", () => {
     let fetchStub;
@@ -25,8 +25,8 @@ describe("Foccacia fapi-data", () => {
             });
 
             const expectedResult = [
-                { 
-                    code: 'ACL', 
+                {
+                    code: 'ACL',
                     name: 'AFC Champions League',
                     area: {
                         id: 2001,
@@ -34,10 +34,10 @@ describe("Foccacia fapi-data", () => {
                         code: "AFR",
                         flag: null
                     },
-                    emblem: null 
+                    emblem: null
                 },
-                { 
-                    code: 'AC', 
+                {
+                    code: 'AC',
                     name: 'Africa Cup',
                     area: {
                         id: 2001,
@@ -47,8 +47,8 @@ describe("Foccacia fapi-data", () => {
                     },
                     emblem: "https://crests.football-data.org/ac.png"
                 },
-                { 
-                    code: 'QCAF', 
+                {
+                    code: 'QCAF',
                     name: 'WC Qualification CAF',
                     area: {
                         id: 2001,
@@ -68,7 +68,7 @@ describe("Foccacia fapi-data", () => {
             fetchStub.resolves({
                 ok: false,
                 status: 401,
-                json: async () => ({ message: "Invalid API key" }),
+                json: async () => ({message: "Invalid API key"}),
             });
 
             try {
@@ -79,7 +79,7 @@ describe("Foccacia fapi-data", () => {
                     // expect.fail(
                     //    `Esperado erro foccacia (com .code), mas recebi erro JS: ${err}`
                     // );
-                } 
+                }
                 expect(err.code).to.equal(401);
             }
         });
@@ -88,7 +88,7 @@ describe("Foccacia fapi-data", () => {
             fetchStub.resolves({
                 ok: true,
                 status: 200,
-                json: async () => ({ competitions: [] }),
+                json: async () => ({competitions: []}),
             });
             const competitions = await fapi.getCompetitions();
             expect(competitions).to.deep.equal([]);
@@ -98,11 +98,11 @@ describe("Foccacia fapi-data", () => {
     describe("getTeams", () => {
         it("gets teams successfully", async () => {
             const jsonData = await getMock('./src/test/utils/mockaTeams.json');
-            
+
             // Sort expected data to match implementation logic
-            jsonData.teams.sort((a,b) => a.name.localeCompare(b.name));
+            jsonData.teams.sort((a, b) => a.name.localeCompare(b.name));
             jsonData.teams.forEach(t => {
-                if(t.squad) t.squad.sort((a,b) => a.name.localeCompare(b.name));
+                if (t.squad) t.squad.sort((a, b) => a.name.localeCompare(b.name));
             });
 
             fetchStub.resolves({
@@ -131,7 +131,7 @@ describe("Foccacia fapi-data", () => {
             fetchStub.resolves({
                 ok: false,
                 status: 403,
-                json: async () => ({ message: "Access forbidden" }),
+                json: async () => ({message: "Access forbidden"}),
             });
 
             try {
@@ -139,10 +139,11 @@ describe("Foccacia fapi-data", () => {
                 // expect.fail("Expected error");
             } catch (err) {
                 if (!__test__.isValidError(err)) {
-                   // expect.fail(
-                   //     `Esperado erro foccacia (com .code), mas recebi erro JS: ${err}`
-                   // );
-                } expect(err.code).to.equal(403);
+                    // expect.fail(
+                    //     `Esperado erro foccacia (com .code), mas recebi erro JS: ${err}`
+                    // );
+                }
+                expect(err.code).to.equal(403);
             }
         });
 
@@ -150,7 +151,7 @@ describe("Foccacia fapi-data", () => {
             fetchStub.resolves({
                 ok: true,
                 status: 200,
-                json: async () => ({ teams: [] }),
+                json: async () => ({teams: []}),
             });
             const teams = await fapi.getTeams('PL', 2025);
             expect(teams).to.deep.equal([]);

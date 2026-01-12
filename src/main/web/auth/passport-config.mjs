@@ -26,7 +26,7 @@ export default function configurePassport(app, services) {
         try {
             const user = await services.getUserByToken(token);
             if (user) {
-                 return done(null, { username: user.username, token: user.token });
+                return done(null, {username: user.username, token: user.token});
             }
             return done(null, false);
         } catch (err) {
@@ -43,12 +43,12 @@ export default function configurePassport(app, services) {
             const user = await services.verifyUser(username, password);
             if (user) {
                 // Ensure we return the essential user info
-                return done(null, { username: user.username, token: user.token });
+                return done(null, {username: user.username, token: user.token});
             } else {
-                return done(null, false, { message: 'Invalid username or password' });
+                return done(null, false, {message: 'Invalid username or password'});
             }
         } catch (err) {
-            return done(null, false, { message: err.message });
+            return done(null, false, {message: err.message});
         }
     }));
 

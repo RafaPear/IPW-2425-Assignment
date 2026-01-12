@@ -17,19 +17,21 @@
                         {{#if groups.length}}
                             <div class="list-group list-group-flush">
                                 {{#each groups}}
-                                <a href="/groups/{{this.id}}" class="list-group-item list-group-item-action bg-transparent border-secondary text-light d-flex justify-content-between align-items-center">
-                                    <div>
-                                        <div class="fw-semibold">{{this.name}}</div>
-                                        <small class="text-muted">{{this.competition}} {{this.year}}</small>
-                                    </div>
-                                    <span class="badge bg-secondary rounded-pill">&rarr;</span>
-                                </a>
+                                    <a href="/groups/{{this.id}}"
+                                       class="list-group-item list-group-item-action bg-transparent border-secondary text-light d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <div class="fw-semibold">{{this.name}}</div>
+                                            <small class="text-muted">{{this.competition}} {{this.year}}</small>
+                                        </div>
+                                        <span class="badge bg-secondary rounded-pill">&rarr;</span>
+                                    </a>
                                 {{/each}}
                             </div>
                         {{else}}
                             <div class="text-center py-4 text-muted">
                                 <p>You haven't created any groups yet.</p>
-                                <a href="/groups/create" class="btn btn-outline-primary btn-sm">Create your first group</a>
+                                <a href="/groups/create" class="btn btn-outline-primary btn-sm">Create your first
+                                    group</a>
                             </div>
                         {{/if}}
                     </div>
@@ -43,7 +45,7 @@
                         <h5 class="mb-0 fw-bold">Change Password</h5>
                     </div>
                     <div class="card-body">
-                         {{#if error}}
+                        {{#if error}}
                             <div class="alert alert-danger btn-sm mb-3">
                                 {{error}}
                             </div>
@@ -56,16 +58,22 @@
                         <form action="/profile/update-password" method="POST" autocomplete="off">
                             <input type="hidden" name="username" value="{{user.username}}">
                             <div class="mb-3">
-                                <label class="form-label text-secondary small">Current Password</label>
-                                <input type="password" name="oldPassword" class="form-control bg-dark text-light border-secondary" required autocomplete="off">
+                                <label for="oldPassword" class="form-label text-secondary small">Current Password</label>
+                                <input type="password" id="oldPassword" name="oldPassword"
+                                       class="form-control bg-dark text-light border-secondary" required
+                                       autocomplete="off">
                             </div>
-                             <div class="mb-3">
-                                <label class="form-label text-secondary small">New Password</label>
-                                <input type="password" name="newPassword" class="form-control bg-dark text-light border-secondary" required autocomplete="new-password">
+                            <div class="mb-3">
+                                <label for="newPassword" class="form-label text-secondary small">New Password</label>
+                                <input type="password" id="newPassword" name="newPassword"
+                                       class="form-control bg-dark text-light border-secondary" required
+                                       autocomplete="new-password">
                             </div>
-                             <div class="mb-3">
-                                <label class="form-label text-secondary small">Confirm New Password</label>
-                                <input type="password" name="confirmNewPassword" class="form-control bg-dark text-light border-secondary" required autocomplete="new-password">
+                            <div class="mb-3">
+                                <label for="confirmNewPassword" class="form-label text-secondary small">Confirm New Password</label>
+                                <input type="password" id="confirmNewPassword" name="confirmNewPassword"
+                                       class="form-control bg-dark text-light border-secondary" required
+                                       autocomplete="new-password">
                             </div>
                             <button type="submit" class="btn btn-warning w-100">Update Password</button>
                         </form>

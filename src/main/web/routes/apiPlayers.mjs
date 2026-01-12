@@ -1,4 +1,4 @@
-import { Router } from "express";
+import {Router} from "express";
 
 export default function apiPlayersRouter(error, webApi, userAuthMiddleware) {
     const router = Router();

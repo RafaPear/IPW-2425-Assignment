@@ -1,4 +1,4 @@
-import { Router } from "express";
+import {Router} from "express";
 
 export default function competitionsRouter(error, webUi, webApi) {
     const router = Router();

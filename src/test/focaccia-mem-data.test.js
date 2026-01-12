@@ -1,5 +1,5 @@
-import { expect } from "chai";
-import { memData, __test__ } from "../main/Data/foccacia-mem-data.mjs";
+import {expect} from "chai";
+import {__test__, memData} from "../main/Data/foccacia-mem-data.mjs";
 
 describe("Foccacia mem-data (Full Test Suite)", () => {
 
@@ -32,7 +32,7 @@ describe("Foccacia mem-data (Full Test Suite)", () => {
             memData.createUser("rafa", "t1");
             const users = memData.getAllUsers();
             expect(users).to.have.length(1);
-            expect(users[0]).to.include({ username: "rafa", token: "t1" });
+            expect(users[0]).to.include({username: "rafa", token: "t1"});
         });
 
         it("não deve adicionar user duplicado", () => {
@@ -74,7 +74,7 @@ describe("Foccacia mem-data (Full Test Suite)", () => {
             memData.createGroup("t1", "G1", "desc", "league", 2024);
             const groups = __test__.groups;
             expect(groups).to.have.length(1);
-            expect(groups[0]).to.include({ name: "G1", token: "t1" });
+            expect(groups[0]).to.include({name: "G1", token: "t1"});
         });
 
         it("deleteGroup deve remover grupo existente", () => {
@@ -128,7 +128,7 @@ describe("Foccacia mem-data (Full Test Suite)", () => {
         it("não deve adicionar jogador duplicado ou inválido", () => {
             memData.addPlayerToGroup("t1", groupId, validPlayer);
             expect(() => memData.addPlayerToGroup("t1", groupId, validPlayer)).to.throw();
-            expect(() => memData.addPlayerToGroup("t1", groupId, { id: 0 })).to.throw();
+            expect(() => memData.addPlayerToGroup("t1", groupId, {id: 0})).to.throw();
         });
 
         it("removePlayerFromGroup deve funcionar", () => {
@@ -145,9 +145,9 @@ describe("Foccacia mem-data (Full Test Suite)", () => {
 
         it("não deve permitir mais de 11 jogadores", () => {
             for (let i = 1; i <= 11; i++) {
-                memData.addPlayerToGroup("t1", groupId, { ...validPlayer, id: i });
+                memData.addPlayerToGroup("t1", groupId, {...validPlayer, id: i});
             }
-            expect(() => memData.addPlayerToGroup("t1", groupId, { ...validPlayer, id: 50 })).to.throw();
+            expect(() => memData.addPlayerToGroup("t1", groupId, {...validPlayer, id: 50})).to.throw();
         });
     });
 
@@ -155,7 +155,7 @@ describe("Foccacia mem-data (Full Test Suite)", () => {
     describe("Player Builder", () => {
         it("deve criar jogador válido", () => {
             const p = memData.playerObjectBuilder(1, "A", 2, "Team", "Pos", "PT", 20);
-            expect(p).to.include({ id: 1, name: "A" });
+            expect(p).to.include({id: 1, name: "A"});
         });
 
         it("não deve aceitar argumentos inválidos", () => {
@@ -191,7 +191,7 @@ describe("Foccacia mem-data (Full Test Suite)", () => {
             const groupId = __test__.groups[0].id;
 
             expect(() => memData.getGroupDetails("tb", groupId)).to.throw();
-            expect(() => memData.addPlayerToGroup("tb", groupId, { id: 1, name: "X" })).to.throw();
+            expect(() => memData.addPlayerToGroup("tb", groupId, {id: 1, name: "X"})).to.throw();
             expect(() => memData.deleteGroup("tb", groupId)).to.throw();
         });
     });

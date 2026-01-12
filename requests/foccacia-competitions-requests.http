@@ -1,7 +1,0 @@
-### Listar competições (API, sem autenticação)
-GET http://localhost:3000/api/competitions
-Accept: application/json
-
-### Equipas de uma competição numa época (API, sem autenticação)
-GET http://localhost:3000/api/competitions/PL/teams?season=2025
-Accept: application/json

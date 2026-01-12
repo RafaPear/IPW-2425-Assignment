@@ -1,10 +1,10 @@
-import { expect } from "chai";
+import {expect} from "chai";
 import sinon from "sinon";
 import fapi from "../main/Data/foccacia-fapi-data.mjs";
-import memData, { __test__ as testData } from "../main/Data/foccacia-mem-data.mjs";
-import { __test__ } from "../main/error/foccacia-error.mjs";
+import memData, {__test__ as testData} from "../main/Data/foccacia-mem-data.mjs";
+import {__test__} from "../main/error/foccacia-error.mjs";
 import servicesFunction from "../main/Services/foccacia-logic.mjs";
-import { getMock } from "./utils/readJson.js";
+import {getMock} from "./utils/readJson.js";
 
 const services = await servicesFunction(memData);
 
@@ -53,7 +53,8 @@ describe("Foccacia logic", () => {
                     expect.fail(
                         `Esperado erro foccacia (com .code), mas recebi erro JS: ${err}`
                     );
-                } expect(true).to.equal(true)
+                }
+                expect(true).to.equal(true)
             }
         });
 
@@ -68,7 +69,8 @@ describe("Foccacia logic", () => {
                     expect.fail(
                         `Esperado erro foccacia (com .code), mas recebi erro JS: ${err}`
                     );
-                } expect(true).to.equal(true)
+                }
+                expect(true).to.equal(true)
             }
         });
 
@@ -83,7 +85,8 @@ describe("Foccacia logic", () => {
                     expect.fail(
                         `Esperado erro foccacia (com .code), mas recebi erro JS: ${err}`
                     );
-                } expect(true).to.equal(true)
+                }
+                expect(true).to.equal(true)
             }
         });
 
@@ -98,7 +101,8 @@ describe("Foccacia logic", () => {
                     expect.fail(
                         `Esperado erro foccacia (com .code), mas recebi erro JS: ${err}`
                     );
-                } expect(true).to.equal(true)
+                }
+                expect(true).to.equal(true)
             }
         });
     });
@@ -114,7 +118,7 @@ describe("Foccacia logic", () => {
 
             const users = memData.getAllUsers();
             expect(users).to.have.length(1);
-            expect(users[0]).to.include({ username: username, token: tokten });
+            expect(users[0]).to.include({username: username, token: tokten});
             testData.users.length = 0;
 
         });
@@ -130,7 +134,8 @@ describe("Foccacia logic", () => {
                     expect.fail(
                         `Esperado erro foccacia (com .code), mas recebi erro JS: ${err}`
                     );
-                } expect(true).to.equal(true)
+                }
+                expect(true).to.equal(true)
             }
         });
 
@@ -145,7 +150,8 @@ describe("Foccacia logic", () => {
                     expect.fail(
                         `Esperado erro foccacia (com .code), mas recebi erro JS: ${err}`
                     );
-                } expect(true).to.equal(true)
+                }
+                expect(true).to.equal(true)
             }
         });
 
@@ -160,7 +166,8 @@ describe("Foccacia logic", () => {
                     expect.fail(
                         `Esperado erro foccacia (com .code), mas recebi erro JS: ${err}`
                     );
-                } expect(true).to.equal(true)
+                }
+                expect(true).to.equal(true)
             }
         });
 
@@ -175,7 +182,8 @@ describe("Foccacia logic", () => {
                     expect.fail(
                         `Esperado erro foccacia (com .code), mas recebi erro JS: ${err}`
                     );
-                } expect(true).to.equal(true)
+                }
+                expect(true).to.equal(true)
             }
         });
     });
@@ -212,7 +220,8 @@ describe("Foccacia logic", () => {
                     expect.fail(
                         `Esperado erro foccacia (com .code), mas recebi erro JS: ${err}`
                     );
-                } expect(true).to.equal(true)
+                }
+                expect(true).to.equal(true)
                 expect(testData.users).to.have.length(1);
             }
         });
@@ -228,7 +237,8 @@ describe("Foccacia logic", () => {
                     expect.fail(
                         `Esperado erro foccacia (com .code), mas recebi erro JS: ${err}`
                     );
-                } expect(true).to.equal(true)
+                }
+                expect(true).to.equal(true)
                 expect(testData.users).to.have.length(1);
             }
         });
@@ -244,7 +254,8 @@ describe("Foccacia logic", () => {
                     expect.fail(
                         `Esperado erro foccacia (com .code), mas recebi erro JS: ${err}`
                     );
-                } expect(true).to.equal(true)
+                }
+                expect(true).to.equal(true)
                 expect(testData.users).to.have.length(1);
             }
         });
@@ -294,7 +305,8 @@ describe("Foccacia logic", () => {
                     expect.fail(
                         `Esperado erro foccacia (com .code), mas recebi erro JS: ${err}`
                     );
-                } expect(true).to.equal(true)
+                }
+                expect(true).to.equal(true)
             }
         });
 
@@ -309,12 +321,11 @@ describe("Foccacia logic", () => {
                     expect.fail(
                         `Esperado erro foccacia (com .code), mas recebi erro JS: ${err}`
                     );
-                } expect(true).to.equal(true)
+                }
+                expect(true).to.equal(true)
             }
         });
     });
-
-
 
 
     describe("Group Management", () => {
@@ -331,7 +342,7 @@ describe("Foccacia logic", () => {
             await services.createGroup("t1", "G1", "desc", "league", 2024);
             const groups = memData.listAllGroups("t1");
             expect(groups).to.have.length(1);
-            expect(groups[0]).to.include({ name: "G1", description: "desc", competition: "LEAGUE", year: 2024 });
+            expect(groups[0]).to.include({name: "G1", description: "desc", competition: "LEAGUE", year: 2024});
         });
 
         it("creating group with invalid token throws error", async () => {
@@ -345,7 +356,8 @@ describe("Foccacia logic", () => {
                     expect.fail(
                         `Esperado erro foccacia (com .code), mas recebi erro JS: ${err}`
                     );
-                } expect(true).to.equal(true)
+                }
+                expect(true).to.equal(true)
             }
         });
 
@@ -369,7 +381,8 @@ describe("Foccacia logic", () => {
                     expect.fail(
                         `Esperado erro foccacia (com .code), mas recebi erro JS: ${err}`
                     );
-                } expect(true).to.equal(true)
+                }
+                expect(true).to.equal(true)
             }
         });
 
@@ -386,7 +399,8 @@ describe("Foccacia logic", () => {
                     expect.fail(
                         `Esperado erro foccacia (com .code), mas recebi erro JS: ${err}`
                     );
-                } expect(true).to.equal(true)
+                }
+                expect(true).to.equal(true)
             }
         });
 
@@ -401,7 +415,8 @@ describe("Foccacia logic", () => {
                     expect.fail(
                         `Esperado erro foccacia (com .code), mas recebi erro JS: ${err}`
                     );
-                } expect(true).to.equal(true)
+                }
+                expect(true).to.equal(true)
             }
         });
 
@@ -427,7 +442,8 @@ describe("Foccacia logic", () => {
                     expect.fail(
                         `Esperado erro foccacia (com .code), mas recebi erro JS: ${err}`
                     );
-                } expect(true).to.equal(true)
+                }
+                expect(true).to.equal(true)
             }
         });
 
@@ -478,7 +494,8 @@ describe("Foccacia logic", () => {
                     expect.fail(
                         `Esperado erro foccacia (com .code), mas recebi erro JS: ${err}`
                     );
-                } expect(true).to.equal(true)
+                }
+                expect(true).to.equal(true)
             }
         });
 
@@ -500,7 +517,8 @@ describe("Foccacia logic", () => {
                     expect.fail(
                         `Esperado erro foccacia (com .code), mas recebi erro JS: ${err}`
                     );
-                } expect(true).to.equal(true)
+                }
+                expect(true).to.equal(true)
             }
         });
 
@@ -516,7 +534,8 @@ describe("Foccacia logic", () => {
                     expect.fail(
                         `Esperado erro foccacia (com .code), mas recebi erro JS: ${err}`
                     );
-                } expect(true).to.equal(true)
+                }
+                expect(true).to.equal(true)
             }
         });
 
@@ -536,7 +555,8 @@ describe("Foccacia logic", () => {
                     expect.fail(
                         `Esperado erro foccacia (com .code), mas recebi erro JS: ${err}`
                     );
-                } expect(true).to.equal(true)
+                }
+                expect(true).to.equal(true)
             }
         });
 
@@ -557,7 +577,8 @@ describe("Foccacia logic", () => {
                     expect.fail(
                         `Esperado erro foccacia (com .code), mas recebi erro JS: ${err}`
                     );
-                } expect(true).to.equal(true)
+                }
+                expect(true).to.equal(true)
             }
         });
 
@@ -578,7 +599,8 @@ describe("Foccacia logic", () => {
                     expect.fail(
                         `Esperado erro foccacia (com .code), mas recebi erro JS: ${err}`
                     );
-                } expect(true).to.equal(true)
+                }
+                expect(true).to.equal(true)
             }
         });
 
@@ -599,11 +621,12 @@ describe("Foccacia logic", () => {
                     expect.fail(
                         `Esperado erro foccacia (com .code), mas recebi erro JS: ${err}`
                     );
-                } expect(true).to.equal(true)
+                }
+                expect(true).to.equal(true)
             }
         });
 
-    
+
         it("removes player successfully", async () => {
             fetchStub.resolves({
                 ok: true,
@@ -629,7 +652,8 @@ describe("Foccacia logic", () => {
                     expect.fail(
                         `Esperado erro foccacia (com .code), mas recebi erro JS: ${err}`
                     );
-                } expect(true).to.equal(true)
+                }
+                expect(true).to.equal(true)
             }
         });
 
@@ -645,7 +669,8 @@ describe("Foccacia logic", () => {
                     expect.fail(
                         `Esperado erro foccacia (com .code), mas recebi erro JS: ${err}`
                     );
-                } expect(true).to.equal(true)
+                }
+                expect(true).to.equal(true)
             }
         });
 
@@ -660,7 +685,8 @@ describe("Foccacia logic", () => {
                     expect.fail(
                         `Esperado erro foccacia (com .code), mas recebi erro JS: ${err}`
                     );
-                } expect(true).to.equal(true)
+                }
+                expect(true).to.equal(true)
             }
         });
         it("removing player with invalid playerId type throws error", async () => {
@@ -673,7 +699,8 @@ describe("Foccacia logic", () => {
                     expect.fail(
                         `Esperado erro foccacia (com .code), mas recebi erro JS: ${err}`
                     );
-                } expect(true).to.equal(true)
+                }
+                expect(true).to.equal(true)
             }
         });
     });
