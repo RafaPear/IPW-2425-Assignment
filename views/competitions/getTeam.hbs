@@ -2,10 +2,8 @@
     <!-- Breadcrumb -->
     <nav aria-label="breadcrumb" class="mb-4 animate-fade-in-down">
         <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="/competitions"
-                                           class="text-secondary text-decoration-none">Competitions</a></li>
-            <li class="breadcrumb-item"><a href="/competitions/{{currentCompetition}}/teams?season={{currentSeason}}"
-                class="text-secondary text-decoration-none">{{currentCompetition}}</a></li>
+            <li class="breadcrumb-item"><a href="/competitions" class="text-secondary text-decoration-none">Competitions</a></li>
+            <li class="breadcrumb-item"><a href="/competitions/{{currentCompetition}}/teams?season={{currentSeason}}" class="text-secondary text-decoration-none">{{currentCompetition}}</a></li>
             <li class="breadcrumb-item active text-white" aria-current="page">{{team.name}}</li>
         </ol>
     </nav>
@@ -17,7 +15,7 @@
                 <h5 class="alert-heading fw-bold mb-1">Error Loading Team</h5>
                 <p class="mb-0">{{error}}</p>
                 <div class="mt-2">
-                    <a href="/competitions/{{currentCompetition}}/teams?season={{currentSeason}}" class="btn btn-outline-danger btn-sm">Go Back to Teams
+                    <a href="/competitions/{{currentCompetition}}/teams?season={{currentSeason}}" class="btn btn-outline-danger btn-sm">Go Back to Teams</a>
                 </div>
             </div>
         </div>
@@ -27,15 +25,14 @@
             <div class="card-header-gradient"></div>
             <div class="card-body p-4 p-lg-5 position-relative z-index-1">
                 <div class="d-flex flex-column flex-md-row align-items-center gap-4 gap-md-5">
-
+                    
                     <!-- Crest -->
                     <div class="team-crest-large-wrapper flex-shrink-0">
-                        {{#if team.crest}}
-                            <img src="{{team.crest}}" alt="{{team.name}}" class="team-crest-large"
-                                 data-fallback="https://crests.football-data.org/default.png">
-                        {{else}}
+                         {{#if team.crest}}
+                            <img src="{{team.crest}}" alt="{{team.name}}" class="team-crest-large" onerror="this.onerror=null; this.src='https://crests.football-data.org/default.png';">
+                         {{else}}
                             <div class="team-crest-placeholder-large">{{team.tla}}</div>
-                        {{/if}}
+                         {{/if}}
                     </div>
 
                     <!-- Info -->
@@ -43,49 +40,47 @@
                         <div class="d-flex flex-column flex-md-row align-items-center align-items-md-baseline gap-3 mb-2">
                             <h1 class="display-4 fw-bold mb-0">{{team.name}}</h1>
                             {{#if team.tla}}
-                                <span class="badge bg-white border border-light font-monospace fs-6"
-                                      style="color: #000000 !important;">{{team.tla}}</span>
+                                <span class="badge bg-white border border-light font-monospace fs-6" style="color: #000000 !important;">{{team.tla}}</span>
                             {{/if}}
                         </div>
-
+                        
                         <div class="d-flex flex-wrap justify-content-center justify-content-md-start gap-4 text-secondary mb-4">
                             {{#if team.founded}}
-                                <div class="d-flex align-items-center">
-                                    <i class="bi bi-calendar3 me-2 text-primary"></i>
-                                    <span>Founded {{team.founded}}</span>
-                                </div>
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-calendar3 me-2 text-primary"></i>
+                                <span>Founded {{team.founded}}</span>
+                            </div>
                             {{/if}}
-
+                            
                             {{#if team.venue}}
-                                <div class="d-flex align-items-center">
-                                    <i class="bi bi-geo-alt-fill me-2 text-primary"></i>
-                                    <span>{{team.venue}}</span>
-                                </div>
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-geo-alt-fill me-2 text-primary"></i>
+                                <span>{{team.venue}}</span>
+                            </div>
                             {{/if}}
 
                             {{#if team.coach}}
-                                <div class="d-flex align-items-center">
-                                    <i class="bi bi-person-badge-fill me-2 text-primary"></i>
-                                    <span>Coach: <strong class="text-white">{{team.coach.name}}</strong></span>
-                                </div>
+                             <div class="d-flex align-items-center">
+                                <i class="bi bi-person-badge-fill me-2 text-primary"></i>
+                                <span>Coach: <strong class="text-white">{{team.coach.name}}</strong></span>
+                            </div>
                             {{/if}}
-
+                            
                             {{#if team.website}}
-                                <div class="d-flex align-items-center">
-                                    <i class="bi bi-link-45deg me-2 text-primary"></i>
-                                    <a href="{{team.website}}" target="_blank"
-                                       class="text-secondary text-decoration-hover-white">Official Website</a>
-                                </div>
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-link-45deg me-2 text-primary"></i>
+                                <a href="{{team.website}}" target="_blank" class="text-secondary text-decoration-hover-white">Official Website</a>
+                            </div>
                             {{/if}}
                         </div>
 
                         <!-- Active Competitions -->
                         {{#if team.runningCompetitions}}
-                            <div class="d-flex flex-wrap justify-content-center justify-content-md-start gap-2">
-                                {{#each team.runningCompetitions}}
-                                    <span class="badge bg-dark bg-opacity-50 border border-secondary fw-normal text-secondary">{{this.name}}</span>
-                                {{/each}}
-                            </div>
+                        <div class="d-flex flex-wrap justify-content-center justify-content-md-start gap-2">
+                            {{#each team.runningCompetitions}}
+                                <span class="badge bg-dark bg-opacity-50 border border-secondary fw-normal text-secondary">{{this.name}}</span>
+                            {{/each}}
+                        </div>
                         {{/if}}
                     </div>
                 </div>
@@ -93,60 +88,58 @@
         </div>
 
         <!-- Squad Section -->
-        <h2 class="h3 text-white mb-4 ps-2 border-start border-4 border-primary animate-fade-in-up"
-            style="animation-delay: 100ms;">Squad for {{currentSeason}}</h2>
-
+        <h2 class="h3 text-white mb-4 ps-2 border-start border-4 border-primary animate-fade-in-up" style="animation-delay: 100ms;">Squad for {{currentSeason}}</h2>
+        
         {{#if team.players}}
-            <div class="card bg-dark border-0 shadow-sm animate-fade-in-up" style="animation-delay: 200ms;">
-                <div class="table-responsive">
-                    <table class="table table-dark table-hover mb-0 align-middle">
-                        <thead class="bg-black bg-opacity-25 text-uppercase small text-secondary">
+        <div class="card bg-dark border-0 shadow-sm animate-fade-in-up" style="animation-delay: 200ms;">
+            <div class="table-responsive">
+                <table class="table table-dark table-hover mb-0 align-middle">
+                    <thead class="bg-black bg-opacity-25 text-uppercase small text-secondary">
                         <tr>
                             <th scope="col" class="ps-4 py-3">Player</th>
                             <th scope="col" class="py-3">Position</th>
                             <th scope="col" class="py-3">Nationality</th>
                             <th scope="col" class="py-3 text-end pe-4">DOB</th>
                         </tr>
-                        </thead>
-                        <tbody>
+                    </thead>
+                    <tbody>
                         {{#each team.players}}
-                            <tr>
-                                <td class="ps-4 py-3">
-                                    <div class="d-flex align-items-center">
-                                        <div class="player-avatar-mini me-3 {{#if
-                                                (contains this.position 'Goalkeeper')}}bg-warning text-white{{else}}bg-secondary text-white{{/if}}">
-                                            {{#if (contains this.position 'Goalkeeper')}}GK
-                                            {{else if (contains this.position 'Defence')}}DF
-                                            {{else if (contains this.position 'Back')}}DF
-                                            {{else if (contains this.position 'Midfield')}}MF
-                                            {{else if (contains this.position 'Offence')}}FW
-                                            {{else if (contains this.position 'Winger')}}FW
-                                            {{else if (contains this.position 'Forward')}}FW
-                                            {{else}}
-                                                <i class="bi bi-person-fill"></i>
-                                            {{/if}}
-                                        </div>
-                                        <div>
-                                            <div class="fw-bold text-white">{{this.name}}</div>
-                                            {{#if this.shirtNumber}}
-                                                <div class="small text-muted font-monospace">#{{this.shirtNumber}}</div>
-                                            {{/if}}
-                                        </div>
+                        <tr>
+                            <td class="ps-4 py-3">
+                                <div class="d-flex align-items-center">
+                                     <div class="player-avatar-mini me-3 {{#if (contains this.position 'Goalkeeper')}}bg-warning text-white{{else}}bg-secondary text-white{{/if}}">
+                                        {{#if (contains this.position 'Goalkeeper')}}GK
+                                        {{else if (contains this.position 'Defence')}}DF
+                                        {{else if (contains this.position 'Back')}}DF
+                                        {{else if (contains this.position 'Midfield')}}MF
+                                        {{else if (contains this.position 'Offence')}}FW
+                                        {{else if (contains this.position 'Winger')}}FW
+                                        {{else if (contains this.position 'Forward')}}FW
+                                        {{else}}
+                                            <i class="bi bi-person-fill"></i>
+                                        {{/if}}
+                                     </div>
+                                    <div>
+                                        <div class="fw-bold text-white">{{this.name}}</div>
+                                        {{#if this.shirtNumber}}
+                                        <div class="small text-muted font-monospace">#{{this.shirtNumber}}</div>
+                                        {{/if}}
                                     </div>
-                                </td>
-                                <td class="text-light">{{this.position}}</td>
-                                <td>
-                                    <span class="badge bg-dark border border-secondary fw-normal text-secondary">{{this.nationality}}</span>
-                                </td>
-                                <td class="text-end pe-4 text-secondary font-monospace small">
-                                    {{this.dateOfBirth}}
-                                </td>
-                            </tr>
+                                </div>
+                            </td>
+                            <td class="text-light">{{this.position}}</td>
+                            <td>
+                                <span class="badge bg-dark border border-secondary fw-normal text-secondary">{{this.nationality}}</span>
+                            </td>
+                            <td class="text-end pe-4 text-secondary font-monospace small">
+                                {{this.dateOfBirth}}
+                            </td>
+                        </tr>
                         {{/each}}
-                        </tbody>
-                    </table>
-                </div>
+                    </tbody>
+                </table>
             </div>
+        </div>
         {{else}}
             <div class="alert alert-secondary bg-dark border-secondary text-center py-5 animate-fade-in-up">
                 <i class="bi bi-people fs-1 text-secondary mb-3 d-block"></i>
@@ -165,10 +158,10 @@
         right: 0;
         bottom: 0;
         background: radial-gradient(circle at top right, rgba(255, 107, 107, 0.15), transparent 60%),
-        linear-gradient(to bottom, #2c2c2c, #1E1E1E);
+                    linear-gradient(to bottom, #2c2c2c, #1E1E1E);
         z-index: 0;
     }
-
+    
     .text-decoration-hover-white:hover {
         color: white !important;
         text-decoration: underline !important;
@@ -185,13 +178,13 @@
     .team-crest-large {
         max-width: 100%;
         max-height: 100%;
-        filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.5));
+        filter: drop-shadow(0 10px 20px rgba(0,0,0,0.5));
     }
 
     .team-crest-placeholder-large {
         width: 100%;
         height: 100%;
-        background: rgba(255, 255, 255, 0.05);
+        background: rgba(255,255,255,0.05);
         border-radius: 50%;
         display: flex;
         align-items: center;
@@ -199,9 +192,9 @@
         font-size: 2rem;
         font-weight: 800;
         color: var(--text-secondary);
-        border: 4px solid rgba(255, 255, 255, 0.1);
+        border: 4px solid rgba(255,255,255,0.1);
     }
-
+    
     .player-avatar-mini {
         width: 36px;
         height: 36px;
@@ -215,34 +208,20 @@
 
     /* Animation */
     @keyframes fadeInUp {
-        from {
-            opacity: 0;
-            transform: translateY(20px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
     }
-
     .animate-fade-in-up {
         animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         opacity: 0;
     }
-
+    
     @keyframes fadeInDown {
-        from {
-            opacity: 0;
-            transform: translateY(-20px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
+        from { opacity: 0; transform: translateY(-20px); }
+        to { opacity: 1; transform: translateY(0); }
     }
-
     .animate-fade-in-down {
-        animation: fadeInDown 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        opacity: 0;
+         animation: fadeInDown 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+         opacity: 0;
     }
 </style>

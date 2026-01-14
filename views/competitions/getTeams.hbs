@@ -4,29 +4,26 @@
         <div>
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb mb-2">
-                    <li class="breadcrumb-item"><a href="/competitions" class="text-secondary text-decoration-none">Competitions</a>
-                    </li>
+                    <li class="breadcrumb-item"><a href="/competitions" class="text-secondary text-decoration-none">Competitions</a></li>
                     <li class="breadcrumb-item active text-white" aria-current="page">{{currentCompetition}}</li>
                 </ol>
             </nav>
             <h1 class="display-6 fw-bold text-white mb-0" style="font-family: 'Inter', sans-serif;">
-                <span class="text-primary">/</span> Teams <span
-                    class="text-secondary fs-4 fw-normal ms-2">Season {{currentSeason}}</span>
+                <span class="text-primary">/</span> Teams <span class="text-secondary fs-4 fw-normal ms-2">Season {{currentSeason}}</span>
             </h1>
         </div>
-
+        
         <form method="GET" class="season-selector-form">
             <div class="input-group">
-                <label for="season-select-teams" class="input-group-text bg-dark border-secondary text-secondary">
+                <span class="input-group-text bg-dark border-secondary text-secondary">
                     <i class="bi bi-calendar-event me-2"></i> Season
-                </label>
-                <select id="season-select-teams" class="form-select bg-dark text-light border-secondary focus-ring-primary"
-                        name="season"
-                        onchange="this.form.submit()"
+                </span>
+                <select class="form-select bg-dark text-light border-secondary focus-ring-primary" 
+                        name="season" 
+                        onchange="this.form.submit()" 
                         style="min-width: 120px; cursor: pointer;">
                     {{#each availableYears}}
-                        <option value="{{this}}" {{#if (eq this ../currentSeason)}}selected{{/if}}>{{this}} / {{add this
-                                                                                                                    1}}</option>
+                    <option value="{{this}}" {{#if (eq this ../currentSeason)}}selected{{/if}}>{{this}} / {{add this 1}}</option>
                     {{/each}}
                 </select>
             </div>
@@ -45,68 +42,64 @@
     {{else}}
         <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
             {{#each teams}}
-                <div class="col animate-fade-in-up" style="animation-delay: 100ms;">
-                    <div class="card h-100 fc-surface border-0 shadow-sm team-card position-relative">
-
-                        <div class="card-body p-0 d-flex flex-column">
-
-                            <!-- Team Header -->
-                            <div class="p-4 bg-gradient-dark border-bottom border-dark position-relative">
-                                <div class="d-flex justify-content-between align-items-start mb-3">
-                                    <div class="team-icon-wrapper position-relative">
-                                        {{#if this.crest}}
-                                            <img src="{{this.crest}}" alt="{{this.name}}" class="team-crest"
-                                                 data-fallback-display="none">
-                                            <div class="team-crest-placeholder" style="display:none;">{{this.tla}}</div>
-                                        {{else}}
-                                            <div class="team-crest-placeholder">{{this.tla}}</div>
-                                        {{/if}}
-                                    </div>
-                                    {{#if this.tla}}
-                                        <span class="badge bg-dark border border-secondary text-secondary font-monospace">{{this.tla}}</span>
-                                    {{/if}}
+            <div class="col animate-fade-in-up" style="animation-delay: 100ms;">
+                <div class="card h-100 fc-surface border-0 shadow-sm team-card position-relative">
+                    
+                    <div class="card-body p-0 d-flex flex-column">
+                        
+                        <!-- Team Header -->
+                        <div class="p-4 bg-gradient-dark border-bottom border-dark position-relative">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div class="team-icon-wrapper position-relative">
+                                     {{#if this.crest}}
+                                        <img src="{{this.crest}}" alt="{{this.name}}" class="team-crest" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                        <div class="team-crest-placeholder" style="display:none;">{{this.tla}}</div>
+                                     {{else}}
+                                        <div class="team-crest-placeholder">{{this.tla}}</div>
+                                     {{/if}}
                                 </div>
-
-                                <h3 class="h5 card-title fw-bold text-white mb-1">{{this.name}}</h3>
-                                <div class="d-flex align-items-center text-secondary small">
-                                    <i class="bi bi-geo-alt me-2 text-primary"></i>
-                                    {{#if this.venue}}{{this.venue}}{{else}}{{this.area.name}}{{/if}}
-                                </div>
+                                {{#if this.tla}}
+                                    <span class="badge bg-dark border border-secondary text-secondary font-monospace">{{this.tla}}</span>
+                                {{/if}}
                             </div>
-
-                            <!-- Stats / Info -->
-                            <div class="px-4 py-3 bg-dark bg-opacity-50 d-flex align-items-center justify-content-between border-bottom border-dark">
-                                <div class="small text-secondary">
-                                    <span class="d-block text-uppercase fw-bold"
-                                          style="font-size: 0.7rem;">Founded</span>
-                                    <span class="text-white">{{#if this.founded}}{{this.founded}}{{else}}
-                                        N/A{{/if}}</span>
-                                </div>
-                                <div class="small text-secondary text-end">
-                                    <span class="d-block text-uppercase fw-bold"
-                                          style="font-size: 0.7rem;">Squad Size</span>
-                                    <span class="text-white">{{#if this.players}}{{this.players.length}}{{else}}
-                                        0{{/if}}</span>
-                                </div>
+                            
+                            <h3 class="h5 card-title fw-bold text-white mb-1">{{this.name}}</h3>
+                            <div class="d-flex align-items-center text-secondary small">
+                                <i class="bi bi-geo-alt me-2 text-primary"></i> 
+                                {{#if this.venue}}{{this.venue}}{{else}}{{this.area.name}}{{/if}}
                             </div>
-
-                            <!-- Players Button -->
-                            <div class="mt-auto">
-                                <a href="/competitions/{{../currentCompetition}}/teams/{{this.id}}?season={{../currentSeason}}"
-                                   class="btn btn-link text-decoration-none text-secondary w-100 py-3 px-4 d-flex align-items-center justify-content-between shadow-none hover-highlight"
-                                   style="border-top: 1px solid rgba(255,255,255,0.05);">
-                                    <span class="small fw-bold text-uppercase d-flex align-items-center">
-                                        <i class="bi bi-people me-2"></i> View Details
-                                    </span>
-                                    <i class="bi bi-arrow-right small"></i>
-                            </div>
-
                         </div>
 
-                        <!-- Top Border Gradient -->
-                        <div class="card-decoration-top"></div>
+                        <!-- Stats / Info -->
+                        <div class="px-4 py-3 bg-dark bg-opacity-50 d-flex align-items-center justify-content-between border-bottom border-dark">
+                            <div class="small text-secondary">
+                                <span class="d-block text-uppercase fw-bold" style="font-size: 0.7rem;">Founded</span>
+                                <span class="text-white">{{#if this.founded}}{{this.founded}}{{else}}N/A{{/if}}</span>
+                            </div>
+                            <div class="small text-secondary text-end">
+                                <span class="d-block text-uppercase fw-bold" style="font-size: 0.7rem;">Squad Size</span>
+                                <span class="text-white">{{#if this.players}}{{this.players.length}}{{else}}0{{/if}}</span>
+                            </div>
+                        </div>
+
+                        <!-- Players Button -->
+                        <div class="mt-auto">
+                             <a href="/competitions/{{../currentCompetition}}/teams/{{this.id}}?season={{../currentSeason}}" 
+                                class="btn btn-link text-decoration-none text-secondary w-100 py-3 px-4 d-flex align-items-center justify-content-between shadow-none hover-highlight" 
+                                style="border-top: 1px solid rgba(255,255,255,0.05);">
+                                <span class="small fw-bold text-uppercase d-flex align-items-center">
+                                    <i class="bi bi-people me-2"></i> View Details
+                                </span>
+                                <i class="bi bi-arrow-right small"></i>
+                            </a>
+                        </div>
+
                     </div>
+                    
+                    <!-- Top Border Gradient -->
+                    <div class="card-decoration-top"></div>
                 </div>
+            </div>
             {{/each}}
         </div>
     {{/if}}
@@ -115,16 +108,9 @@
 <style>
     /* Animation */
     @keyframes fadeInUp {
-        from {
-            opacity: 0;
-            transform: translateY(20px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
     }
-
     .animate-fade-in-up {
         animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         opacity: 0;
@@ -135,10 +121,10 @@
         background: var(--bg-card);
         transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
     }
-
+    
     .team-card:hover {
         transform: translateY(-5px);
-        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+        box-shadow: 0 12px 30px rgba(0,0,0,0.3);
         z-index: 10;
     }
 
@@ -150,17 +136,17 @@
         align-items: center;
         justify-content: center;
     }
-
+    
     .team-crest {
         max-width: 100%;
         max-height: 100%;
-        filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+        filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
     }
 
     .team-crest-placeholder {
         width: 100%;
         height: 100%;
-        background: rgba(255, 255, 255, 0.05);
+        background: rgba(255,255,255,0.05);
         border-radius: 50%;
         display: flex;
         align-items: center;
@@ -168,6 +154,44 @@
         font-weight: bold;
         color: var(--text-secondary);
         font-size: 0.8rem;
+    }
+
+    /* Accordion Customization */
+    .accordion-button {
+        color: var(--text-secondary);
+    }
+    
+    .accordion-button:not(.collapsed) {
+        color: var(--primary);
+        background-color: rgba(255, 107, 107, 0.05);
+        box-shadow: inset 0 -1px 0 rgba(0,0,0,0.1);
+    }
+    
+    .accordion-button::after {
+        filter: invert(1) brightness(0.5);
+        transform: scale(0.8);
+    }
+    
+    .accordion-button:not(.collapsed)::after {
+         filter: invert(56%) sepia(38%) saturate(3029%) hue-rotate(327deg) brightness(101%) contrast(105%); /* Matches var(--primary) roughly */
+    }
+
+    /* Player List */
+    .player-avatar-placeholder {
+        width: 32px;
+        height: 32px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.65rem;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+    }
+
+    .hover-bg-dark:hover {
+        background-color: rgba(255,255,255,0.03) !important;
     }
 
     /* Decoration */
@@ -182,6 +206,6 @@
     }
 
     .bg-gradient-dark {
-        background: linear-gradient(to bottom, rgba(40, 40, 40, 0.5), rgba(30, 30, 30, 0.8));
+        background: linear-gradient(to bottom, rgba(40,40,40,0.5), rgba(30,30,30,0.8));
     }
 </style>
